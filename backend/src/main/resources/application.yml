@@ -1,0 +1,57 @@
+server:
+  port: ${SERVER_PORT:8080}
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  servlet:
+    context-path: /
+    session:
+      timeout: ${SESSION_TIMEOUT:1440m}
+      cookie:
+        name: NEXOOS_SESSION
+        http-only: true
+        secure: ${COOKIE_SECURE:false}
+        same-site: lax
+        max-age: 86400s
+
+spring:
+  application:
+    name: nexoos-backend
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://127.0.0.1:5432/nexoos}
+    username: ${SPRING_DATASOURCE_USERNAME:nexoos_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:nexoos_dev_secret}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      idle-timeout: 30000
+      connection-timeout: 20000
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+
+springdoc:
+  api-docs:
+    path: /api/v3/api-docs
+  swagger-ui:
+    path: /api/swagger-ui.html
+    operations-sorter: method
+
+logging:
+  level:
+    root: INFO
+    com.nexoos: DEBUG
+    org.springframework.security: INFO
+    org.hibernate.SQL: WARN

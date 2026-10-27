@@ -1,0 +1,162 @@
+# NexoOS — Sistema Pessoal de Produtividade, Segundo Cérebro e DevPilot
+
+O **NexoOS** é um sistema completo de produtividade pessoal, organização de conhecimento e apoio ao desenvolvimento de software, concebido para execução local segura no computador do usuário.
+
+Desenvolvido com uma arquitetura **Monólito Modular** de alta performance, integra **Java 23 / Spring Boot 3.3**, **PostgreSQL 18**, **React**, **TypeScript** e **Vite**, com direção visual sofisticada inspirada no estilo *Data Terminal Dark* da skill `design-taste-frontend`.
+
+---
+
+## 🚀 Tecnologias Utilizadas
+
+### Backend
+- **Java 23 / JDK 27** com release 23.
+- **Spring Boot 3.3.5** (Maven).
+- **Spring Web** & **Spring Data JPA** (Hibernate).
+- **Spring Security** com **BCrypt** (fator de custo 12) e sessões seguras em cookies `HttpOnly` com `SameSite=Lax`.
+- **Flyway** para migrações estritas do banco de dados relacional.
+- **Bean Validation** (`jakarta.validation`).
+- **OpenAPI 3 / Swagger** (`springdoc-openapi`).
+- **JUnit 5**, **Spring Boot Test** e **H2** para testes isolados.
+
+### Frontend
+- **React 18** com **TypeScript** e **Vite 5**.
+- **Lucide React** para iconografia consistente e com propósito.
+- **Vitest** e **React Testing Library** para testes de componentes.
+- Sistema de tokens de design em Vanilla CSS puro, sem classes utilitárias invasivas, focado em superfícies flat, bordas discretas de 1px e destaque em Verde-Limão Elétrico (`#bbf43c`).
+
+### Banco de Dados
+- **PostgreSQL 18** local com volume persistente (suporta também Docker Compose via `docker-compose.yml`).
+
+---
+
+## 🔒 Segurança e Privacidade por Padrão
+- **Zero Senhas Embutidas**: Não existem credenciais padrões no código-fonte.
+- **Setup Inicial Protegido**: Na primeira inicialização, a tela de Setup permite a criação do usuário administrador único. Assim que criado, o endpoint é permanentemente bloqueado.
+- **Localhost Estrito**: O backend escuta exclusivamente em `127.0.0.1:8080`, e o PostgreSQL escuta em `127.0.0.1:5432`.
+- **Sem Envio de Dados à Nuvem**: Todos os dados residem localmente na máquina do usuário.
+
+---
+
+## 📦 Estrutura do Repositório
+
+```text
+nexoos/
+├── backend/                  # Aplicação Spring Boot (Java 23)
+│   ├── src/main/java/com/nexoos/
+│   │   ├── config/           # Segurança, OpenAPI, CORS, Web
+│   │   ├── common/           # DTOs padronizados, Tratamento Global de Erros
+│   │   └── security/         # Entidade User, AuthService, AuthController
+│   ├── src/main/resources/
+│   │   ├── application.yml   # Configuração local e variáveis
+│   │   └── db/migration/     # Migrações versionadas Flyway (V1...)
+│   ├── src/test/             # Testes de integração e unitários
+│   └── pom.xml
+├── frontend/                 # Aplicação React + Vite (TypeScript)
+│   ├── src/
+│   │   ├── components/       # Componentes de UI (Button, Input, Card, Badge) e Shell
+│   │   ├── features/         # Módulos (auth, dashboard, tasks, notes, etc.)
+│   │   ├── context/          # AuthContext e estado de sessão
+│   │   ├── lib/              # Cliente HTTP apiFetch com CSRF e credenciais
+│   │   ├── styles/           # tokens.css e index.css (Design System)
+│   │   └── types/            # Tipos e contratos de dados
+│   ├── package.json
+│   └── vite.config.ts
+├── docs/                     # Documentação de Arquitetura, Banco, Segurança e Roadmap
+│   ├── ARCHITECTURE.md
+│   ├── DATABASE.md
+│   ├── SECURITY.md
+│   └── ROADMAP.md
+├── scripts/                  # Scripts de automação (inicialização, backup, restore)
+├── docker-compose.yml        # PostgreSQL com volume persistente para Docker
+├── .env.example              # Template de variáveis de ambiente
+└── README.md
+```
+
+---
+
+## 🛠️ Como Executar o Projeto Localmente
+
+### Pré-requisitos
+- **Java 23** ou JDK 27 instalado.
+- **Node.js 20+** e **npm**.
+- **PostgreSQL 18** local ativo na porta 5432 (ou Docker Compose).
+
+### 1. Inicializar o Banco de Dados
+Se estiver utilizando o PostgreSQL instalado localmente:
+- Certifique-se de que o serviço está rodando em `127.0.0.1:5432`.
+- O banco `nexoos` e o usuário `nexoos_user` com senha `nexoos_dev_secret` são utilizados por padrão (customizável via `.env`).
+
+Caso prefira utilizar Docker:
+```bash
+docker compose up -d
+```
+
+### 2. Executar o Backend
+Abra um terminal na pasta `backend`:
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run
+```
+O backend compilará, executará as migrações do Flyway automaticamente e iniciará em `http://127.0.0.1:8080`.
+- Documentação interativa Swagger: `http://127.0.0.1:8080/api/swagger-ui.html`
+
+### 3. Executar o Frontend
+Em outro terminal, acesse a pasta `frontend`:
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+O Vite iniciará o servidor de desenvolvimento em `http://127.0.0.1:5173`.
+
+---
+
+## 🧪 Execução de Testes
+
+### Backend (JUnit 5 + Spring Boot Test)
+```powershell
+cd backend
+.\mvnw.cmd test
+```
+*Executa testes de integração com banco de dados isolado em memória (H2), cobrindo carga de contexto, setup inicial de usuário, bloqueio de tentativas subsequentes, login, validação de senhas e logout.*
+
+### Frontend (Vitest + React Testing Library)
+```powershell
+cd frontend
+npm run test
+```
+*Executa a suíte de testes de componentes, validações de formulário e interações de interface.*
+
+### Build de Produção do Frontend
+```powershell
+cd frontend
+npm run build
+```
+
+---
+
+## 💾 Backup e Restauração de Dados
+
+### Gerar Backup
+```powershell
+.\scripts\backup.ps1
+```
+Gera um arquivo de dump compactado em `backups/nexoos_backup_YYYYMMDD_HHMMSS.sql`.
+
+### Restaurar Backup
+```powershell
+.\scripts\restore.ps1 -BackupFile "backups/nexoos_backup_20261027_124301.sql"
+```
+
+---
+
+## 🗺️ Roadmap de Fases
+
+- [x] **Fase 0 — Inspeção, Planejamento e Preparação**: Diagnóstico completo, skill `design-taste-frontend` lida, arquitetura e documentação técnica.
+- [x] **Fase 1 — Fundação Técnica**: Spring Boot 3.3 + Java 23, Flyway V1, PostgreSQL 18, Spring Security sem credenciais embutidas, Setup inicial seguro, Login/Logout por sessão HttpOnly, Frontend React/Vite/TS com design system completo e testes automatizados.
+- [ ] **Fase 2 — LifeOS**: Dashboard com KPIs reais calculados, Tarefas, Projetos, Objetivos com marcos, Hábitos com histórico e sequências, Revisão Semanal.
+- [ ] **Fase 3 — Second Brain**: Notas com Markdown seguro (DOMPurify), tags, favoritos, pesquisa real e relacionamentos.
+- [ ] **Fase 4 — DevPilot**: Projetos dev, Diário de programação, Biblioteca de snippets, Base de erros e soluções, Trilhas de estudo.
+- [ ] **Fase 5 — Integração e Pesquisa Global**: Pesquisa unificada com agrupamento, busca em português com acentos e navegação entre entidades.
+- [ ] **Fase 6 — Acabamento, Segurança e Experiência**: Acessibilidade de teclado, contraste, estados de erro e ausência de dados fictícios.
+- [ ] **Fase 7 — Testes Finais, Distribuição Local e Portfólio**: Validação final de ponta a ponta e preparação para portfólio.

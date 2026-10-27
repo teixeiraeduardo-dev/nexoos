@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: nexoos-db
+    restart: unless-stopped
+    ports:
+      # Escuta estritamente em localhost (127.0.0.1) para segurança
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nexoos}
+      POSTGRES_USER: ${POSTGRES_USER:-nexoos_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nexoos_dev_secret}
+    volumes:
+      - nexoos_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nexoos_user} -d ${POSTGRES_DB:-nexoos}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  nexoos_pgdata:
+    name: nexoos_pgdata

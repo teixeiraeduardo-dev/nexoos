@@ -1,0 +1,81 @@
+/* NexoOS — Design Tokens baseados na Skill design-taste-frontend e na Identidade Oficial */
+
+:root {
+  /* Superfícies e Profundidade (Grafite / Carvão / Dark Flat) */
+  --ground: #101012;
+  --surface: #161619;
+  --surface-hover: #1c1c20;
+  --raised: #202025;
+  --raised-hover: #27272e;
+  --nested: #1a1a1f;
+
+  /* Bordas Silenciosas e Linhas */
+  --border: #292930;
+  --border-subtle: #202025;
+  --border-focus: #bbf43c;
+  --rule: #1e1e23;
+
+  /* Cor de Destaque Oficial: Verde-Limão / Eletric Lime */
+  --accent: #bbf43c;
+  --accent-hover: #cdff4f;
+  --accent-active: #a9e030;
+  --accent-dim: rgba(187, 244, 60, 0.12);
+  --accent-ink: #0d1302;
+
+  /* Texto e Tipografia */
+  --text: #f4f4f7;
+  --text-muted: #8e8e9c;
+  --text-faint: #565662;
+  --text-inverse: #101012;
+
+  /* Semântica e Feedback */
+  --positive: #44a282;
+  --positive-dim: rgba(68, 162, 130, 0.12);
+  --negative: #e5566f;
+  --negative-dim: rgba(229, 86, 111, 0.12);
+  --warning: #d9a441;
+  --warning-dim: rgba(217, 164, 65, 0.12);
+  --info: #4a8ad6;
+  --info-dim: rgba(74, 138, 214, 0.12);
+
+  /* Tipografia */
+  --font-sans: 'Public Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Escala Modular */
+  --fs-xs: 0.75rem;    /* 12px */
+  --fs-sm: 0.8125rem;  /* 13px */
+  --fs-base: 0.875rem;  /* 14px */
+  --fs-md: 1rem;       /* 16px */
+  --fs-lg: 1.125rem;   /* 18px */
+  --fs-xl: 1.25rem;    /* 20px */
+  --fs-2xl: 1.5rem;    /* 24px */
+  --fs-3xl: 1.875rem;  /* 30px */
+
+  /* Espaçamentos */
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.25rem;  /* 20px */
+  --space-6: 1.5rem;   /* 24px */
+  --space-8: 2rem;     /* 32px */
+  --space-10: 2.5rem;  /* 40px */
+  --space-12: 3rem;    /* 48px */
+
+  /* Arredondamento */
+  --radius-xs: 3px;
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* Layout Shell */
+  --rail-width: 60px;
+  --sidebar-width: 240px;
+  --header-height: 52px;
+
+  /* Transições Discretas */
+  --transition-fast: 120ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-normal: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
