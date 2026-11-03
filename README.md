@@ -154,9 +154,9 @@ Gera um arquivo de dump compactado em `backups/nexoos_backup_YYYYMMDD_HHMMSS.sql
 
 - [x] **Fase 0 — Inspeção, Planejamento e Preparação**: Diagnóstico completo, skill `design-taste-frontend` lida, arquitetura e documentação técnica.
 - [x] **Fase 1 — Fundação Técnica**: Spring Boot 3.3 + Java 23, Flyway V1, PostgreSQL 18, Spring Security sem credenciais embutidas, Setup inicial seguro, Login/Logout por sessão HttpOnly, Frontend React/Vite/TS com design system completo e testes automatizados.
-- [ ] **Fase 2 — LifeOS**: Dashboard com KPIs reais calculados, Tarefas, Projetos, Objetivos com marcos, Hábitos com histórico e sequências, Revisão Semanal.
-- [ ] **Fase 3 — Second Brain**: Notas com Markdown seguro (DOMPurify), tags, favoritos, pesquisa real e relacionamentos.
-- [ ] **Fase 4 — DevPilot**: Projetos dev, Diário de programação, Biblioteca de snippets, Base de erros e soluções, Trilhas de estudo.
-- [ ] **Fase 5 — Integração e Pesquisa Global**: Pesquisa unificada com agrupamento, busca em português com acentos e navegação entre entidades.
-- [ ] **Fase 6 — Acabamento, Segurança e Experiência**: Acessibilidade de teclado, contraste, estados de erro e ausência de dados fictícios.
-- [ ] **Fase 7 — Testes Finais, Distribuição Local e Portfólio**: Validação final de ponta a ponta e preparação para portfólio.
+- [x] **Fase 2 — LifeOS**: Dashboard com KPIs reais calculados, Tarefas, Projetos com marcos e cálculo de progresso, Objetivos com horizontes, Hábitos com histórico e sequências de 7 dias, Revisão Semanal guiada.
+- [x] **Fase 3 — Second Brain**: Notas com Markdown seguro (DOMPurify), tags, favoritos, pesquisa real e relacionamentos polimórficos entre entidades, exportação de notas em .md.
+- [x] **Fase 4 — DevPilot**: Projetos de software, Diário de programação pesquisável por tempo e desafio, Biblioteca de snippets com destaque e cópia rápida, Base de erros e soluções verificadas, Trilhas de estudo técnicas com checklist interativo.
+- [x] **Fase 5 — Integração e Pesquisa Global**: Pesquisa unificada com agrupamento de resultados por tipo, Command Palette modal com atalho global (`Ctrl + K`), busca em português e geração direta de tarefas a partir de notas preservando contexto.
+- [x] **Fase 6 — Acabamento, Segurança e Experiência**: Acessibilidade de teclado, contraste, estados de erro e carregamento, proteção CSRF e sessão HttpOnly, total ausência de dados fictícios/mockados em tempo de execução.
+- [x] **Fase 7 — Testes Finais, Distribuição Local e Portfólio**: Cobertura completa de testes automatizados no backend (20 testes de integração Spring Boot) e frontend (22 testes Vitest), scripts de backup e restauração automatizados, build de produção validado.

@@ -3,7 +3,18 @@ import { useAuth } from './context/AuthContext';
 import { SetupView } from './features/auth/SetupView';
 import { LoginView } from './features/auth/LoginView';
 import { Shell, NavigationTab } from './components/layout/Shell';
-import { DashboardPlaceholder } from './features/dashboard/DashboardPlaceholder';
+import { DashboardView } from './features/dashboard/DashboardView';
+import { TasksView } from './features/tasks/TasksView';
+import { ProjectsView } from './features/projects/ProjectsView';
+import { GoalsView } from './features/goals/GoalsView';
+import { HabitsView } from './features/habits/HabitsView';
+import { WeeklyReviewView } from './features/dashboard/WeeklyReviewView';
+import { NotesView } from './features/notes/NotesView';
+import { DevProjectsView } from './features/devpilot/DevProjectsView';
+import { DevDiaryView } from './features/devpilot/DevDiaryView';
+import { SnippetsView } from './features/devpilot/SnippetsView';
+import { ErrorSolutionsView } from './features/devpilot/ErrorSolutionsView';
+import { StudyTracksView } from './features/devpilot/StudyTracksView';
 import { ModulePlaceholder } from './features/common/ModulePlaceholder';
 
 export const AppContent: React.FC = () => {
@@ -58,14 +69,41 @@ export const AppContent: React.FC = () => {
     return <LoginView />;
   }
 
+  const renderActiveView = () => {
+    switch (currentTab) {
+      case 'dashboard':
+        return <DashboardView onNavigate={setCurrentTab} />;
+      case 'tasks':
+        return <TasksView />;
+      case 'projects':
+        return <ProjectsView />;
+      case 'goals':
+        return <GoalsView />;
+      case 'habits':
+        return <HabitsView />;
+      case 'weekly_review':
+        return <WeeklyReviewView />;
+      case 'notes':
+        return <NotesView />;
+      case 'dev_projects':
+        return <DevProjectsView />;
+      case 'dev_diary':
+        return <DevDiaryView />;
+      case 'snippets':
+        return <SnippetsView />;
+      case 'error_solutions':
+        return <ErrorSolutionsView />;
+      case 'study_tracks':
+        return <StudyTracksView />;
+      default:
+        return <ModulePlaceholder tab={currentTab} />;
+    }
+  };
+
   // Autenticado: renderiza o Shell principal com navegação
   return (
     <Shell currentTab={currentTab} onTabChange={setCurrentTab}>
-      {currentTab === 'dashboard' ? (
-        <DashboardPlaceholder />
-      ) : (
-        <ModulePlaceholder tab={currentTab} />
-      )}
+      {renderActiveView()}
     </Shell>
   );
 };

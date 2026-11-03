@@ -113,3 +113,101 @@ code, pre, .font-mono {
 .animate-pulse {
   animation: pulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
+
+/* Second Brain — Markdown Body Styling */
+.nexoos-markdown-body h1 {
+  font-size: 1.75rem;
+  margin: 1.5rem 0 0.75rem 0;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.4rem;
+}
+
+.nexoos-markdown-body h2 {
+  font-size: 1.35rem;
+  margin: 1.25rem 0 0.5rem 0;
+  color: var(--text);
+}
+
+.nexoos-markdown-body h3 {
+  font-size: 1.1rem;
+  margin: 1rem 0 0.5rem 0;
+  color: var(--text);
+}
+
+.nexoos-markdown-body p {
+  margin-bottom: 1rem;
+  color: var(--text);
+  line-height: 1.7;
+}
+
+.nexoos-markdown-body ul, .nexoos-markdown-body ol {
+  margin: 0.5rem 0 1rem 1.5rem;
+  color: var(--text);
+}
+
+.nexoos-markdown-body li {
+  margin-bottom: 0.35rem;
+  line-height: 1.6;
+}
+
+.nexoos-markdown-body pre {
+  background-color: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  overflow-x: auto;
+  margin: 1rem 0;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.nexoos-markdown-body code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background-color: var(--raised);
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  color: var(--accent);
+}
+
+.nexoos-markdown-body pre code {
+  background-color: transparent;
+  padding: 0;
+  color: var(--text);
+}
+
+.nexoos-markdown-body blockquote {
+  border-left: 3px solid var(--accent);
+  padding: 8px 16px;
+  margin: 1rem 0;
+  background-color: var(--nested);
+  color: var(--text-muted);
+  font-style: italic;
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+}
+
+.nexoos-markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+
+.nexoos-markdown-body th, .nexoos-markdown-body td {
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.nexoos-markdown-body th {
+  background-color: var(--raised);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.nexoos-markdown-body hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1.5rem 0;
+}
+

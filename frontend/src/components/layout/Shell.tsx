@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   LayoutDashboard,
   CheckSquare,
@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Badge } from '../ui/Badge';
+import { GlobalSearchModal } from './GlobalSearchModal';
 
 export type NavigationTab =
   | 'dashboard'
@@ -43,6 +44,18 @@ interface ShellProps {
 export const Shell: React.FC<ShellProps> = ({ currentTab, onTabChange, children }) => {
   const { user, logout } = useAuth();
   const [isHoveredRail, setIsHoveredRail] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, []);
 
   const navItems: Array<{
     id: NavigationTab;
@@ -334,7 +347,7 @@ export const Shell: React.FC<ShellProps> = ({ currentTab, onTabChange, children 
 
             {/* Tecla de Busca Global */}
             <button
-              onClick={() => {}}
+              onClick={() => setIsSearchOpen(true)}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -369,6 +382,13 @@ export const Shell: React.FC<ShellProps> = ({ currentTab, onTabChange, children 
           {children}
         </main>
       </div>
+
+      {/* Modal de Pesquisa Global (Command Palette Ctrl+K) */}
+      <GlobalSearchModal
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        onNavigate={onTabChange}
+      />
     </div>
   );
 };
