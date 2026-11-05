@@ -84,7 +84,7 @@ nexoos/
 ### 1. Inicializar o Banco de Dados
 Se estiver utilizando o PostgreSQL instalado localmente:
 - Certifique-se de que o serviço está rodando em `127.0.0.1:5432`.
-- O banco `nexoos` e o usuário `nexoos_user` com senha `nexoos_dev_secret` são utilizados por padrão (customizável via `.env`).
+- O banco `nexoos` e o usuário `nexoos_user` com senha `<sua-senha-local>` são utilizados por padrão (customizável via `.env`).
 
 Caso prefira utilizar Docker:
 ```bash

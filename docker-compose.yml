@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   db:
     image: postgres:16-alpine
@@ -11,7 +9,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-nexoos}
       POSTGRES_USER: ${POSTGRES_USER:-nexoos_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nexoos_dev_secret}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD no .env}
     volumes:
       - nexoos_pgdata:/var/lib/postgresql/data
     healthcheck:

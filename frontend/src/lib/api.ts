@@ -12,7 +12,11 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
     headers.set('Content-Type', 'application/json');
   }
 
-  const csrfToken = getCsrfToken();
+  let csrfToken = getCsrfToken();
+  if (!csrfToken && options.method && !['GET', 'HEAD', 'OPTIONS'].includes(options.method.toUpperCase())) {
+    await apiFetch('/api/auth/status');
+    csrfToken = getCsrfToken();
+  }
   if (csrfToken && options.method && options.method.toUpperCase() !== 'GET') {
     headers.set('X-XSRF-TOKEN', csrfToken);
   }

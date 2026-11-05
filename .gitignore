@@ -2,8 +2,8 @@
 
 # Variáveis de ambiente e segredos locais
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 *.key
 *.pem
 
@@ -45,3 +45,9 @@ temp/
 
 # Docker volumes locais (se gerados na raiz)
 pgdata/
+
+# Artefatos locais de validação e backups
+*.dump
+*.backup
+frontend/test-results/
+frontend/playwright-report/

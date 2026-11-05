@@ -17,7 +17,7 @@ if ($confirm -ne 'S' -and $confirm -ne 's') {
     exit 0
 }
 
-$env:PGPASSWORD = if ($env:SPRING_DATASOURCE_PASSWORD) { $env:SPRING_DATASOURCE_PASSWORD } else { "nexoos_dev_secret" }
+$env:PGPASSWORD = if ($env:SPRING_DATASOURCE_PASSWORD) { $env:SPRING_DATASOURCE_PASSWORD } else { $env:POSTGRES_PASSWORD }
 $pgUser = if ($env:SPRING_DATASOURCE_USERNAME) { $env:SPRING_DATASOURCE_USERNAME } else { "nexoos_user" }
 $psqlPath = "C:\Program Files\PostgreSQL\18\bin\psql.exe"
 

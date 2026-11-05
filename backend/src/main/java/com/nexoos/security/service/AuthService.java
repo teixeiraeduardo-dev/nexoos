@@ -70,7 +70,7 @@ public class AuthService {
 
         String encodedPassword = passwordEncoder.encode(request.password());
         User user = new User(
-                request.username().trim().toLowerCase(),
+                request.username().trim().toLowerCase(java.util.Locale.ROOT),
                 encodedPassword,
                 request.displayName().trim(),
                 "ROLE_ADMIN"
@@ -110,6 +110,9 @@ public class AuthService {
             session.invalidate();
         }
         SecurityContextHolder.clearContext();
+        org.springframework.security.web.csrf.CookieCsrfTokenRepository.withHttpOnlyFalse().saveToken(null, request, response);
+        response.addHeader("Set-Cookie", org.springframework.http.ResponseCookie.from("NEXOOS_SESSION", "")
+                .path("/").httpOnly(true).sameSite("Lax").secure(request.isSecure()).maxAge(0).build().toString());
         log.info("Sessão finalizada via logout.");
     }
 
@@ -127,6 +130,10 @@ public class AuthService {
                 null,
                 Collections.singletonList(new SimpleGrantedAuthority(user.getRole()))
         );
+
+        if (httpRequest.getSession(false) != null) httpRequest.changeSessionId();
+        var csrfRepository = org.springframework.security.web.csrf.CookieCsrfTokenRepository.withHttpOnlyFalse();
+        csrfRepository.saveToken(csrfRepository.generateToken(httpRequest), httpRequest, httpResponse);
 
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(authentication);

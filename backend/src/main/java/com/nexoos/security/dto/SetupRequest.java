@@ -18,4 +18,8 @@ public record SetupRequest(
         @Size(min = 8, max = 100, message = "A senha deve conter no mínimo 8 caracteres")
         String password
 ) {
+    @jakarta.validation.constraints.AssertTrue(message = "A senha deve ter no máximo 72 bytes em UTF-8")
+    public boolean isPasswordWithinBcryptLimit() {
+        return password == null || password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length <= 72;
+    }
 }

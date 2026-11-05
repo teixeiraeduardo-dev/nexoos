@@ -9,4 +9,8 @@ public record LoginRequest(
         @NotBlank(message = "A senha é obrigatória")
         String password
 ) {
+    @jakarta.validation.constraints.AssertTrue(message = "A senha deve ter no máximo 72 bytes em UTF-8")
+    public boolean isPasswordWithinBcryptLimit() {
+        return password == null || password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length <= 72;
+    }
 }

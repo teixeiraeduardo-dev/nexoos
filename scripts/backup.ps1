@@ -15,7 +15,7 @@ if (-not (Test-Path $targetDir)) {
 $backupFile = Join-Path $targetDir "nexoos_backup_$timestamp.sql"
 Write-Host "Iniciando backup da base de dados NexoOS para: $backupFile" -ForegroundColor Cyan
 
-$env:PGPASSWORD = if ($env:SPRING_DATASOURCE_PASSWORD) { $env:SPRING_DATASOURCE_PASSWORD } else { "nexoos_dev_secret" }
+$env:PGPASSWORD = if ($env:SPRING_DATASOURCE_PASSWORD) { $env:SPRING_DATASOURCE_PASSWORD } else { $env:POSTGRES_PASSWORD }
 $pgUser = if ($env:SPRING_DATASOURCE_USERNAME) { $env:SPRING_DATASOURCE_USERNAME } else { "nexoos_user" }
 $pgDumpPath = "C:\Program Files\PostgreSQL\18\bin\pg_dump.exe"
 

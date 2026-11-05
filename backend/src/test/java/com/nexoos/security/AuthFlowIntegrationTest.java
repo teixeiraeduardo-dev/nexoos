@@ -16,6 +16,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -27,6 +28,53 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class AuthFlowIntegrationTest {
+
+    @Test
+    void rejectsMissingCsrfAndOversizedPassword() throws Exception {
+        for (String endpoint : new String[]{"setup", "login", "logout"}) {
+            mockMvc.perform(post("/api/auth/" + endpoint).contentType(MediaType.APPLICATION_JSON).content("{}"))
+                    .andExpect(status().isForbidden());
+        }
+        mockMvc.perform(post("/api/auth/setup").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new SetupRequest("admin", "Admin", "á".repeat(40)))))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void rotatesExistingSessionAndClearsLogoutCookie() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String oldId = session.getId();
+        mockMvc.perform(post("/api/auth/setup").with(csrf()).session(session).contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new SetupRequest("admin", "Admin", testPassword))))
+                .andExpect(status().isCreated());
+        org.assertj.core.api.Assertions.assertThat(session.getId()).isNotEqualTo(oldId);
+        var logout = mockMvc.perform(post("/api/auth/logout").with(csrf()).session(session))
+                .andExpect(status().isOk()).andReturn();
+        org.assertj.core.api.Assertions.assertThat(session.isInvalid()).isTrue();
+        org.assertj.core.api.Assertions.assertThat(logout.getResponse().getHeaders("Set-Cookie"))
+                .anySatisfy(cookie -> org.assertj.core.api.Assertions.assertThat(cookie).contains("NEXOOS_SESSION=", "Max-Age=0"));
+    }
+
+    @Test
+    void allowsOnlyOneConcurrentSetup() throws Exception {
+        var start = new java.util.concurrent.CountDownLatch(1);
+        try (var executor = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            var attempts = java.util.stream.IntStream.range(0, 2).mapToObj(index -> executor.submit(() -> {
+                start.await();
+                return mockMvc.perform(post("/api/auth/setup").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new SetupRequest("admin" + index, "Admin", testPassword))))
+                        .andReturn().getResponse().getStatus();
+            })).toList();
+            start.countDown();
+            var statuses = java.util.List.of(attempts.get(0).get(), attempts.get(1).get());
+            org.assertj.core.api.Assertions.assertThat(statuses).contains(201);
+            org.assertj.core.api.Assertions.assertThat(statuses.stream().filter(code -> code == 201).count()).isEqualTo(1);
+            org.assertj.core.api.Assertions.assertThat(statuses).allMatch(code -> code == 201 || code == 400 || code == 409);
+            org.assertj.core.api.Assertions.assertThat(userRepository.count()).isEqualTo(1);
+        }
+    }
+
+    private final String testPassword = java.util.UUID.randomUUID().toString();
 
     @Autowired
     private MockMvc mockMvc;
@@ -54,10 +102,10 @@ class AuthFlowIntegrationTest {
     @Test
     @DisplayName("Deve realizar o setup inicial com sucesso e bloquear tentativa subsequente")
     void shouldSetupInitialUserSuccessfullyAndBlockSubsequentAttempts() throws Exception {
-        SetupRequest setupReq = new SetupRequest("eduardo", "Eduardo Dev", "SenhaForte@2026");
+        SetupRequest setupReq = new SetupRequest("eduardo", "Eduardo Dev", testPassword);
 
         // 1. Setup inicial do primeiro usuário
-        MvcResult setupResult = mockMvc.perform(post("/api/auth/setup")
+        MvcResult setupResult = mockMvc.perform(post("/api/auth/setup").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(setupReq)))
                 .andExpect(status().isCreated())
@@ -76,8 +124,8 @@ class AuthFlowIntegrationTest {
                 .andExpect(jsonPath("$.data.user.username", is("eduardo")));
 
         // 3. Segunda tentativa de setup deve ser rejeitada com 400 Bad Request
-        SetupRequest secondSetup = new SetupRequest("hacker", "Impostor", "OutraSenha123");
-        mockMvc.perform(post("/api/auth/setup")
+        SetupRequest secondSetup = new SetupRequest("hacker", "Impostor", testPassword);
+        mockMvc.perform(post("/api/auth/setup").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(secondSetup)))
                 .andExpect(status().isBadRequest())
@@ -87,23 +135,23 @@ class AuthFlowIntegrationTest {
     @Test
     @DisplayName("Deve realizar login, validar credenciais incorretas e realizar logout")
     void shouldLoginValidateBadCredentialsAndLogout() throws Exception {
-        SetupRequest setupReq = new SetupRequest("admin", "Administrador Nexo", "MinhaSenhaSegura123");
-        mockMvc.perform(post("/api/auth/setup")
+        SetupRequest setupReq = new SetupRequest("admin", "Administrador Nexo", testPassword);
+        mockMvc.perform(post("/api/auth/setup").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(setupReq)))
                 .andExpect(status().isCreated());
 
         // Login com senha errada
-        LoginRequest wrongLogin = new LoginRequest("admin", "SenhaErrada999");
-        mockMvc.perform(post("/api/auth/login")
+        LoginRequest wrongLogin = new LoginRequest("admin", java.util.UUID.randomUUID().toString());
+        mockMvc.perform(post("/api/auth/login").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(wrongLogin)))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message", is("Usuário ou senha incorretos.")));
 
         // Login com credenciais corretas
-        LoginRequest validLogin = new LoginRequest("admin", "MinhaSenhaSegura123");
-        MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
+        LoginRequest validLogin = new LoginRequest("admin", testPassword);
+        MvcResult loginResult = mockMvc.perform(post("/api/auth/login").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(validLogin)))
                 .andExpect(status().isOk())
@@ -118,7 +166,7 @@ class AuthFlowIntegrationTest {
                 .andExpect(jsonPath("$.data.username", is("admin")));
 
         // Logout
-        mockMvc.perform(post("/api/auth/logout").session(session))
+        mockMvc.perform(post("/api/auth/logout").with(csrf()).session(session))
                 .andExpect(status().isOk());
 
         // Acesso a rota protegida sem sessão válida deve falhar com 401

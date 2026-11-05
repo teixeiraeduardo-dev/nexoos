@@ -3,6 +3,7 @@
 Atualizado em 05/11/2026. Branch: `dev/finalizacao`.
 
 ## Pronto
+- P06: Credenciais padrão removidas; configuração comum e start-backend carregam .env sem eval. CSRF nas escritas, limite bcrypt, rotação de sessão e restrição de conta única (V5). Passaram 6 testes de autenticação backend, 5 frontend e verificação de precedência da configuração. V5 ainda depende da validação PostgreSQL em P09.
 - P05: pesquisa inclui diário e abre registro por ID. Até 25 resultados por categoria, consultas até 200 caracteres e resumos até 143 caracteres. Busca LIKE sem garantia de equivalência de acentos; notas arquivadas ficam fora. Snippets monoespaçados, sem realce sintático. Consultas ainda carregam correspondências antes de limitar (uso local).
 - Validação P05: 3 testes backend, 2 frontend e build frontend passaram.
 - P04: taxa semanal usa metas dos hábitos ativos e limita contribuição à meta. DAILY=7, WEEKLY=1, CUSTOM=1..7; sequências continuam em dias consecutivos. Check-ins futuros/arquivados e intervalos invertidos são rejeitados. Datas do frontend usam calendário local.
@@ -14,10 +15,10 @@ Atualizado em 05/11/2026. Branch: `dev/finalizacao`.
 - Validação desta retomada: Maven `package` passou (23 testes); frontend `npm test` (22 testes) e `npm run build` passaram.
 
 ## Em andamento
-- P06: configuração e proteção de autenticação.
+- P07: primeira tarefa aberta do plano.
 
 ## Próxima tarefa
-- P06: retirar credenciais padrão, proteger CSRF e rotação de sessão, unificar configuração.
+- Executar P07, verificar, atualizar checkpoint e commitar.
 
 ## Evidências e limites
 - JAR gerado; ainda não inclui o frontend. Testes backend atuais usam H2, não comprovam migrações PostgreSQL.

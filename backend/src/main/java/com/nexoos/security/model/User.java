@@ -8,6 +8,9 @@ import java.util.Objects;
 @Table(name = "app_users")
 public class User {
 
+    @Column(name = "singleton_key", nullable = false, unique = true)
+    private boolean singletonKey = true;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
