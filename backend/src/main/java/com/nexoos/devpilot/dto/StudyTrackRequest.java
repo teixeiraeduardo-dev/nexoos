@@ -20,7 +20,7 @@ public record StudyTrackRequest(
 
         StudyTrackStatus status,
 
-        List<StudyTrackStepRequest> steps
+        List<@jakarta.validation.Valid @jakarta.validation.constraints.NotNull StudyTrackStepRequest> steps
 ) {
 }
 

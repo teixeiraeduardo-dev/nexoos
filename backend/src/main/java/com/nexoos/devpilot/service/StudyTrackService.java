@@ -62,7 +62,7 @@ public class StudyTrackService {
                 StudyTrackStepRequest stepReq = request.steps().get(i);
                 Note note = null;
                 if (stepReq.noteId() != null) {
-                    note = noteRepository.findById(stepReq.noteId()).orElse(null);
+                    note = findNote(stepReq.noteId());
                 }
                 int order = stepReq.stepOrder() != null ? stepReq.stepOrder() : (i + 1);
                 StudyTrackStep step = new StudyTrackStep(
@@ -80,6 +80,7 @@ public class StudyTrackService {
             }
         }
 
+        recalculateStatus(track);
         StudyTrack saved = studyTrackRepository.save(track);
         return toResponse(saved);
     }
@@ -108,7 +109,7 @@ public class StudyTrackService {
         int nextOrder = track.getSteps().size() + 1;
         Note note = null;
         if (request.noteId() != null) {
-            note = noteRepository.findById(request.noteId()).orElse(null);
+            note = findNote(request.noteId());
         }
 
         StudyTrackStep step = new StudyTrackStep(
@@ -135,6 +136,7 @@ public class StudyTrackService {
                 .orElseThrow(() -> new ResourceNotFoundException("Trilha de estudo não encontrada com id: " + trackId));
 
         StudyTrackStep step = studyTrackStepRepository.findById(stepId)
+                .filter(candidate -> candidate.getStudyTrack().getId().equals(trackId))
                 .orElseThrow(() -> new ResourceNotFoundException("Etapa não encontrada com id: " + stepId));
 
         step.setTitle(request.title());
@@ -145,7 +147,7 @@ public class StudyTrackService {
         }
 
         if (request.noteId() != null) {
-            Note note = noteRepository.findById(request.noteId()).orElse(null);
+            Note note = findNote(request.noteId());
             step.setNote(note);
         } else {
             step.setNote(null);
@@ -164,6 +166,7 @@ public class StudyTrackService {
                 .orElseThrow(() -> new ResourceNotFoundException("Trilha de estudo não encontrada com id: " + trackId));
 
         StudyTrackStep step = studyTrackStepRepository.findById(stepId)
+                .filter(candidate -> candidate.getStudyTrack().getId().equals(trackId))
                 .orElseThrow(() -> new ResourceNotFoundException("Etapa não encontrada com id: " + stepId));
 
         step.setCompleted(!step.isCompleted());
@@ -177,6 +180,7 @@ public class StudyTrackService {
                 .orElseThrow(() -> new ResourceNotFoundException("Trilha de estudo não encontrada com id: " + trackId));
 
         StudyTrackStep step = studyTrackStepRepository.findById(stepId)
+                .filter(candidate -> candidate.getStudyTrack().getId().equals(trackId))
                 .orElseThrow(() -> new ResourceNotFoundException("Etapa não encontrada com id: " + stepId));
 
         track.getSteps().remove(step);
@@ -193,11 +197,15 @@ public class StudyTrackService {
         studyTrackRepository.deleteById(id);
     }
 
+    private Note findNote(Long id) {
+        return noteRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Nota não encontrada: " + id));
+    }
+
     private void recalculateStatus(StudyTrack track) {
         List<StudyTrackStep> steps = track.getSteps();
-        if (steps.isEmpty()) return;
 
-        boolean allDone = steps.stream().allMatch(StudyTrackStep::isCompleted);
+        boolean allDone = !steps.isEmpty() && steps.stream().allMatch(StudyTrackStep::isCompleted);
         if (allDone && track.getStatus() != StudyTrackStatus.COMPLETED) {
             track.setStatus(StudyTrackStatus.COMPLETED);
         } else if (!allDone && track.getStatus() == StudyTrackStatus.COMPLETED) {

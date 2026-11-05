@@ -16,11 +16,11 @@ public record NoteRequest(
 
         Boolean isArchived,
 
-        List<String> tags,
+        List<@jakarta.validation.constraints.NotBlank @Size(max = 50) String> tags,
 
-        List<NoteRelationRequest> relations
+        List<@jakarta.validation.Valid @jakarta.validation.constraints.NotNull NoteRelationRequest> relations
 ) {
-    public NoteRequest(String title, String content, Boolean isFavorite, Boolean isArchived, List<String> tags) {
+    public NoteRequest(String title, String content, Boolean isFavorite, Boolean isArchived, List<@jakarta.validation.constraints.NotBlank @Size(max = 50) String> tags) {
         this(title, content, isFavorite, isArchived, tags, List.of());
     }
 

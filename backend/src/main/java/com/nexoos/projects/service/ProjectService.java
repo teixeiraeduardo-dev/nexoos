@@ -13,6 +13,7 @@ import com.nexoos.projects.repository.ProjectMilestoneRepository;
 import com.nexoos.projects.repository.ProjectRepository;
 import com.nexoos.tasks.repository.TaskRepository;
 import org.springframework.stereotype.Service;
+import com.nexoos.common.service.ReferenceCleanupService;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
@@ -21,11 +22,14 @@ import java.util.List;
 @Service
 public class ProjectService {
 
+    private final ReferenceCleanupService referenceCleanup;
+
     private final ProjectRepository projectRepository;
     private final ProjectMilestoneRepository milestoneRepository;
     private final TaskRepository taskRepository;
 
-    public ProjectService(ProjectRepository projectRepository, ProjectMilestoneRepository milestoneRepository, TaskRepository taskRepository) {
+    public ProjectService(ReferenceCleanupService referenceCleanup, ProjectRepository projectRepository, ProjectMilestoneRepository milestoneRepository, TaskRepository taskRepository) {
+        this.referenceCleanup = referenceCleanup;
         this.projectRepository = projectRepository;
         this.milestoneRepository = milestoneRepository;
         this.taskRepository = taskRepository;
@@ -86,6 +90,7 @@ public class ProjectService {
         if (!projectRepository.existsById(id)) {
             throw new ResourceNotFoundException("Projeto não encontrado com ID: " + id);
         }
+        referenceCleanup.beforeProjectDelete(id);
         projectRepository.deleteById(id);
     }
 
@@ -107,6 +112,7 @@ public class ProjectService {
     public MilestoneResponse toggleMilestone(Long projectId, Long milestoneId) {
         findProjectOrThrow(projectId);
         ProjectMilestone milestone = milestoneRepository.findById(milestoneId)
+                .filter(m -> m.getProject().getId().equals(projectId))
                 .orElseThrow(() -> new ResourceNotFoundException("Marco não encontrado com ID: " + milestoneId));
         milestone.setCompleted(!milestone.isCompleted());
         milestone.setCompletedAt(milestone.isCompleted() ? Instant.now() : null);
@@ -117,10 +123,10 @@ public class ProjectService {
     @Transactional
     public void deleteMilestone(Long projectId, Long milestoneId) {
         findProjectOrThrow(projectId);
-        if (!milestoneRepository.existsById(milestoneId)) {
-            throw new ResourceNotFoundException("Marco não encontrado com ID: " + milestoneId);
-        }
-        milestoneRepository.deleteById(milestoneId);
+        ProjectMilestone milestone = milestoneRepository.findById(milestoneId)
+                .filter(m -> m.getProject().getId().equals(projectId))
+                .orElseThrow(() -> new ResourceNotFoundException("Marco não encontrado neste registro"));
+        milestoneRepository.delete(milestone);
     }
 
     private Project findProjectOrThrow(Long id) {

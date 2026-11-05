@@ -11,6 +11,7 @@ public record DevSessionRequest(
         @NotNull(message = "A data da sessão é obrigatória.")
         LocalDate sessionDate,
 
+        @jakarta.validation.constraints.PositiveOrZero
         Integer durationMinutes,
 
         @NotBlank(message = "O resumo das atividades desenvolvidas é obrigatório.")

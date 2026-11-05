@@ -15,6 +15,7 @@ import com.nexoos.tasks.dto.TaskResponse;
 import com.nexoos.tasks.model.Task;
 import com.nexoos.tasks.repository.TaskRepository;
 import org.springframework.stereotype.Service;
+import com.nexoos.common.service.ReferenceCleanupService;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
@@ -25,6 +26,8 @@ import java.util.stream.Collectors;
 @Service
 public class NoteService {
 
+    private final ReferenceCleanupService referenceCleanup;
+
     private final NoteRepository noteRepository;
     private final NoteTagRepository tagRepository;
     private final NoteRelationRepository relationRepository;
@@ -32,12 +35,13 @@ public class NoteService {
     private final ProjectRepository projectRepository;
     private final GoalRepository goalRepository;
 
-    public NoteService(NoteRepository noteRepository,
+    public NoteService(ReferenceCleanupService referenceCleanup, NoteRepository noteRepository,
                        NoteTagRepository tagRepository,
                        NoteRelationRepository relationRepository,
                        TaskRepository taskRepository,
                        ProjectRepository projectRepository,
                        GoalRepository goalRepository) {
+        this.referenceCleanup = referenceCleanup;
         this.noteRepository = noteRepository;
         this.tagRepository = tagRepository;
         this.relationRepository = relationRepository;
@@ -87,24 +91,7 @@ public class NoteService {
                 Boolean.TRUE.equals(request.isArchived())
         );
 
-        // Tags
-        if (request.tags() != null) {
-            List<NoteTag> tags = request.tags().stream()
-                    .filter(t -> t != null && !t.trim().isEmpty())
-                    .map(String::trim)
-                    .distinct()
-                    .map(t -> new NoteTag(note, t))
-                    .collect(Collectors.toList());
-            note.setTags(tags);
-        }
-
-        // Relations
-        if (request.relations() != null) {
-            List<NoteRelation> relations = request.relations().stream()
-                    .map(r -> new NoteRelation(note, r.targetType(), r.targetId()))
-                    .collect(Collectors.toList());
-            note.setRelations(relations);
-        }
+        reconcileLinks(note, request);
 
         Note saved = noteRepository.save(note);
         return toResponse(saved);
@@ -118,22 +105,7 @@ public class NoteService {
         if (request.isFavorite() != null) note.setFavorite(request.isFavorite());
         if (request.isArchived() != null) note.setArchived(request.isArchived());
 
-        // Atualizar Tags
-        note.getTags().clear();
-        if (request.tags() != null) {
-            request.tags().stream()
-                    .filter(t -> t != null && !t.trim().isEmpty())
-                    .map(String::trim)
-                    .distinct()
-                    .forEach(t -> note.getTags().add(new NoteTag(note, t)));
-        }
-
-        // Atualizar Relações
-        note.getRelations().clear();
-        if (request.relations() != null) {
-            request.relations().forEach(r ->
-                    note.getRelations().add(new NoteRelation(note, r.targetType(), r.targetId())));
-        }
+        reconcileLinks(note, request);
 
         Note updated = noteRepository.save(note);
         return toResponse(updated);
@@ -160,6 +132,7 @@ public class NoteService {
         if (!noteRepository.existsById(id)) {
             throw new ResourceNotFoundException("Nota não encontrada com ID: " + id);
         }
+        referenceCleanup.beforeNoteDelete(id);
         noteRepository.deleteById(id);
     }
 
@@ -186,6 +159,8 @@ public class NoteService {
                 ? request.title().trim()
                 : "Ação a partir de: " + note.getTitle();
 
+        taskTitle = taskTitle.substring(0, Math.min(taskTitle.length(), 200));
+
         String contextSnippet = note.getContent() != null && !note.getContent().isEmpty()
                 ? (note.getContent().length() > 300 ? note.getContent().substring(0, 300) + "..." : note.getContent())
                 : "";
@@ -194,12 +169,12 @@ public class NoteService {
 
         com.nexoos.projects.model.Project project = null;
         if (request != null && request.projectId() != null) {
-            project = projectRepository.findById(request.projectId()).orElse(null);
+            project = projectRepository.findById(request.projectId()).orElseThrow(() -> new ResourceNotFoundException("Projeto não encontrado"));
         }
 
         com.nexoos.goals.model.Goal goal = null;
         if (request != null && request.goalId() != null) {
-            goal = goalRepository.findById(request.goalId()).orElse(null);
+            goal = goalRepository.findById(request.goalId()).orElseThrow(() -> new ResourceNotFoundException("Objetivo não encontrado"));
         }
 
         com.nexoos.common.model.Priority priority = (request != null && request.priority() != null)
@@ -249,6 +224,34 @@ public class NoteService {
         }
 
         return new NoteExportResponse(note.getId(), filename, md.toString());
+    }
+
+    private void reconcileLinks(Note note, NoteRequest request) {
+        List<String> tags = request.tags() == null ? List.of() : request.tags().stream()
+                .map(String::trim).distinct().toList();
+        note.getTags().removeIf(tag -> !tags.contains(tag.getName()));
+        for (String tag : tags) {
+            if (note.getTags().stream().noneMatch(existing -> existing.getName().equals(tag))) {
+                note.getTags().add(new NoteTag(note, tag));
+            }
+        }
+        List<NoteRelationRequest> relations = request.relations() == null ? List.of()
+                : request.relations().stream().distinct().toList();
+        for (NoteRelationRequest relation : relations) {
+            boolean exists = switch (relation.targetType()) {
+                case TASK -> taskRepository.existsById(relation.targetId());
+                case PROJECT -> projectRepository.existsById(relation.targetId());
+                case GOAL -> goalRepository.existsById(relation.targetId());
+            };
+            if (!exists) throw new ResourceNotFoundException("Destino do vínculo não encontrado: " + relation.targetId());
+        }
+        note.getRelations().removeIf(rel -> !relations.contains(new NoteRelationRequest(rel.getTargetType(), rel.getTargetId())));
+        for (NoteRelationRequest relation : relations) {
+            if (note.getRelations().stream().noneMatch(rel -> rel.getTargetType() == relation.targetType()
+                    && rel.getTargetId().equals(relation.targetId()))) {
+                note.getRelations().add(new NoteRelation(note, relation.targetType(), relation.targetId()));
+            }
+        }
     }
 
     private Note findNoteOrThrow(Long id) {

@@ -8,6 +8,7 @@ public record NoteRelationRequest(
         RelationTargetType targetType,
 
         @NotNull(message = "O ID do alvo é obrigatório")
+        @jakarta.validation.constraints.Positive
         Long targetId
 ) {
 }

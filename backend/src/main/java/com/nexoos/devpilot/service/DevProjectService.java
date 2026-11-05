@@ -9,6 +9,7 @@ import com.nexoos.devpilot.repository.DevProjectRepository;
 import com.nexoos.projects.model.Project;
 import com.nexoos.projects.repository.ProjectRepository;
 import org.springframework.stereotype.Service;
+import com.nexoos.common.service.ReferenceCleanupService;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -17,10 +18,13 @@ import java.util.List;
 @Transactional
 public class DevProjectService {
 
+    private final ReferenceCleanupService referenceCleanup;
+
     private final DevProjectRepository devProjectRepository;
     private final ProjectRepository projectRepository;
 
-    public DevProjectService(DevProjectRepository devProjectRepository, ProjectRepository projectRepository) {
+    public DevProjectService(ReferenceCleanupService referenceCleanup, DevProjectRepository devProjectRepository, ProjectRepository projectRepository) {
+        this.referenceCleanup = referenceCleanup;
         this.devProjectRepository = devProjectRepository;
         this.projectRepository = projectRepository;
     }
@@ -89,6 +93,7 @@ public class DevProjectService {
         if (!devProjectRepository.existsById(id)) {
             throw new ResourceNotFoundException("Projeto de desenvolvimento não encontrado com id: " + id);
         }
+        referenceCleanup.beforeDevProjectDelete(id);
         devProjectRepository.deleteById(id);
     }
 

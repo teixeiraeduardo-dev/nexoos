@@ -12,6 +12,7 @@ import com.nexoos.tasks.dto.TaskResponse;
 import com.nexoos.tasks.model.Task;
 import com.nexoos.tasks.repository.TaskRepository;
 import org.springframework.stereotype.Service;
+import com.nexoos.common.service.ReferenceCleanupService;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -19,11 +20,14 @@ import java.util.List;
 @Service
 public class TaskService {
 
+    private final ReferenceCleanupService referenceCleanup;
+
     private final TaskRepository taskRepository;
     private final ProjectRepository projectRepository;
     private final GoalRepository goalRepository;
 
-    public TaskService(TaskRepository taskRepository, ProjectRepository projectRepository, GoalRepository goalRepository) {
+    public TaskService(ReferenceCleanupService referenceCleanup, TaskRepository taskRepository, ProjectRepository projectRepository, GoalRepository goalRepository) {
+        this.referenceCleanup = referenceCleanup;
         this.taskRepository = taskRepository;
         this.projectRepository = projectRepository;
         this.goalRepository = goalRepository;
@@ -125,6 +129,7 @@ public class TaskService {
         if (!taskRepository.existsById(id)) {
             throw new ResourceNotFoundException("Tarefa não encontrada com ID: " + id);
         }
+        referenceCleanup.beforeTaskDelete(id);
         taskRepository.deleteById(id);
     }
 }

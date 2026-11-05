@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Size;
 public record StudyTrackStepRequest(
         Long id,
 
+        @jakarta.validation.constraints.Positive
         Integer stepOrder,
 
         @NotBlank(message = "O título da etapa é obrigatório.")
