@@ -179,8 +179,6 @@ export const GoalsView: React.FC = () => {
         return 'accent';
       case 'PAUSED':
         return 'warning';
-      case 'ABANDONED':
-        return 'negative';
       case 'NOT_STARTED':
       default:
         return 'neutral';
@@ -544,7 +542,6 @@ export const GoalsView: React.FC = () => {
                 <option value="IN_PROGRESS">Em Andamento</option>
                 <option value="ACHIEVED">Alcançado</option>
                 <option value="PAUSED">Pausado</option>
-                <option value="ABANDONED">Abandonado</option>
               </select>
             </div>
           </div>

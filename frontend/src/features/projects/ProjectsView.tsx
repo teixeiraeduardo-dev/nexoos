@@ -198,7 +198,7 @@ export const ProjectsView: React.FC = () => {
       case 'PLANNING':
         return 'warning';
       case 'ON_HOLD':
-      case 'CANCELLED':
+      case 'ARCHIVED':
       default:
         return 'neutral';
     }
@@ -576,7 +576,7 @@ export const ProjectsView: React.FC = () => {
                 <option value="PLANNING">Planejamento</option>
                 <option value="ON_HOLD">Em Pausa</option>
                 <option value="COMPLETED">Concluído</option>
-                <option value="CANCELLED">Cancelado</option>
+                <option value="ARCHIVED">Arquivado</option>
               </select>
             </div>
 

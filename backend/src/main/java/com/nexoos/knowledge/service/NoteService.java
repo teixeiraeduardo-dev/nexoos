@@ -60,8 +60,6 @@ public class NoteService {
             notes = noteRepository.findByTagAndArchived(tag.trim(), archived);
         } else if (hasQuery) {
             notes = noteRepository.searchByTextAndArchived(query.trim(), archived);
-        } else if (Boolean.TRUE.equals(isFavorite)) {
-            notes = noteRepository.findByIsFavoriteTrueAndIsArchivedFalseOrderByUpdatedAtDesc();
         } else if (archived) {
             notes = noteRepository.findAllByIsArchivedTrueOrderByUpdatedAtDesc();
         } else {
@@ -69,6 +67,7 @@ public class NoteService {
         }
 
         return notes.stream()
+                .filter(n -> isFavorite == null || n.isFavorite() == isFavorite)
                 .map(this::toResponse)
                 .toList();
     }

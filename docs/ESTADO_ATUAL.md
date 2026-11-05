@@ -4,14 +4,15 @@ Atualizado em 05/11/2026. Branch: `dev/finalizacao`.
 
 ## Pronto
 - P00: plano, regras e checkpoint registrados.
+- P02: status Java/TypeScript alinhados, filtros combinados corrigidos e entradas malformadas retornam HTTP 400. Três regressões cobertas.
 - P01: compilações restabelecidas; alterações de espaçamento recebidas preservadas.
 - Validação desta retomada: Maven `package` passou (23 testes); frontend `npm test` (22 testes) e `npm run build` passaram.
 
 ## Em andamento
-- P02: contratos e filtros corrigidos e verificados; preparando commit das alterações funcionais recebidas.
+- P03: validar pertencimento de marcos/etapas e integridade de vínculos, edição e exclusão.
 
 ## Próxima tarefa
-- Concluir registro de P02 e iniciar P03 (integridade de relações).
+- P03: implementar correções de integridade e testes direcionados.
 
 ## Evidências e limites
 - JAR gerado; ainda não inclui o frontend. Testes backend atuais usam H2, não comprovam migrações PostgreSQL.

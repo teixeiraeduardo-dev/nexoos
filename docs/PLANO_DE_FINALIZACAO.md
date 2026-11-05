@@ -9,7 +9,7 @@ Após três tentativas diferentes sem solução, registrar evidências do bloque
 - [x] P01 Corrigir compilação e executar testes backend/frontend e build frontend de referência.
 
 ## Fase 1 — Integridade funcional
-- [ ] P02 Alinhar status e validações dos contratos Java/TypeScript; corrigir filtros combinados e testar regressões.
+- [x] P02 Alinhar status e validações dos contratos Java/TypeScript; corrigir filtros combinados e testar regressões.
 - [ ] P03 Validar pertencimento de marcos/etapas e integridade das relações; cobrir edição, exclusão e entradas inválidas.
 - [ ] P04 Corrigir métricas e datas locais dos hábitos, incluindo frequência, arquivamento e check-ins.
 - [ ] P05 Completar pesquisa e navegação para resultados, incluindo diário; definir explicitamente limites da busca e snippets.

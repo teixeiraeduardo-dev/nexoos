@@ -39,6 +39,7 @@ public class GoalService {
             goals = goalRepository.findAllByOrderByTargetDateAscCreatedAtDesc();
         }
         return goals.stream()
+                .filter(g -> status == null || g.getStatus() == status)
                 .map(g -> GoalResponse.fromEntity(g, taskRepository.findByGoalId(g.getId()).size()))
                 .toList();
     }
