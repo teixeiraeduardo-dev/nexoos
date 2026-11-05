@@ -6,3 +6,4 @@ public enum StudyTrackStatus {
     COMPLETED,
     PAUSED
 }
+

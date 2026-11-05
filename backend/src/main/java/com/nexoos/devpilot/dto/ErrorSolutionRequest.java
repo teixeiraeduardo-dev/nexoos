@@ -29,3 +29,4 @@ public record ErrorSolutionRequest(
         Long devProjectId
 ) {
 }
+

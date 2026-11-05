@@ -22,3 +22,4 @@ public record StudyTrackStepRequest(
         Boolean completed
 ) {
 }
+

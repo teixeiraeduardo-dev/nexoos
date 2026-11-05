@@ -15,3 +15,4 @@ public record DevSessionResponse(
         Instant createdAt
 ) {
 }
+

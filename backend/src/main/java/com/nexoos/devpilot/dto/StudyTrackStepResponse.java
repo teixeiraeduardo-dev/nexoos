@@ -16,3 +16,4 @@ public record StudyTrackStepResponse(
         Instant createdAt
 ) {
 }
+

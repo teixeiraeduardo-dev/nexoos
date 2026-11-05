@@ -168,3 +168,4 @@ public class ErrorSolution {
         this.updatedAt = updatedAt;
     }
 }
+

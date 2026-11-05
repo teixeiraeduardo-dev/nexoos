@@ -135,3 +135,4 @@ public class StudyTrack {
         this.updatedAt = updatedAt;
     }
 }
+

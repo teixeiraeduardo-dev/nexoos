@@ -128,3 +128,4 @@ class GlobalSearchIntegrationTest {
                 .andExpect(jsonPath("$.data.relations[0].targetId", is((int) taskId)));
     }
 }
+

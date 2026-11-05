@@ -23,3 +23,4 @@ public interface DevSessionRepository extends JpaRepository<DevSession, Long> {
            "ORDER BY s.sessionDate DESC, s.createdAt DESC")
     List<DevSession> search(@Param("devProjectId") Long devProjectId, @Param("query") String query);
 }
+

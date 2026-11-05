@@ -192,3 +192,4 @@ public class DevProject {
         this.updatedAt = updatedAt;
     }
 }
+

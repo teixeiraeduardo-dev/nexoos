@@ -25,3 +25,4 @@ public interface DevProjectRepository extends JpaRepository<DevProject, Long> {
            "ORDER BY p.createdAt DESC")
     List<DevProject> search(@Param("status") DevProjectStatus status, @Param("query") String query);
 }
+

@@ -11,3 +11,4 @@ public interface StudyTrackStepRepository extends JpaRepository<StudyTrackStep, 
 
     List<StudyTrackStep> findByStudyTrackIdOrderByStepOrderAsc(Long studyTrackId);
 }
+

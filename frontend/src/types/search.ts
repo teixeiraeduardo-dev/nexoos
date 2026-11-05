@@ -27,3 +27,4 @@ export interface GlobalSearchResponse {
   groups: Partial<Record<SearchResultType, SearchResultItem[]>>;
   allResults: SearchResultItem[];
 }
+

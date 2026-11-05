@@ -24,3 +24,4 @@ public interface StudyTrackRepository extends JpaRepository<StudyTrack, Long> {
                             @Param("category") String category,
                             @Param("query") String query);
 }
+

@@ -347,3 +347,4 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     </div>
   );
 };
+

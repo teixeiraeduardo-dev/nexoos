@@ -6,3 +6,4 @@ public enum DevProjectStatus {
     COMPLETED,
     ARCHIVED
 }
+

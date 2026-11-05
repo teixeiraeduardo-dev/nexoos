@@ -62,3 +62,4 @@ public class SnippetController {
         return ResponseEntity.ok(ApiResponse.ok("Snippet excluído com sucesso.", null));
     }
 }
+

@@ -10,3 +10,4 @@ public record GlobalSearchResponse(
         List<SearchResultItem> allResults
 ) {
 }
+

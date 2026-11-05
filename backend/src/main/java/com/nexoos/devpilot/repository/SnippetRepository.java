@@ -29,3 +29,4 @@ public interface SnippetRepository extends JpaRepository<Snippet, Long> {
                          @Param("devProjectId") Long devProjectId,
                          @Param("query") String query);
 }
+

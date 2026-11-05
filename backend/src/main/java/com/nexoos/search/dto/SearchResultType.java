@@ -12,3 +12,4 @@ public enum SearchResultType {
     ERROR_SOLUTION,
     STUDY_TRACK
 }
+

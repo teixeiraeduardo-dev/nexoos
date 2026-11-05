@@ -80,3 +80,4 @@ describe('GlobalSearchModal (Pesquisa Global & Integração)', () => {
     expect(handleClose).toHaveBeenCalled();
   });
 });
+

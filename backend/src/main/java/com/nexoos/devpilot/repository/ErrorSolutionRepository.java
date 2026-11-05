@@ -29,3 +29,4 @@ public interface ErrorSolutionRepository extends JpaRepository<ErrorSolution, Lo
                                @Param("devProjectId") Long devProjectId,
                                @Param("query") String query);
 }
+

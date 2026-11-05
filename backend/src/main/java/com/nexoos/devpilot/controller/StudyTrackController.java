@@ -95,3 +95,4 @@ public class StudyTrackController {
         return ResponseEntity.ok(ApiResponse.ok("Trilha de estudo excluída com sucesso.", null));
     }
 }
+

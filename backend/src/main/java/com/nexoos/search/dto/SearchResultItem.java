@@ -11,3 +11,4 @@ public record SearchResultItem(
         Map<String, String> metadata
 ) {
 }
+

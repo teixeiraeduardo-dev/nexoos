@@ -71,3 +71,4 @@ public class ErrorSolutionController {
         return ResponseEntity.ok(ApiResponse.ok("Registro excluído com sucesso.", null));
     }
 }
+

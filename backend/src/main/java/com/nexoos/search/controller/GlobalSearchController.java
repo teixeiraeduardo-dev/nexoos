@@ -29,3 +29,4 @@ public class GlobalSearchController {
         return ResponseEntity.ok(ApiResponse.ok(response));
     }
 }
+

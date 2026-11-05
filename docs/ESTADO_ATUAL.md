@@ -1,25 +1,25 @@
 # Estado atual — finalização
 
-Atualizado em 04/11/2026. Branch: `dev/finalizacao`.
+Atualizado em 05/11/2026. Branch: `dev/finalizacao`.
 
 ## Pronto
-- Mapeamento do repositório e identificação dos problemas registrados no plano.
-- Branch de finalização criada; plano e regras de retomada registrados.
+- P00: plano, regras e checkpoint registrados.
+- P01: compilações restabelecidas; alterações de espaçamento recebidas preservadas.
+- Validação desta retomada: Maven `package` passou (23 testes); frontend `npm test` (22 testes) e `npm run build` passaram.
 
 ## Em andamento
-- P01: restabelecer compilação e validar baseline.
+- P02: contratos e filtros corrigidos e verificados; preparando commit das alterações funcionais recebidas.
 
 ## Próxima tarefa
-- P01: corrigir `epackage` em GoalRepository e executar baseline dos testes/build.
+- Concluir registro de P02 e iniciar P03 (integridade de relações).
 
-## Estado recebido
-- Dois commits anteriores; HEAD inicial `930d745`.
-- 48 arquivos modificados sem stage. Ignorando linhas em branco/espaços, apenas GoalRepository difere semanticamente (erro `epackage`). Preservar o restante e registrar separadamente.
-- Testes históricos: 20 backend e 22 frontend em 03/11; TypeScript sem emissão passou no mapeamento. Não representam validação final.
-- PostgreSQL 18 instalado localmente; Docker não encontrado no PATH. Usar infraestrutura isolada para validação, sem tocar nos dados pessoais.
+## Evidências e limites
+- JAR gerado; ainda não inclui o frontend. Testes backend atuais usam H2, não comprovam migrações PostgreSQL.
+- PostgreSQL 18 instalado; validação futura usará cluster isolado. Não tocar no banco pessoal, backups ou `.env`.
+- README/ROADMAP ainda refletem promessas anteriores; revisão final prevista em P13.
 
 ## Bloqueios
-Nenhum registrado.
+Nenhum. Sintaxe inválida de text blocks no teste pendente foi corrigida antes do build.
 
 ## Retomada
-Seguir a primeira tarefa aberta em PLANO_DE_FINALIZACAO.md, registrar comandos e resultados aqui. Não iniciar tarefas fora do escopo.
+Ler AGENTS e plano; seguir primeira tarefa aberta. Não publicar nem alterar main.

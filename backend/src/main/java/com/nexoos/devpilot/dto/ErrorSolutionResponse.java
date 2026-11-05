@@ -18,3 +18,4 @@ public record ErrorSolutionResponse(
         Instant updatedAt
 ) {
 }
+

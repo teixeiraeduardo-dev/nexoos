@@ -6,7 +6,7 @@ Após três tentativas diferentes sem solução, registrar evidências do bloque
 
 ## Fase 0 — Retomada e baseline
 - [x] P00 Registrar plano, regras de retomada e checkpoint; preservar alterações locais preexistentes.
-- [ ] P01 Corrigir compilação e executar testes backend/frontend e build frontend de referência.
+- [x] P01 Corrigir compilação e executar testes backend/frontend e build frontend de referência.
 
 ## Fase 1 — Integridade funcional
 - [ ] P02 Alinhar status e validações dos contratos Java/TypeScript; corrigir filtros combinados e testar regressões.
