@@ -1,6 +1,7 @@
 package com.nexoos.habits.service;
 
 import com.nexoos.common.exception.BusinessException;
+import com.nexoos.common.model.HabitFrequency;
 import com.nexoos.common.exception.ResourceNotFoundException;
 import com.nexoos.habits.dto.HabitLogResponse;
 import com.nexoos.habits.dto.HabitRequest;
@@ -56,9 +57,10 @@ public class HabitService {
                 request.name().trim(),
                 request.description(),
                 request.frequency(),
-                request.targetDaysPerWeek() != null ? request.targetDaysPerWeek() : 7,
+                weeklyTarget(request.frequency(), request.targetDaysPerWeek()),
                 request.color()
         );
+        habit.setArchived(Boolean.TRUE.equals(request.archived()));
         Habit saved = habitRepository.save(habit);
         return toResponse(saved);
     }
@@ -69,7 +71,7 @@ public class HabitService {
         habit.setName(request.name().trim());
         habit.setDescription(request.description());
         if (request.frequency() != null) habit.setFrequency(request.frequency());
-        if (request.targetDaysPerWeek() != null) habit.setTargetDaysPerWeek(request.targetDaysPerWeek());
+        habit.setTargetDaysPerWeek(weeklyTarget(habit.getFrequency(), request.targetDaysPerWeek() != null ? request.targetDaysPerWeek() : habit.getTargetDaysPerWeek()));
         if (request.color() != null) habit.setColor(request.color());
         if (request.archived() != null) habit.setArchived(request.archived());
         Habit updated = habitRepository.save(habit);
@@ -96,7 +98,9 @@ public class HabitService {
 
     @Transactional
     public HabitLogResponse toggleDay(Long habitId, LocalDate date) {
-        findHabitOrThrow(habitId);
+        Habit habit = findHabitOrThrow(habitId);
+        if (habit.isArchived()) throw new BusinessException("Reative o hábito antes de alterar check-ins.");
+        if (date.isAfter(LocalDate.now())) throw new BusinessException("Não é possível registrar check-in futuro.");
         var existing = habitLogRepository.findByHabitIdAndLogDate(habitId, date);
 
         if (existing.isPresent()) {
@@ -106,7 +110,6 @@ public class HabitService {
         }
 
         // Create new completion log
-        Habit habit = findHabitOrThrow(habitId);
         HabitLog log = new HabitLog(habit, date, true, null);
         HabitLog saved = habitLogRepository.save(log);
         return HabitLogResponse.fromEntity(saved);
@@ -115,6 +118,7 @@ public class HabitService {
     @Transactional(readOnly = true)
     public List<HabitLogResponse> getLogsForRange(Long habitId, LocalDate startDate, LocalDate endDate) {
         findHabitOrThrow(habitId);
+        if (endDate.isBefore(startDate)) throw new BusinessException("O fim do intervalo deve ser posterior ao início.");
         return habitLogRepository.findByHabitIdAndLogDateBetweenOrderByLogDateAsc(habitId, startDate, endDate)
                 .stream()
                 .map(HabitLogResponse::fromEntity)
@@ -184,6 +188,12 @@ public class HabitService {
         int longestStreak = calculateLongestStreak(habit.getId());
         int completionsThisWeek = calculateCompletionsThisWeek(habit.getId());
         return HabitResponse.fromEntity(habit, currentStreak, longestStreak, completionsThisWeek);
+    }
+
+    private int weeklyTarget(HabitFrequency frequency, Integer requested) {
+        if (frequency == null || frequency == HabitFrequency.DAILY) return 7;
+        if (frequency == HabitFrequency.WEEKLY) return 1;
+        return requested != null ? requested : 7;
     }
 
     private Habit findHabitOrThrow(Long id) {

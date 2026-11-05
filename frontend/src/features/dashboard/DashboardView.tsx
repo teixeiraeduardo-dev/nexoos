@@ -1,3 +1,4 @@
+import { localDate } from '../../lib/date';
 import React, { useEffect, useState } from 'react';
 import {
   CheckSquare,
@@ -60,7 +61,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
 
   const handleToggleHabitToday = async (habitId: number) => {
     try {
-      const today = new Date().toISOString().split('T')[0];
+      const today = localDate();
       await habitsApi.toggleDay(habitId, today);
       fetchDashboard();
     } catch (err: any) {

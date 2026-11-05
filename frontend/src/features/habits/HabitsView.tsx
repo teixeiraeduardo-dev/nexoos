@@ -1,3 +1,4 @@
+import { localDate } from '../../lib/date';
 import React, { useEffect, useState } from 'react';
 import {
   Flame,
@@ -40,7 +41,7 @@ export const HabitsView: React.FC = () => {
     for (let i = 6; i >= 0; i--) {
       const d = new Date();
       d.setDate(d.getDate() - i);
-      const dateStr = d.toISOString().split('T')[0];
+      const dateStr = localDate(d);
       const dayName = d.toLocaleDateString('pt-BR', { weekday: 'short' });
       days.push({
         date: dateStr,
@@ -335,6 +336,7 @@ export const HabitsView: React.FC = () => {
                           }}
                         >
                           <button
+                            disabled={habit.archived}
                             onClick={() => handleToggleDay(habit.id, d.date)}
                             title={`Marcar/Desmarcar em ${d.date}`}
                             style={{
@@ -460,7 +462,7 @@ export const HabitsView: React.FC = () => {
               </label>
               <select
                 value={formData.frequency}
-                onChange={(e) => setFormData({ ...formData, frequency: e.target.value as HabitFrequency })}
+                onChange={(e) => setFormData({ ...formData, frequency: e.target.value as HabitFrequency, targetDaysPerWeek: e.target.value === 'DAILY' ? 7 : e.target.value === 'WEEKLY' ? 1 : formData.targetDaysPerWeek })}
                 style={{
                   backgroundColor: 'var(--raised)',
                   border: '1px solid var(--border)',
@@ -481,6 +483,7 @@ export const HabitsView: React.FC = () => {
                 Meta Semanal (dias/semana)
               </label>
               <select
+                disabled={formData.frequency !== 'CUSTOM'}
                 value={formData.targetDaysPerWeek}
                 onChange={(e) => setFormData({ ...formData, targetDaysPerWeek: Number(e.target.value) })}
                 style={{

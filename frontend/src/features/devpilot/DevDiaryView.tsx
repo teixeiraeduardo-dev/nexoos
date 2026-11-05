@@ -1,3 +1,4 @@
+import { localDate } from '../../lib/date';
 import React, { useEffect, useState } from 'react';
 import {
   BookOpen,
@@ -29,7 +30,7 @@ export const DevDiaryView: React.FC = () => {
   const [editingSession, setEditingSession] = useState<DevSession | null>(null);
   const [formData, setFormData] = useState<DevSessionRequest>({
     devProjectId: 0,
-    sessionDate: new Date().toISOString().split('T')[0],
+    sessionDate: localDate(),
     durationMinutes: 60,
     activitySummary: '',
     challenges: '',
@@ -74,7 +75,7 @@ export const DevDiaryView: React.FC = () => {
     setEditingSession(null);
     setFormData({
       devProjectId: projects.length > 0 ? projects[0].id : 0,
-      sessionDate: new Date().toISOString().split('T')[0],
+      sessionDate: localDate(),
       durationMinutes: 60,
       activitySummary: '',
       challenges: '',

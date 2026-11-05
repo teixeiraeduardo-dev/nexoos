@@ -91,13 +91,14 @@ public class DashboardService {
 
     private double calculateHabitWeeklyRate(LocalDate weekStart, LocalDate weekEnd, long activeHabits) {
         if (activeHabits == 0) return 0.0;
-        long completions = habitLogRepository.findByLogDateBetween(weekStart, weekEnd)
-                .stream()
-                .filter(log -> log.isCompleted())
-                .count();
-        // Calculate as percentage of (activeHabits * 7 days) potential
-        double maxPossible = activeHabits * 7.0;
-        return Math.round((completions / maxPossible) * 100.0 * 10.0) / 10.0;
+        int target = 0;
+        int completions = 0;
+        for (var habit : habitRepository.findByArchivedFalseOrderByIdAsc()) {
+            target += habit.getTargetDaysPerWeek();
+            completions += Math.min(habit.getTargetDaysPerWeek(),
+                    habitLogRepository.countCompletedInRange(habit.getId(), weekStart, weekEnd));
+        }
+        return target == 0 ? 0.0 : Math.round(completions * 1000.0 / target) / 10.0;
     }
 
     private DashboardResponse.UpcomingTaskSummary toTaskSummary(Task task) {

@@ -1,3 +1,4 @@
+import { localDate } from '../../lib/date';
 import React, { useEffect, useState } from 'react';
 import {
   FolderGit2,
@@ -73,7 +74,7 @@ export const ProjectsView: React.FC = () => {
       category: 'DEV',
       status: 'ACTIVE',
       priority: 'MEDIUM',
-      startDate: new Date().toISOString().split('T')[0],
+      startDate: localDate(),
       targetDate: '',
       repositoryUrl: '',
       localPath: '',

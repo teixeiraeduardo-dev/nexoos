@@ -1,3 +1,4 @@
+import { localDate } from '../../lib/date';
 import React, { useEffect, useState } from 'react';
 import {
   CalendarDays,
@@ -40,8 +41,8 @@ export const WeeklyReviewView: React.FC = () => {
     sunday.setDate(monday.getDate() + 6);
 
     return {
-      start: monday.toISOString().split('T')[0],
-      end: sunday.toISOString().split('T')[0],
+      start: localDate(monday),
+      end: localDate(sunday),
     };
   };
 
