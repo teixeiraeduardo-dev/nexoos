@@ -26,6 +26,22 @@ class ContractRegressionTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
 
+    @Test
+    void listsRecordsWithAbsentAndPresentTextFilters() throws Exception {
+        for (String path : new String[] {"/api/tasks", "/api/projects", "/api/goals", "/api/habits",
+                "/api/notes", "/api/dev/projects", "/api/dev/sessions", "/api/dev/snippets",
+                "/api/dev/errors", "/api/dev/study-tracks"}) {
+            mvc.perform(get(path)).andExpect(status().isOk());
+            mvc.perform(get(path).param("query", "regression")).andExpect(status().isOk());
+        }
+        mvc.perform(get("/api/dev/errors").param("technology", "Java").param("language", "Java"))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/dev/snippets").param("language", "Java"))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/dev/study-tracks").param("category", "Backend"))
+                .andExpect(status().isOk());
+    }
+
     JsonNode create(String path, String body) throws Exception {
         return json.readTree(mvc.perform(post(path).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).get("data");

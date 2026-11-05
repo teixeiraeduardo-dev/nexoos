@@ -20,8 +20,8 @@ public interface GoalRepository extends JpaRepository<Goal, Long> {
     long countByStatus(GoalStatus status);
  
     @org.springframework.data.jpa.repository.Query("SELECT g FROM Goal g WHERE " +
-           "(:query IS NULL OR LOWER(g.title) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
-           "LOWER(g.description) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+           "(CAST(:query AS string) IS NULL OR LOWER(g.title) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')) OR " +
+           "LOWER(g.description) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%'))) " +
            "ORDER BY g.targetDate ASC")
     List<Goal> searchGoals(@org.springframework.data.repository.query.Param("query") String query);
 }

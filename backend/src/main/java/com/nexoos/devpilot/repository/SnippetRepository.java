@@ -18,12 +18,12 @@ public interface SnippetRepository extends JpaRepository<Snippet, Long> {
     List<Snippet> findByDevProjectIdOrderByCreatedAtDesc(Long devProjectId);
 
     @Query("SELECT s FROM Snippet s WHERE " +
-           "(:language IS NULL OR LOWER(s.language) = LOWER(:language)) AND " +
+           "(CAST(:language AS string) IS NULL OR LOWER(s.language) = LOWER(CAST(:language AS string))) AND " +
            "(:devProjectId IS NULL OR s.devProject.id = :devProjectId) AND " +
-           "(:query IS NULL OR LOWER(s.title) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
-           "LOWER(s.description) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
-           "LOWER(s.tags) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
-           "LOWER(s.codeContent) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+           "(CAST(:query AS string) IS NULL OR LOWER(s.title) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')) OR " +
+           "LOWER(s.description) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')) OR " +
+           "LOWER(s.tags) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')) OR " +
+           "LOWER(s.codeContent) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%'))) " +
            "ORDER BY s.createdAt DESC")
     List<Snippet> search(@Param("language") String language,
                          @Param("devProjectId") Long devProjectId,

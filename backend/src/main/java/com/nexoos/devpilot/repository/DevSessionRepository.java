@@ -17,9 +17,9 @@ public interface DevSessionRepository extends JpaRepository<DevSession, Long> {
 
     @Query("SELECT s FROM DevSession s WHERE " +
            "(:devProjectId IS NULL OR s.devProject.id = :devProjectId) AND " +
-           "(:query IS NULL OR LOWER(s.activitySummary) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
-           "LOWER(s.challenges) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
-           "LOWER(s.nextSteps) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+           "(CAST(:query AS string) IS NULL OR LOWER(s.activitySummary) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')) OR " +
+           "LOWER(s.challenges) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')) OR " +
+           "LOWER(s.nextSteps) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%'))) " +
            "ORDER BY s.sessionDate DESC, s.createdAt DESC")
     List<DevSession> search(@Param("devProjectId") Long devProjectId, @Param("query") String query);
 }

@@ -16,9 +16,9 @@ public interface StudyTrackRepository extends JpaRepository<StudyTrack, Long> {
 
     @Query("SELECT t FROM StudyTrack t WHERE " +
            "(:status IS NULL OR t.status = :status) AND " +
-           "(:category IS NULL OR LOWER(t.category) = LOWER(:category)) AND " +
-           "(:query IS NULL OR LOWER(t.title) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
-           "LOWER(t.description) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+           "(CAST(:category AS string) IS NULL OR LOWER(t.category) = LOWER(CAST(:category AS string))) AND " +
+           "(CAST(:query AS string) IS NULL OR LOWER(t.title) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')) OR " +
+           "LOWER(t.description) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%'))) " +
            "ORDER BY t.createdAt DESC")
     List<StudyTrack> search(@Param("status") StudyTrackStatus status,
                             @Param("category") String category,

@@ -35,7 +35,7 @@ public interface TaskRepository extends JpaRepository<Task, Long>, JpaSpecificat
             "(:priority IS NULL OR t.priority = :priority) AND " +
             "(:projectId IS NULL OR t.project.id = :projectId) AND " +
             "(:goalId IS NULL OR t.goal.id = :goalId) AND " +
-            "(:query IS NULL OR LOWER(t.title) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(t.description) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+            "(CAST(:query AS string) IS NULL OR LOWER(t.title) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')) OR LOWER(t.description) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%'))) " +
             "ORDER BY " +
             "CASE WHEN t.dueDate IS NULL THEN 1 ELSE 0 END, t.dueDate ASC, t.createdAt DESC")
     List<Task> searchTasks(

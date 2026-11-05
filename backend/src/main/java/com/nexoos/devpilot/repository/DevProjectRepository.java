@@ -18,10 +18,10 @@ public interface DevProjectRepository extends JpaRepository<DevProject, Long> {
 
     @Query("SELECT p FROM DevProject p WHERE " +
            "(:status IS NULL OR p.status = :status) AND " +
-           "(:query IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
-           "LOWER(p.description) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
-           "LOWER(p.languages) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
-           "LOWER(p.stack) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+           "(CAST(:query AS string) IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')) OR " +
+           "LOWER(p.description) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')) OR " +
+           "LOWER(p.languages) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')) OR " +
+           "LOWER(p.stack) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%'))) " +
            "ORDER BY p.createdAt DESC")
     List<DevProject> search(@Param("status") DevProjectStatus status, @Param("query") String query);
 }

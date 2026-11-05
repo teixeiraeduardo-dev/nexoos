@@ -14,14 +14,14 @@ public interface ErrorSolutionRepository extends JpaRepository<ErrorSolution, Lo
     List<ErrorSolution> findAllByOrderByCreatedAtDesc();
 
     @Query("SELECT e FROM ErrorSolution e WHERE " +
-           "(:technology IS NULL OR LOWER(e.technology) LIKE LOWER(CONCAT('%', :technology, '%'))) AND " +
-           "(:language IS NULL OR LOWER(e.language) = LOWER(:language)) AND " +
+           "(CAST(:technology AS string) IS NULL OR LOWER(e.technology) LIKE LOWER(CONCAT('%', CAST(:technology AS string), '%'))) AND " +
+           "(CAST(:language AS string) IS NULL OR LOWER(e.language) = LOWER(CAST(:language AS string))) AND " +
            "(:isVerified IS NULL OR e.isVerified = :isVerified) AND " +
            "(:devProjectId IS NULL OR e.devProject.id = :devProjectId) AND " +
-           "(:query IS NULL OR LOWER(e.errorTitle) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
-           "LOWER(e.errorMessage) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
-           "LOWER(e.rootCause) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
-           "LOWER(e.solution) LIKE LOWER(CONCAT('%', :query, '%'))) " +
+           "(CAST(:query AS string) IS NULL OR LOWER(e.errorTitle) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')) OR " +
+           "LOWER(e.errorMessage) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')) OR " +
+           "LOWER(e.rootCause) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')) OR " +
+           "LOWER(e.solution) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%'))) " +
            "ORDER BY e.createdAt DESC")
     List<ErrorSolution> search(@Param("technology") String technology,
                                @Param("language") String language,
