@@ -22,6 +22,13 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler({org.springframework.web.servlet.resource.NoResourceFoundException.class,
+            org.springframework.web.servlet.NoHandlerFoundException.class})
+    public ResponseEntity<ErrorResponse> handleMissingRoute(Exception ex, HttpServletRequest request) {
+        return ResponseEntity.status(404).body(ErrorResponse.of(404, "Não Encontrado",
+                "Recurso não encontrado.", request.getRequestURI()));
+    }
+
     @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleConflict(Exception ex, HttpServletRequest request) {
         return ResponseEntity.status(409).body(ErrorResponse.of(409, "Conflito",

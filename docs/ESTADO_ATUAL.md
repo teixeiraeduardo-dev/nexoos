@@ -3,6 +3,8 @@
 Atualizado em 05/11/2026. Branch: `dev/finalizacao`.
 
 ## Pronto
+- P08: perfil Maven `bundle` executa npm ci/build e copia dist para static no JAR. `scripts/start.ps1 -Build` gera e inicia a distribuição; build/start separados e Vite + start-backend preservados. Fallback para rotas SPA sem capturar API/Swagger/assets; recursos ausentes retornam 404.
+- Validação P08: build de distribuição passou; dois testes de roteamento passaram. Edge/Playwright contra o JAR e um PostgreSQL novo verificou interface e rota aninhada, API/status, API protegida (401), asset inexistente (404), OpenAPI e Swagger na mesma porta. Flyway V1–V5 aplicado; processo Java real encerrado e cluster dessa validação removido. Bateria completa reservada para o fim da Fase 3.
 - P07: erros de conexão com tentativa de recarga; expiração de sessão retorna ao login; falha de logout mantém a sessão visível. Modais e pesquisa com foco inicial, Tab/Shift+Tab, Escape e retorno ao acionador; autoFocus concorrente removido dos formulários. Navegação com nomes acessíveis, filtros responsivos, notas empilhadas e fontes locais Public Sans/JetBrains Mono.
 - Validação P07: `npm test` (27 testes) e `npm run build` passaram. Edge/Playwright abriu as 12 telas em 1440, 768 e 390 px (36 verificações), sem overflow horizontal no workspace, erros de API ou requisições externas; capturas revisadas em desktop, tablet e celular. Exercitados conexão inicial indisponível/recuperação, falha de consulta/recarga, falha de logout, expiração real de sessão, foco do modal de tarefa e Ctrl+K. Usados conta e banco descartáveis; esta inspeção não substitui a futura suíte E2E P11.
 - Configuração dos scripts alinhada: start-all consulta host/porta configurados e orienta usar start-backend; backup/restore usam common.ps1, sem senha padrão. `.env` aceita aspas sem interpolação; ambiente tem precedência por variável. Comandos PostgreSQL não pedem senha interativa, propagam falhas e restauram PGPASSWORD.
@@ -21,13 +23,13 @@ Atualizado em 05/11/2026. Branch: `dev/finalizacao`.
 - Validação desta retomada: Maven `package` passou (23 testes); frontend `npm test` (22 testes) e `npm run build` passaram.
 
 ## Em andamento
-Nenhuma tarefa ativa. Retomada encerrada após P07, conforme solicitado.
+Fase 3 autorizada: P08 concluída; P09 e P10 em andamento, com dados exclusivamente descartáveis.
 
 ## Próxima tarefa
-- P08 é a próxima tarefa do plano, somente após nova solicitação. A Fase 3 não foi iniciada.
+- Concluir P09 e P10, executar a bateria da fase e parar antes de P11.
 
 ## Evidências e limites
-- JAR gerado; ainda não inclui o frontend. A suíte padrão continua configurada para H2; nesta execução foram sobrescritos datasource, driver, Flyway e ddl-auto por ambiente para PostgreSQL real.
+- JAR de distribuição inclui o frontend via `-Pbundle`. A suíte padrão continua configurada para H2; PostgreSQL exige a execução isolada com datasource, driver, Flyway e ddl-auto explícitos.
 - PostgreSQL 18.6 isolado validado. Flyway emite aviso de versão mais nova que sua faixa testada; migrações e testes passaram. P09 segue pendente como verificação reproduzível de distribuição.
 - Evidências locais ignoradas: `postgres-validation.log`, `backend/target/surefire-reports/` e `tmp/`. Banco pessoal, backups e `.env` preservados.
 - `tmp/` já estava no `.gitignore`; não há banco, backup, `.env`, dependência ou build versionado. API, Maven e Vite usados na validação foram encerrados. PostgreSQL isolado parado via pg_ctl; status final: `no server running`, sem processos postgres.exe remanescentes. Dados temporários preservados, sem exclusões.
@@ -38,4 +40,4 @@ Nenhuma tarefa ativa. Retomada encerrada após P07, conforme solicitado.
 Nenhum bloqueio pendente.
 
 ## Retomada
-Parado após P07. Aguardar nova solicitação antes da Fase 3. Branch dev/finalizacao; commits pequenos locais, sem push, merge ou reescrita de histórico.
+Executar somente P08–P10 e parar antes de P11. Branch dev/finalizacao; commits pequenos locais, sem push, merge ou reescrita de histórico.

@@ -19,7 +19,7 @@ Após três tentativas diferentes sem solução, registrar evidências do bloque
 - [x] P07 Tratar erros de rede/sessão, foco e teclado, layouts estreitos e recursos externos; verificar interfaces existentes.
 
 ## Fase 3 — Distribuição e PostgreSQL
-- [ ] P08 Empacotar frontend no JAR e oferecer comando único de build/inicialização, preservando modo de desenvolvimento.
+- [x] P08 Empacotar frontend no JAR e oferecer comando único de build/inicialização, preservando modo de desenvolvimento.
 - [ ] P09 Criar verificação reproduzível com cluster/banco PostgreSQL isolado; executar Flyway em banco vazio e testes reais dos módulos.
 - [ ] P10 Corrigir backup/restore com configuração comum e falhas explícitas; testar restauração em banco isolado e comparar dados.
 

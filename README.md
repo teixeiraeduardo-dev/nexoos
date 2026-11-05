@@ -91,16 +91,25 @@ Caso prefira utilizar Docker:
 docker compose up -d
 ```
 
-### 2. Executar o Backend
-Abra um terminal na pasta `backend`:
+### 2. Distribuição local: interface e API na mesma porta
+Na raiz do projeto, configure a senha do banco no `.env` ou no ambiente (`POSTGRES_PASSWORD` ou `SPRING_DATASOURCE_PASSWORD`). Não existe senha padrão.
+
 ```powershell
-cd backend
-.\mvnw.cmd spring-boot:run
+.\scripts\start.ps1 -Build
+```
+
+O comando executa `clean package -Pbundle`: instala as dependências com `npm ci`, compila o Vite, inclui `dist` em `BOOT-INF/classes/static` e inicia o JAR. Interface: `http://127.0.0.1:8080`; API: `/api`; Swagger: `/api/swagger-ui.html`. Rotas do SPA recebem `index.html`; APIs e arquivos ausentes não recebem o fallback. A navegação interna atual continua controlada pelo React, sem URLs específicas por registro.
+
+Para somente gerar o JAR: `.\scripts\build.ps1`. Para iniciar o JAR já gerado: `.\scripts\start.ps1`. O JAR fica em `backend/target/nexoos-backend-1.0.0.jar`; sua execução requer Java e PostgreSQL, sem Node. `SERVER_PORT` altera a porta; o endereço padrão permanece `127.0.0.1`. O build padrão executa testes backend; `-SkipTests` serve apenas para verificações direcionadas, não comprova a suíte.
+
+### 3. Desenvolvimento: backend e Vite separados
+Na raiz do projeto:
+```powershell
+.\scripts\start-backend.ps1
 ```
 O backend compilará, executará as migrações do Flyway automaticamente e iniciará em `http://127.0.0.1:8080`.
 - Documentação interativa Swagger: `http://127.0.0.1:8080/api/swagger-ui.html`
 
-### 3. Executar o Frontend
 Em outro terminal, acesse a pasta `frontend`:
 ```powershell
 cd frontend
