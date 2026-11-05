@@ -12,7 +12,7 @@ Após três tentativas diferentes sem solução, registrar evidências do bloque
 - [x] P02 Alinhar status e validações dos contratos Java/TypeScript; corrigir filtros combinados e testar regressões.
 - [x] P03 Validar pertencimento de marcos/etapas e integridade das relações; cobrir edição, exclusão e entradas inválidas.
 - [x] P04 Corrigir métricas e datas locais dos hábitos, incluindo frequência, arquivamento e check-ins.
-- [ ] P05 Completar pesquisa e navegação para resultados, incluindo diário; definir explicitamente limites da busca e snippets.
+- [x] P05 Completar pesquisa e navegação para resultados, incluindo diário; definir explicitamente limites da busca e snippets.
 
 ## Fase 2 — Segurança e experiência
 - [ ] P06 Remover credenciais padrão, carregar configuração local de forma consistente, proteger sessão/CSRF/setup e testar autenticação.

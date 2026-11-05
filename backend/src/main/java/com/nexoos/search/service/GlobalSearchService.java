@@ -24,13 +24,15 @@ import com.nexoos.tasks.repository.TaskRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.text.Normalizer;
+import com.nexoos.devpilot.repository.DevSessionRepository;
+import com.nexoos.common.exception.BusinessException;
 import java.util.*;
 
 @Service
 @Transactional(readOnly = true)
 public class GlobalSearchService {
 
+    private final DevSessionRepository devSessionRepository;
     private final TaskRepository taskRepository;
     private final ProjectRepository projectRepository;
     private final GoalRepository goalRepository;
@@ -42,6 +44,7 @@ public class GlobalSearchService {
     private final StudyTrackRepository studyTrackRepository;
 
     public GlobalSearchService(
+            DevSessionRepository devSessionRepository,
             TaskRepository taskRepository,
             ProjectRepository projectRepository,
             GoalRepository goalRepository,
@@ -51,6 +54,7 @@ public class GlobalSearchService {
             SnippetRepository snippetRepository,
             ErrorSolutionRepository errorSolutionRepository,
             StudyTrackRepository studyTrackRepository) {
+        this.devSessionRepository = devSessionRepository;
         this.taskRepository = taskRepository;
         this.projectRepository = projectRepository;
         this.goalRepository = goalRepository;
@@ -68,17 +72,18 @@ public class GlobalSearchService {
         }
 
         String query = rawQuery.trim();
+        if (query.length() > 200) throw new BusinessException("Pesquise com até 200 caracteres.");
         Map<SearchResultType, List<SearchResultItem>> groups = new LinkedHashMap<>();
         List<SearchResultItem> allResults = new ArrayList<>();
 
         // 1. Tarefas
         List<Task> tasks = taskRepository.searchTasks(null, null, null, null, query);
         if (!tasks.isEmpty()) {
-            List<SearchResultItem> items = tasks.stream().map(t -> new SearchResultItem(
+            List<SearchResultItem> items = tasks.stream().limit(25).map(t -> new SearchResultItem(
                     SearchResultType.TASK,
                     t.getId(),
                     t.getTitle(),
-                    t.getDescription(),
+                    extractSnippet(t.getDescription()),
                     "tasks",
                     Map.of("status", t.getStatus().name(), "priority", t.getPriority().name())
             )).toList();
@@ -89,11 +94,11 @@ public class GlobalSearchService {
         // 2. Projetos
         List<Project> projects = projectRepository.searchProjects(null, null, query);
         if (!projects.isEmpty()) {
-            List<SearchResultItem> items = projects.stream().map(p -> new SearchResultItem(
+            List<SearchResultItem> items = projects.stream().limit(25).map(p -> new SearchResultItem(
                     SearchResultType.PROJECT,
                     p.getId(),
                     p.getName(),
-                    p.getDescription(),
+                    extractSnippet(p.getDescription()),
                     "projects",
                     Map.of("status", p.getStatus().name(), "category", p.getCategory())
             )).toList();
@@ -104,11 +109,11 @@ public class GlobalSearchService {
         // 3. Objetivos
         List<Goal> goals = goalRepository.searchGoals(query);
         if (!goals.isEmpty()) {
-            List<SearchResultItem> items = goals.stream().map(g -> new SearchResultItem(
+            List<SearchResultItem> items = goals.stream().limit(25).map(g -> new SearchResultItem(
                     SearchResultType.GOAL,
                     g.getId(),
                     g.getTitle(),
-                    g.getDescription(),
+                    extractSnippet(g.getDescription()),
                     "goals",
                     Map.of("horizon", g.getHorizon().name(), "status", g.getStatus().name())
             )).toList();
@@ -119,11 +124,11 @@ public class GlobalSearchService {
         // 4. Hábitos
         List<Habit> habits = habitRepository.searchHabits(query);
         if (!habits.isEmpty()) {
-            List<SearchResultItem> items = habits.stream().map(h -> new SearchResultItem(
+            List<SearchResultItem> items = habits.stream().limit(25).map(h -> new SearchResultItem(
                     SearchResultType.HABIT,
                     h.getId(),
                     h.getName(),
-                    h.getDescription(),
+                    extractSnippet(h.getDescription()),
                     "habits",
                     Map.of("frequency", h.getFrequency().name(), "active", String.valueOf(!h.isArchived()))
             )).toList();
@@ -134,7 +139,7 @@ public class GlobalSearchService {
         // 5. Notas & Conhecimento (Second Brain)
         List<Note> notes = noteRepository.searchByTextAndArchived(query, false);
         if (!notes.isEmpty()) {
-            List<SearchResultItem> items = notes.stream().map(n -> new SearchResultItem(
+            List<SearchResultItem> items = notes.stream().limit(25).map(n -> new SearchResultItem(
                     SearchResultType.NOTE,
                     n.getId(),
                     n.getTitle(),
@@ -149,11 +154,11 @@ public class GlobalSearchService {
         // 6. Projetos de Código (DevPilot)
         List<DevProject> devProjects = devProjectRepository.search(null, query);
         if (!devProjects.isEmpty()) {
-            List<SearchResultItem> items = devProjects.stream().map(dp -> new SearchResultItem(
+            List<SearchResultItem> items = devProjects.stream().limit(25).map(dp -> new SearchResultItem(
                     SearchResultType.DEV_PROJECT,
                     dp.getId(),
                     dp.getName(),
-                    dp.getDescription() != null ? dp.getDescription() : dp.getStack(),
+                    extractSnippet(dp.getDescription() != null ? dp.getDescription() : dp.getStack()),
                     "dev_projects",
                     Map.of("status", dp.getStatus().name())
             )).toList();
@@ -164,11 +169,11 @@ public class GlobalSearchService {
         // 7. Snippets
         List<Snippet> snippets = snippetRepository.search(null, null, query);
         if (!snippets.isEmpty()) {
-            List<SearchResultItem> items = snippets.stream().map(s -> new SearchResultItem(
+            List<SearchResultItem> items = snippets.stream().limit(25).map(s -> new SearchResultItem(
                     SearchResultType.SNIPPET,
                     s.getId(),
                     s.getTitle(),
-                    s.getCodeContent(),
+                    extractSnippet(s.getCodeContent()),
                     "snippets",
                     Map.of("language", s.getLanguage())
             )).toList();
@@ -179,11 +184,11 @@ public class GlobalSearchService {
         // 8. Erros & Soluções
         List<ErrorSolution> errors = errorSolutionRepository.search(null, null, null, null, query);
         if (!errors.isEmpty()) {
-            List<SearchResultItem> items = errors.stream().map(e -> new SearchResultItem(
+            List<SearchResultItem> items = errors.stream().limit(25).map(e -> new SearchResultItem(
                     SearchResultType.ERROR_SOLUTION,
                     e.getId(),
                     e.getErrorTitle(),
-                    e.getSolution(),
+                    extractSnippet(e.getSolution()),
                     "error_solutions",
                     Map.of("verified", String.valueOf(e.isVerified()))
             )).toList();
@@ -194,16 +199,26 @@ public class GlobalSearchService {
         // 9. Trilhas de Estudo
         List<StudyTrack> tracks = studyTrackRepository.search(null, null, query);
         if (!tracks.isEmpty()) {
-            List<SearchResultItem> items = tracks.stream().map(t -> new SearchResultItem(
+            List<SearchResultItem> items = tracks.stream().limit(25).map(t -> new SearchResultItem(
                     SearchResultType.STUDY_TRACK,
                     t.getId(),
                     t.getTitle(),
-                    t.getDescription(),
+                    extractSnippet(t.getDescription()),
                     "study_tracks",
                     Map.of("status", t.getStatus().name(), "category", t.getCategory())
             )).toList();
             groups.put(SearchResultType.STUDY_TRACK, items);
             allResults.addAll(items);
+        }
+
+        var sessions = devSessionRepository.search(null, query).stream().limit(25).map(session -> new SearchResultItem(
+                SearchResultType.DEV_SESSION, session.getId(), extractSnippet(session.getActivitySummary()),
+                extractSnippet(session.getChallenges()), "dev_diary",
+                Map.of("date", session.getSessionDate().toString(), "project", session.getDevProject().getName())
+        )).toList();
+        if (!sessions.isEmpty()) {
+            groups.put(SearchResultType.DEV_SESSION, sessions);
+            allResults.addAll(sessions);
         }
 
         return new GlobalSearchResponse(query, allResults.size(), groups, allResults);
@@ -215,8 +230,4 @@ public class GlobalSearchService {
         return clean.length() > 140 ? clean.substring(0, 140) + "..." : clean;
     }
 
-    public static String stripAccents(String s) {
-        if (s == null) return null;
-        return Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
-    }
 }

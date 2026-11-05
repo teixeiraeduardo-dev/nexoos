@@ -28,6 +28,32 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WithMockUser(username = "eduardo", roles = {"ADMIN"})
 class GlobalSearchIntegrationTest {
 
+    @Autowired com.nexoos.search.service.GlobalSearchService search;
+    @Autowired com.nexoos.devpilot.service.DevProjectService devProjects;
+    @Autowired com.nexoos.devpilot.service.DevSessionService sessions;
+    @Autowired com.nexoos.tasks.service.TaskService tasks;
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void searchesDiaryAndLimitsEachCategory() {
+        var project = devProjects.create(new com.nexoos.devpilot.dto.DevProjectRequest(
+                "Diary project", null, null, null, null, null, null, null));
+        var session = sessions.create(new com.nexoos.devpilot.dto.DevSessionRequest(project.id(),
+                java.time.LocalDate.now(), 30, "unique-diary-regression", "Challenge", "Next"));
+        var result = search.search("unique-diary-regression");
+        org.assertj.core.api.Assertions.assertThat(result.allResults()).anySatisfy(item -> {
+            org.assertj.core.api.Assertions.assertThat(item.id()).isEqualTo(session.id());
+            org.assertj.core.api.Assertions.assertThat(item.targetTab()).isEqualTo("dev_diary");
+        });
+        for (int i = 0; i < 30; i++) tasks.create(new TaskRequest("limit-regression " + i,
+                "x".repeat(500), null, null, null, null, null));
+        var limited = search.search("limit-regression");
+        org.assertj.core.api.Assertions.assertThat(limited.allResults()).hasSize(25)
+                .allSatisfy(item -> org.assertj.core.api.Assertions.assertThat(item.snippet().length()).isLessThanOrEqualTo(143));
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> search.search("x".repeat(201)))
+                .isInstanceOf(com.nexoos.common.exception.BusinessException.class);
+    }
+
     @Autowired
     private MockMvc mockMvc;
 

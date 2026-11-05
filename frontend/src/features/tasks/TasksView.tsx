@@ -1,3 +1,4 @@
+import { useOpenRecord } from '../../lib/useOpenRecord';
 import React, { useEffect, useState } from 'react';
 import {
   CheckSquare,
@@ -27,7 +28,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 
-export const TasksView: React.FC = () => {
+export const TasksView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [goals, setGoals] = useState<Goal[]>([]);
@@ -191,6 +192,8 @@ export const TasksView: React.FC = () => {
         return 'warning';
     }
   };
+
+  useOpenRecord(selectedId, isLoading, tasksApi.getById, handleOpenEditModal);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', maxWidth: '1400px', margin: '0 auto' }}>

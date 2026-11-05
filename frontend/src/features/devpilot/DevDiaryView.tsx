@@ -1,3 +1,4 @@
+import { useOpenRecord } from '../../lib/useOpenRecord';
 import { localDate } from '../../lib/date';
 import React, { useEffect, useState } from 'react';
 import {
@@ -18,7 +19,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 
-export const DevDiaryView: React.FC = () => {
+export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
   const [sessions, setSessions] = useState<DevSession[]>([]);
   const [projects, setProjects] = useState<DevProject[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -140,6 +141,8 @@ export const DevDiaryView: React.FC = () => {
 
   const totalMinutes = sessions.reduce((acc, s) => acc + (s.durationMinutes || 0), 0);
   const totalHours = (totalMinutes / 60).toFixed(1);
+
+  useOpenRecord(selectedId, isLoading, devSessionsApi.getById, handleOpenEditModal);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>

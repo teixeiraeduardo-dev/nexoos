@@ -1,3 +1,4 @@
+import { useOpenRecord } from '../../lib/useOpenRecord';
 import React, { useEffect, useState } from 'react';
 import {
   Target,
@@ -20,7 +21,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 
-export const GoalsView: React.FC = () => {
+export const GoalsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [horizonFilter, setHorizonFilter] = useState<string>('ALL');
@@ -184,6 +185,8 @@ export const GoalsView: React.FC = () => {
         return 'neutral';
     }
   };
+
+  useOpenRecord(selectedId, isLoading, goalsApi.getById, handleOpenEditModal);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', maxWidth: '1400px', margin: '0 auto' }}>

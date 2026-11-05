@@ -1,3 +1,4 @@
+import { useOpenRecord } from '../../lib/useOpenRecord';
 import { localDate } from '../../lib/date';
 import React, { useEffect, useState } from 'react';
 import {
@@ -21,7 +22,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 
-export const ProjectsView: React.FC = () => {
+export const ProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
@@ -204,6 +205,8 @@ export const ProjectsView: React.FC = () => {
         return 'neutral';
     }
   };
+
+  useOpenRecord(selectedId, isLoading, projectsApi.getById, handleOpenEditModal);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', maxWidth: '1400px', margin: '0 auto' }}>

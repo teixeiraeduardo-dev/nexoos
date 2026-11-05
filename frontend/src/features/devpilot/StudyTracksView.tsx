@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useOpenRecord } from '../../lib/useOpenRecord';
 import {
   GraduationCap,
   Plus,
@@ -24,7 +25,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 
-export const StudyTracksView: React.FC = () => {
+export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
   const [tracks, setTracks] = useState<StudyTrack[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -221,6 +222,11 @@ export const StudyTracksView: React.FC = () => {
         return <Badge>{status}</Badge>;
     }
   };
+
+  useOpenRecord(selectedId, isLoading, studyTracksApi.getById, track => {
+    setExpandedTrackId(track.id);
+    handleOpenEditTrack(track);
+  });
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>

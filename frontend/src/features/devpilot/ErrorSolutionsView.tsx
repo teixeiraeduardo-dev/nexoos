@@ -1,3 +1,4 @@
+import { useOpenRecord } from '../../lib/useOpenRecord';
 import React, { useEffect, useState } from 'react';
 import {
   Bug,
@@ -18,7 +19,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 
-export const ErrorSolutionsView: React.FC = () => {
+export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
   const [errors, setErrors] = useState<ErrorSolution[]>([]);
   const [projects, setProjects] = useState<DevProject[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -166,6 +167,8 @@ export const ErrorSolutionsView: React.FC = () => {
       }
     }
   };
+
+  useOpenRecord(selectedId, isLoading, errorSolutionsApi.getById, handleOpenEditModal);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>

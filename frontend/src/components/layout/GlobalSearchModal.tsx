@@ -20,7 +20,7 @@ import { NavigationTab } from './Shell';
 interface GlobalSearchModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onNavigate: (tab: NavigationTab) => void;
+  onNavigate: (tab: NavigationTab, id?: number) => void;
 }
 
 export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
@@ -51,20 +51,24 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
       return;
     }
 
+    let cancelled = false;
+    setResults(null);
     const timer = setTimeout(async () => {
       try {
         setIsLoading(true);
         const data = await searchApi.global(query.trim());
-        setResults(data);
-        setSelectedIndex(0);
+        if (!cancelled) {
+          setResults(data);
+          setSelectedIndex(0);
+        }
       } catch (err) {
         console.error('Falha na pesquisa global:', err);
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     }, 180);
 
-    return () => clearTimeout(timer);
+    return () => { cancelled = true; clearTimeout(timer); };
   }, [query]);
 
   // Handle keyboard navigation
@@ -88,7 +92,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   };
 
   const handleSelectItem = (item: SearchResultItem) => {
-    onNavigate(item.targetTab);
+    onNavigate(item.targetTab, item.id);
     onClose();
   };
 
@@ -104,6 +108,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         return <Flame size={15} style={{ color: '#ef4444' }} />;
       case 'NOTE':
         return <FileText size={15} style={{ color: '#a855f7' }} />;
+      case 'DEV_SESSION':
       case 'DEV_PROJECT':
         return <Terminal size={15} style={{ color: '#10b981' }} />;
       case 'SNIPPET':
@@ -129,6 +134,8 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         return 'Hábitos';
       case 'NOTE':
         return 'Notas & Conhecimento';
+      case 'DEV_SESSION':
+        return 'Diário de Desenvolvimento';
       case 'DEV_PROJECT':
         return 'Projetos de Código';
       case 'SNIPPET':
@@ -187,7 +194,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           }}
         >
           <Search size={18} style={{ color: 'var(--accent)', flexShrink: 0 }} />
-          <input
+          <input maxLength={200}
             ref={inputRef}
             type="text"
             placeholder="Pesquisar em tarefas, notas, projetos, snippets, erros... (↑↓ Enter)"

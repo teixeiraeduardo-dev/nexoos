@@ -1,3 +1,4 @@
+import { useOpenRecord } from '../../lib/useOpenRecord';
 import React, { useEffect, useState } from 'react';
 import {
   Code2,
@@ -17,7 +18,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 
-export const SnippetsView: React.FC = () => {
+export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
   const [snippets, setSnippets] = useState<Snippet[]>([]);
   const [projects, setProjects] = useState<DevProject[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -159,6 +160,8 @@ export const SnippetsView: React.FC = () => {
       }
     }
   };
+
+  useOpenRecord(selectedId, isLoading, snippetsApi.getById, handleOpenEditModal);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>

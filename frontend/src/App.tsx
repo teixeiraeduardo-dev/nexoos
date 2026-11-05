@@ -21,6 +21,12 @@ export const AppContent: React.FC = () => {
   const { user, isConfigured, isLoading } = useAuth();
   const [currentTab, setCurrentTab] = useState<NavigationTab>('dashboard');
 
+  const [selectedId, setSelectedId] = useState<number>();
+  const navigate = (tab: NavigationTab, id?: number) => {
+    setSelectedId(id);
+    setCurrentTab(tab);
+  };
+
   if (isLoading) {
     return (
       <div
@@ -72,29 +78,29 @@ export const AppContent: React.FC = () => {
   const renderActiveView = () => {
     switch (currentTab) {
       case 'dashboard':
-        return <DashboardView onNavigate={setCurrentTab} />;
+        return <DashboardView onNavigate={navigate} />;
       case 'tasks':
-        return <TasksView />;
+        return <TasksView selectedId={selectedId} />;
       case 'projects':
-        return <ProjectsView />;
+        return <ProjectsView selectedId={selectedId} />;
       case 'goals':
-        return <GoalsView />;
+        return <GoalsView selectedId={selectedId} />;
       case 'habits':
-        return <HabitsView />;
+        return <HabitsView selectedId={selectedId} />;
       case 'weekly_review':
         return <WeeklyReviewView />;
       case 'notes':
-        return <NotesView />;
+        return <NotesView selectedId={selectedId} />;
       case 'dev_projects':
-        return <DevProjectsView />;
+        return <DevProjectsView selectedId={selectedId} />;
       case 'dev_diary':
-        return <DevDiaryView />;
+        return <DevDiaryView selectedId={selectedId} />;
       case 'snippets':
-        return <SnippetsView />;
+        return <SnippetsView selectedId={selectedId} />;
       case 'error_solutions':
-        return <ErrorSolutionsView />;
+        return <ErrorSolutionsView selectedId={selectedId} />;
       case 'study_tracks':
-        return <StudyTracksView />;
+        return <StudyTracksView selectedId={selectedId} />;
       default:
         return <ModulePlaceholder tab={currentTab} />;
     }
@@ -102,8 +108,8 @@ export const AppContent: React.FC = () => {
 
   // Autenticado: renderiza o Shell principal com navegação
   return (
-    <Shell currentTab={currentTab} onTabChange={setCurrentTab}>
-      {renderActiveView()}
+    <Shell currentTab={currentTab} onTabChange={navigate}>
+      <React.Fragment key={`${currentTab}-${selectedId ?? 'list'}`}>{renderActiveView()}</React.Fragment>
     </Shell>
   );
 };

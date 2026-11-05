@@ -1,3 +1,4 @@
+import { useOpenRecord } from '../../lib/useOpenRecord';
 import React, { useEffect, useState, useMemo } from 'react';
 import {
   FileText,
@@ -28,7 +29,7 @@ import { Input } from '../../components/ui/Input';
 
 type ViewFilter = 'ALL' | 'FAVORITES' | 'ARCHIVED';
 
-export const NotesView: React.FC = () => {
+export const NotesView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
   const [notes, setNotes] = useState<Note[]>([]);
   const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
@@ -285,6 +286,8 @@ export const NotesView: React.FC = () => {
     const dirty = marked.parse(rawMarkdown, { async: false }) as string;
     return DOMPurify.sanitize(dirty);
   }, [isEditing, editorContent, selectedNote]);
+
+  useOpenRecord(selectedId, isLoading, notesApi.getById, selectNote);
 
   return (
     <div

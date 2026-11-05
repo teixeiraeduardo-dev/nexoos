@@ -1,3 +1,4 @@
+import { useOpenRecord } from '../../lib/useOpenRecord';
 import { localDate } from '../../lib/date';
 import React, { useEffect, useState } from 'react';
 import {
@@ -16,7 +17,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 
-export const HabitsView: React.FC = () => {
+export const HabitsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
   const [habits, setHabits] = useState<Habit[]>([]);
   const [habitLogs, setHabitLogs] = useState<Record<number, Record<string, boolean>>>({});
   const [isLoading, setIsLoading] = useState(true);
@@ -184,6 +185,8 @@ export const HabitsView: React.FC = () => {
       }
     }
   };
+
+  useOpenRecord(selectedId, isLoading, habitsApi.getById, handleOpenEditModal);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', maxWidth: '1400px', margin: '0 auto' }}>

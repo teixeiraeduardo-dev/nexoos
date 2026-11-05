@@ -1,3 +1,4 @@
+import { useOpenRecord } from '../../lib/useOpenRecord';
 import React, { useEffect, useState } from 'react';
 import {
   Terminal,
@@ -22,7 +23,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 
-export const DevProjectsView: React.FC = () => {
+export const DevProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
   const [projects, setProjects] = useState<DevProject[]>([]);
   const [lifeOsProjects, setLifeOsProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -158,6 +159,8 @@ export const DevProjectsView: React.FC = () => {
 
   const totalSessions = projects.reduce((acc, p) => acc + (p.sessionsCount || 0), 0);
   const totalSnippets = projects.reduce((acc, p) => acc + (p.snippetsCount || 0), 0);
+
+  useOpenRecord(selectedId, isLoading, devProjectsApi.getById, handleOpenEditModal);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>

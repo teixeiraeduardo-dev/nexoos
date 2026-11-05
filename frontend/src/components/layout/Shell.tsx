@@ -37,7 +37,7 @@ export type NavigationTab =
 
 interface ShellProps {
   currentTab: NavigationTab;
-  onTabChange: (tab: NavigationTab) => void;
+  onTabChange: (tab: NavigationTab, id?: number) => void;
   children: React.ReactNode;
 }
 

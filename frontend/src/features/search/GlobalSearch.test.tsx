@@ -76,7 +76,7 @@ describe('GlobalSearchModal (Pesquisa Global & Integração)', () => {
 
     // Clicar em um resultado navega diretamente para a aba correspondente
     fireEvent.click(screen.getByText('Guia NexoOS Core'));
-    expect(handleNavigate).toHaveBeenCalledWith('notes');
+    expect(handleNavigate).toHaveBeenCalledWith('notes', 2);
     expect(handleClose).toHaveBeenCalled();
   });
 });
