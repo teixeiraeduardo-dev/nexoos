@@ -3,6 +3,8 @@
 Atualizado em 05/11/2026. Branch: `dev/finalizacao`.
 
 ## Pronto
+- Configuração dos scripts alinhada: start-all consulta host/porta configurados e orienta usar start-backend; backup/restore usam common.ps1, sem senha padrão. `.env` aceita aspas sem interpolação; ambiente tem precedência por variável. Comandos PostgreSQL não pedem senha interativa, propagam falhas e restauram PGPASSWORD.
+- Validação de configuração: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tests/database-config.ps1` passou para `.env`, POSTGRES_* e SPRING_DATASOURCE_* nos quatro scripts, senha ausente e falhas nativas. Fixtures e comandos simulados isolados em tmp; não equivale ao ensaio de restauração P10. Inicialização real via start-backend com POSTGRES_* e banco isolado também passou, seguida de setup/login pelo navegador.
 - Correção PostgreSQL: casts explícitos nos parâmetros textuais das dez consultas de repositório, incluindo tecnologia. Regressão cobre dez listagens sem filtros/com busca e filtros opcionais de linguagem, categoria e tecnologia.
 - Validação de 05/11: Maven `package`, 36 testes, zero falhas/erros/skips em banco novo `test_*` no cluster descartável `tmp/validation-4c199f61eec349078069b07c38416258/pgdata` (porta 63307). Flyway V1–V5 com `success=true`; Hibernate em `validate`, sem geração de schema pelo H2.
 - P06: Credenciais padrão removidas; configuração comum e start-backend carregam .env sem eval. CSRF nas escritas, limite bcrypt, rotação de sessão e restrição de conta única (V5). Os seis testes de autenticação passaram também no PostgreSQL nesta retomada, incluindo a restrição V5.
@@ -17,10 +19,10 @@ Atualizado em 05/11/2026. Branch: `dev/finalizacao`.
 - Validação desta retomada: Maven `package` passou (23 testes); frontend `npm test` (22 testes) e `npm run build` passaram.
 
 ## Em andamento
-- P07 e alinhamento dos scripts de configuração validados localmente; commits separados ainda pendentes nesta retomada.
+- P07 validada localmente; falta registrar seu commit e encerrar os processos isolados.
 
 ## Próxima tarefa
-- Registrar os ajustes de configuração e a P07; encerrar processos isolados e parar. Não iniciar a Fase 3 nesta execução.
+- Registrar a P07; encerrar processos isolados e parar. Não iniciar a Fase 3 nesta execução.
 
 ## Evidências e limites
 - JAR gerado; ainda não inclui o frontend. A suíte padrão continua configurada para H2; nesta execução foram sobrescritos datasource, driver, Flyway e ddl-auto por ambiente para PostgreSQL real.
