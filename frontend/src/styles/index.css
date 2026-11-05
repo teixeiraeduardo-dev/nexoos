@@ -26,8 +26,39 @@ html, body {
 
 /* Foco Acessível Visível */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent) !important;
   outline-offset: 2px;
+}
+
+.connection-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; margin-bottom: 16px; border: 1px solid var(--border); background: var(--surface); }
+.connection-screen { max-width: 600px; margin: 12vh auto; padding: 24px; }
+.connection-screen button { margin-top: 16px; padding: 12px 20px; }
+.workspace { min-width: 0; }
+.workspace > * { max-width: 100%; }
+input, select, textarea { min-width: 0; }
+pre { max-width: 100%; overflow: auto; }
+
+@media (max-width: 1100px) {
+  .notes-workspace { flex-direction: column; height: auto !important; overflow: visible !important; }
+  .notes-workspace > aside, .notes-workspace > div { width: 100% !important; max-height: 340px; overflow: auto; }
+  .notes-workspace > main { min-height: 440px; }
+}
+@media (max-width: 640px) {
+  .filter-controls { flex-direction: column; align-items: stretch !important; min-width: 0 !important; }
+  .filter-controls > div { width: 100%; max-width: none !important; flex-wrap: wrap; }
+  .shell-nav { width: 52px !important; align-items: center !important; }
+  .shell-nav span:not(:has(svg)), .shell-nav nav > div { display: none !important; }
+  .shell-nav button { min-height: 44px; justify-content: center !important; padding: 8px !important; }
+  .shell-nav nav { overflow-y: auto; min-height: 0; }
+  .shell-nav > div:last-child { flex-wrap: wrap; gap: 8px; justify-content: center !important; padding: 8px 0 !important; }
+  .shell-header { padding: 0 12px !important; gap: 8px; }
+  .shell-header > div:first-child > span, .shell-header > div:first-child > svg { display: none; }
+  .shell-header button span { display: none; }
+  .shell-header button { min-width: 44px; min-height: 44px; justify-content: center; }
+  .workspace { padding: 12px !important; }
+  [role="dialog"] [style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
+  .workspace table { min-width: 540px; }
+  .workspace [style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
 }
 
 /* Barras de Rolagem Sutis */

@@ -207,7 +207,7 @@ export const GoalsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
       </div>
 
       {/* Abas de Horizonte */}
-      <Card variant="raised" style={{ padding: '12px 18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <Card variant="raised" style={{ padding: '12px 18px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
         <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', fontWeight: 600 }}>Horizonte:</span>
         {[
           { id: 'ALL', label: 'Todos os Horizontes' },
@@ -477,7 +477,6 @@ export const GoalsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
             value={formData.title}
             onChange={(e) => setFormData({ ...formData, title: e.target.value })}
             required
-            autoFocus
           />
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>

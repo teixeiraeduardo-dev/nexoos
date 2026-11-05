@@ -290,7 +290,7 @@ export const NotesView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
   useOpenRecord(selectedId, isLoading, notesApi.getById, selectNote);
 
   return (
-    <div
+    <div className="notes-workspace"
       style={{
         display: 'flex',
         height: 'calc(100vh - var(--header-height) - 48px)',
@@ -738,7 +738,6 @@ export const NotesView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
                 paddingBottom: '8px',
                 width: '100%',
               }}
-              autoFocus
             />
 
             {/* Gerenciamento de Tags */}

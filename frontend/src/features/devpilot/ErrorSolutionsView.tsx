@@ -182,7 +182,7 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
           gap: '12px',
         }}
       >
-        <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flex: 1, minWidth: '320px' }}>
+        <div className="filter-controls" style={{ display: 'flex', gap: '12px', alignItems: 'center', flex: 1, minWidth: '320px' }}>
           <div style={{ position: 'relative', flex: 1, maxWidth: '340px' }}>
             <Search
               size={16}

@@ -14,11 +14,11 @@ import {
   Search,
   LogOut,
   ChevronRight,
-  Database,
   Terminal,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Badge } from '../ui/Badge';
+import { ConnectionNotice } from '../ui/ConnectionNotice';
 import { GlobalSearchModal } from './GlobalSearchModal';
 
 export type NavigationTab =
@@ -87,7 +87,7 @@ export const Shell: React.FC<ShellProps> = ({ currentTab, onTabChange, children 
   return (
     <div style={{ display: 'flex', height: '100vh', width: '100vw', overflow: 'hidden', backgroundColor: 'var(--ground)' }}>
       {/* Icon Rail Lateral Esquerdo */}
-      <aside
+      <aside className="shell-nav"
         style={{
           width: isHoveredRail ? '220px' : 'var(--rail-width)',
           backgroundColor: 'var(--surface)',
@@ -100,6 +100,8 @@ export const Shell: React.FC<ShellProps> = ({ currentTab, onTabChange, children 
           zIndex: 40,
           flexShrink: 0,
         }}
+        onFocus={() => setIsHoveredRail(true)}
+        onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setIsHoveredRail(false); }}
         onMouseEnter={() => setIsHoveredRail(true)}
         onMouseLeave={() => setIsHoveredRail(false)}
       >
@@ -167,6 +169,8 @@ export const Shell: React.FC<ShellProps> = ({ currentTab, onTabChange, children 
                   />
                 )}
                 <button
+                  aria-label={item.label}
+                  aria-current={currentTab === item.id ? 'page' : undefined}
                   onClick={() => onTabChange(item.id)}
                   title={item.label}
                   style={{
@@ -278,9 +282,10 @@ export const Shell: React.FC<ShellProps> = ({ currentTab, onTabChange, children 
               </div>
             )}
           </div>
-          {isHoveredRail && (
+          {(
             <button
-              onClick={() => logout()}
+              aria-label="Encerrar sessão"
+              onClick={() => { void logout().catch(() => {}); }}
               title="Encerrar Sessão"
               style={{
                 background: 'transparent',
@@ -304,7 +309,7 @@ export const Shell: React.FC<ShellProps> = ({ currentTab, onTabChange, children 
       {/* Conteúdo Principal */}
       <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0, overflow: 'hidden' }}>
         {/* Barra Superior / Header */}
-        <header
+        <header className="shell-header"
           style={{
             height: 'var(--header-height)',
             backgroundColor: 'var(--surface)',
@@ -327,26 +332,9 @@ export const Shell: React.FC<ShellProps> = ({ currentTab, onTabChange, children 
 
           {/* Indicadores do Sistema e Atalho de Busca */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            {/* Indicador de Conexão Localhost / Postgres */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                fontSize: 'var(--fs-xs)',
-                color: 'var(--text-muted)',
-                backgroundColor: 'var(--nested)',
-                padding: '3px 8px',
-                borderRadius: 'var(--radius-sm)',
-                border: '1px solid var(--border-subtle)',
-              }}
-            >
-              <Database size={12} color="var(--positive)" />
-              <span className="font-mono" style={{ fontSize: '11px' }}>127.0.0.1:5432 (Postgres 18)</span>
-            </div>
-
             {/* Tecla de Busca Global */}
             <button
+              aria-label="Pesquisa global"
               onClick={() => setIsSearchOpen(true)}
               style={{
                 display: 'flex',
@@ -371,7 +359,7 @@ export const Shell: React.FC<ShellProps> = ({ currentTab, onTabChange, children 
         </header>
 
         {/* Área de Trabalho / Canvas */}
-        <main
+        <main className="workspace"
           style={{
             flex: 1,
             overflowY: 'auto',
@@ -379,6 +367,7 @@ export const Shell: React.FC<ShellProps> = ({ currentTab, onTabChange, children 
             backgroundColor: 'var(--ground)',
           }}
         >
+          <ConnectionNotice />
           {children}
         </main>
       </div>

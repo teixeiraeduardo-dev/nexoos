@@ -491,7 +491,6 @@ export const TasksView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
             value={formData.title}
             onChange={(e) => setFormData({ ...formData, title: e.target.value })}
             required
-            autoFocus
           />
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>

@@ -114,7 +114,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
           </span>
         </div>
 
-        <div style={{ display: 'flex', gap: '10px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
           <Button variant="secondary" size="sm" onClick={() => onNavigate('tasks')}>
             <Plus size={14} style={{ marginRight: '6px' }} /> Nova Tarefa
           </Button>

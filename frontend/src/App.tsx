@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from './context/AuthContext';
 import { SetupView } from './features/auth/SetupView';
 import { LoginView } from './features/auth/LoginView';
@@ -18,7 +18,13 @@ import { StudyTracksView } from './features/devpilot/StudyTracksView';
 import { ModulePlaceholder } from './features/common/ModulePlaceholder';
 
 export const AppContent: React.FC = () => {
-  const { user, isConfigured, isLoading } = useAuth();
+  const { user, isConfigured, isLoading, connectionError, refresh } = useAuth();
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    const retry = () => setRevision(value => value + 1);
+    window.addEventListener('nexoos:retry', retry);
+    return () => window.removeEventListener('nexoos:retry', retry);
+  }, []);
   const [currentTab, setCurrentTab] = useState<NavigationTab>('dashboard');
 
   const [selectedId, setSelectedId] = useState<number>();
@@ -65,6 +71,8 @@ export const AppContent: React.FC = () => {
     );
   }
 
+  if (connectionError) return <main className="connection-screen" role="alert"><h1>NexoOS</h1><p>{connectionError}</p><button onClick={refresh}>Tentar novamente</button></main>;
+
   // Primeiro acesso: sistema sem usuário configurado
   if (!isConfigured) {
     return <SetupView />;
@@ -109,7 +117,7 @@ export const AppContent: React.FC = () => {
   // Autenticado: renderiza o Shell principal com navegação
   return (
     <Shell currentTab={currentTab} onTabChange={navigate}>
-      <React.Fragment key={`${currentTab}-${selectedId ?? 'list'}`}>{renderActiveView()}</React.Fragment>
+      <React.Fragment key={`${currentTab}-${selectedId ?? 'list'}-${revision}`}>{renderActiveView()}</React.Fragment>
     </Shell>
   );
 };

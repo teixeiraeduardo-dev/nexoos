@@ -228,7 +228,7 @@ export const ProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
 
       {/* Filtros */}
       <Card variant="raised" style={{ padding: '12px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
           <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', fontWeight: 600 }}>Status:</span>
           {['ALL', 'ACTIVE', 'PLANNING', 'ON_HOLD', 'COMPLETED'].map((st) => (
             <button
@@ -523,7 +523,6 @@ export const ProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
             required
-            autoFocus
           />
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>

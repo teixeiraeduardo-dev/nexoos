@@ -16,7 +16,7 @@ Após três tentativas diferentes sem solução, registrar evidências do bloque
 
 ## Fase 2 — Segurança e experiência
 - [x] P06 Remover credenciais padrão, carregar configuração local de forma consistente, proteger sessão/CSRF/setup e testar autenticação.
-- [ ] P07 Tratar erros de rede/sessão, foco e teclado, layouts estreitos e recursos externos; verificar interfaces existentes.
+- [x] P07 Tratar erros de rede/sessão, foco e teclado, layouts estreitos e recursos externos; verificar interfaces existentes.
 
 ## Fase 3 — Distribuição e PostgreSQL
 - [ ] P08 Empacotar frontend no JAR e oferecer comando único de build/inicialização, preservando modo de desenvolvimento.

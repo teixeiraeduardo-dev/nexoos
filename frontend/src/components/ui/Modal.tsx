@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import React, { useId } from 'react';
+import { useDialogFocus } from '../../lib/useDialogFocus';
 import { X } from 'lucide-react';
 
 interface ModalProps {
@@ -18,15 +19,8 @@ export const Modal: React.FC<ModalProps> = ({
   children,
   maxWidth = '520px',
 }) => {
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  const dialogRef = useDialogFocus(isOpen, onClose);
+  const titleId = useId();
 
   if (!isOpen) return null;
 
@@ -36,7 +30,6 @@ export const Modal: React.FC<ModalProps> = ({
         position: 'fixed',
         inset: 0,
         backgroundColor: 'rgba(10, 10, 12, 0.75)',
-        backdropFilter: 'blur(4px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -48,7 +41,7 @@ export const Modal: React.FC<ModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}
         style={{
           width: '100%',
           maxWidth,
@@ -75,7 +68,7 @@ export const Modal: React.FC<ModalProps> = ({
           }}
         >
           <div>
-            <h3
+            <h3 id={titleId}
               style={{
                 margin: 0,
                 fontSize: 'var(--fs-md)',

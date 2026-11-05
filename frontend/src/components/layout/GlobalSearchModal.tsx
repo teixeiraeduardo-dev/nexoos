@@ -13,6 +13,7 @@ import {
   ArrowRight,
   X,
 } from 'lucide-react';
+import { useDialogFocus } from '../../lib/useDialogFocus';
 import { searchApi } from '../../lib/api';
 import { GlobalSearchResponse, SearchResultItem, SearchResultType } from '../../types/search';
 import { NavigationTab } from './Shell';
@@ -28,6 +29,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   onClose,
   onNavigate,
 }) => {
+  const dialogRef = useDialogFocus(isOpen, onClose);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<GlobalSearchResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -157,7 +159,6 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         position: 'fixed',
         inset: 0,
         backgroundColor: 'rgba(0, 0, 0, 0.75)',
-        backdropFilter: 'blur(4px)',
         zIndex: 100,
         display: 'flex',
         alignItems: 'flex-start',
@@ -166,7 +167,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
       }}
       onClick={onClose}
     >
-      <div
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Pesquisa global" tabIndex={-1}
         style={{
           width: '90%',
           maxWidth: '640px',
@@ -194,7 +195,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           }}
         >
           <Search size={18} style={{ color: 'var(--accent)', flexShrink: 0 }} />
-          <input maxLength={200}
+          <input aria-label="Pesquisar" maxLength={200}
             ref={inputRef}
             type="text"
             placeholder="Pesquisar em tarefas, notas, projetos, snippets, erros... (↑↓ Enter)"

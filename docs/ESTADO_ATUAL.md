@@ -3,6 +3,8 @@
 Atualizado em 05/11/2026. Branch: `dev/finalizacao`.
 
 ## Pronto
+- P07: erros de conexão com tentativa de recarga; expiração de sessão retorna ao login; falha de logout mantém a sessão visível. Modais e pesquisa com foco inicial, Tab/Shift+Tab, Escape e retorno ao acionador; autoFocus concorrente removido dos formulários. Navegação com nomes acessíveis, filtros responsivos, notas empilhadas e fontes locais Public Sans/JetBrains Mono.
+- Validação P07: `npm test` (27 testes) e `npm run build` passaram. Edge/Playwright abriu as 12 telas em 1440, 768 e 390 px (36 verificações), sem overflow horizontal no workspace, erros de API ou requisições externas; capturas revisadas em desktop, tablet e celular. Exercitados conexão inicial indisponível/recuperação, falha de consulta/recarga, falha de logout, expiração real de sessão, foco do modal de tarefa e Ctrl+K. Usados conta e banco descartáveis; esta inspeção não substitui a futura suíte E2E P11.
 - Configuração dos scripts alinhada: start-all consulta host/porta configurados e orienta usar start-backend; backup/restore usam common.ps1, sem senha padrão. `.env` aceita aspas sem interpolação; ambiente tem precedência por variável. Comandos PostgreSQL não pedem senha interativa, propagam falhas e restauram PGPASSWORD.
 - Validação de configuração: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tests/database-config.ps1` passou para `.env`, POSTGRES_* e SPRING_DATASOURCE_* nos quatro scripts, senha ausente e falhas nativas. Fixtures e comandos simulados isolados em tmp; não equivale ao ensaio de restauração P10. Inicialização real via start-backend com POSTGRES_* e banco isolado também passou, seguida de setup/login pelo navegador.
 - Correção PostgreSQL: casts explícitos nos parâmetros textuais das dez consultas de repositório, incluindo tecnologia. Regressão cobre dez listagens sem filtros/com busca e filtros opcionais de linguagem, categoria e tecnologia.
@@ -19,19 +21,21 @@ Atualizado em 05/11/2026. Branch: `dev/finalizacao`.
 - Validação desta retomada: Maven `package` passou (23 testes); frontend `npm test` (22 testes) e `npm run build` passaram.
 
 ## Em andamento
-- P07 validada localmente; falta registrar seu commit e encerrar os processos isolados.
+Nenhuma tarefa ativa. Retomada encerrada após P07, conforme solicitado.
 
 ## Próxima tarefa
-- Registrar a P07; encerrar processos isolados e parar. Não iniciar a Fase 3 nesta execução.
+- P08 é a próxima tarefa do plano, somente após nova solicitação. A Fase 3 não foi iniciada.
 
 ## Evidências e limites
 - JAR gerado; ainda não inclui o frontend. A suíte padrão continua configurada para H2; nesta execução foram sobrescritos datasource, driver, Flyway e ddl-auto por ambiente para PostgreSQL real.
 - PostgreSQL 18.6 isolado validado. Flyway emite aviso de versão mais nova que sua faixa testada; migrações e testes passaram. P09 segue pendente como verificação reproduzível de distribuição.
 - Evidências locais ignoradas: `postgres-validation.log`, `backend/target/surefire-reports/` e `tmp/`. Banco pessoal, backups e `.env` preservados.
+- `tmp/` já estava no `.gitignore`; não há banco, backup, `.env`, dependência ou build versionado. API, Maven e Vite usados na validação foram encerrados. PostgreSQL isolado parado via pg_ctl; status final: `no server running`, sem processos postgres.exe remanescentes. Dados temporários preservados, sem exclusões.
+- Evidências P07 locais: `tmp/frontend-tests.log`, `tmp/frontend-build.log`, `tmp/p07-ui-results.log` e capturas `tmp/validation-*/p07-*.png`. Scripts de inspeção em tmp são descartáveis; a suíte E2E permanente continua pendente.
 - README/ROADMAP ainda refletem promessas anteriores; revisão final prevista em P13.
 
 ## Bloqueios
 Nenhum bloqueio pendente.
 
 ## Retomada
-Concluir somente os commits desta retomada e parar antes da Fase 3. Não publicar nem alterar main.
+Parado após P07. Aguardar nova solicitação antes da Fase 3. Branch dev/finalizacao; commits pequenos locais, sem push, merge ou reescrita de histórico.

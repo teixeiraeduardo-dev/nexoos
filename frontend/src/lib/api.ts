@@ -21,11 +21,20 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
     headers.set('X-XSRF-TOKEN', csrfToken);
   }
 
-  const response = await fetch(endpoint, {
-    ...options,
-    headers,
-    credentials: 'include', // Essencial para envio e recebimento de cookies de sessão
-  });
+  let response: Response;
+  try {
+    response = await fetch(endpoint, { ...options, headers, credentials: 'include' });
+  } catch {
+    const message = 'Não foi possível conectar ao servidor local. Verifique se o NexoOS está em execução.';
+    window.dispatchEvent(new CustomEvent('nexoos:error', { detail: message }));
+    throw { status: 0, message } as ApiError;
+  }
+  if (response.status === 401 && !endpoint.startsWith('/api/auth/')) {
+    window.dispatchEvent(new Event('nexoos:session-expired'));
+  }
+  if (response.status >= 500 || response.status === 403) {
+    window.dispatchEvent(new CustomEvent('nexoos:error', { detail: 'A operação falhou. Recarregue a tela e tente novamente.' }));
+  }
 
   const contentType = response.headers.get('content-type');
   const isJson = contentType && contentType.includes('application/json');

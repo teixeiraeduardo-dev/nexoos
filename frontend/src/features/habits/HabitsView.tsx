@@ -433,7 +433,6 @@ export const HabitsView: React.FC<{ selectedId?: number }> = ({ selectedId }) =>
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
             required
-            autoFocus
           />
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>

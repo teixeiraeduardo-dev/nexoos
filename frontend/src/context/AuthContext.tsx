@@ -6,6 +6,7 @@ interface AuthContextType {
   user: User | null;
   isConfigured: boolean;
   isLoading: boolean;
+  connectionError: string | null;
   login: (payload: LoginPayload) => Promise<void>;
   setup: (payload: SetupPayload) => Promise<void>;
   logout: () => Promise<void>;
@@ -15,18 +16,20 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [connectionError, setConnectionError] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [isConfigured, setIsConfigured] = useState<boolean>(true);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   const checkStatus = async () => {
     setIsLoading(true);
+    setConnectionError(null);
     try {
       const status = await authApi.getStatus();
       setIsConfigured(status.configured);
       setUser(status.user);
     } catch (err) {
-      console.error('Erro ao verificar status de autenticação:', err);
+      setConnectionError('Não foi possível conectar ao NexoOS. Inicie o servidor local e tente novamente.');
     } finally {
       setIsLoading(false);
     }
@@ -34,6 +37,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     checkStatus();
+    const expire = () => setUser(null);
+    window.addEventListener('nexoos:session-expired', expire);
+    return () => window.removeEventListener('nexoos:session-expired', expire);
   }, []);
 
   const login = async (payload: LoginPayload) => {
@@ -49,11 +55,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = async () => {
-    try {
-      await authApi.logout();
-    } finally {
-      setUser(null);
-    }
+    await authApi.logout();
+    setUser(null);
   };
 
   return (
@@ -62,6 +65,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         isConfigured,
         isLoading,
+        connectionError,
         login,
         setup,
         logout,
