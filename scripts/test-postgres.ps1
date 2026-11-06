@@ -1,5 +1,6 @@
 ﻿Param(
     [ValidatePattern('^[A-Za-z0-9_.*,]+$')][string]$Tests,
+    [switch]$VerifyBackupRestore,
     [switch]$Bundle
 )
 $ErrorActionPreference = 'Stop'
@@ -41,6 +42,7 @@ try {
     $failed = Invoke-TestSql $cluster 'SELECT count(*) FROM flyway_schema_history WHERE NOT success'
     if ([int]"$failed" -ne 0) { throw 'Há migrações com falha.' }
     Write-Host "PASS: banco inicialmente vazio; $migrations migrações Flyway aplicadas, Hibernate validate e testes concluídos."
+    if ($VerifyBackupRestore) { & "$PSScriptRoot/tests/backup-restore.ps1" -Cluster $cluster }
 } finally {
     try { Remove-TestCluster $cluster } finally {
         Get-ChildItem Env: | Where-Object { -not $originalEnvironment.ContainsKey($_.Name) } |

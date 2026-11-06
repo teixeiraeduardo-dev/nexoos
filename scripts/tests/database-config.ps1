@@ -1,4 +1,4 @@
-# Verifica configuração e propagação sem acessar banco, .env ou backups pessoais.
+﻿# Verifica configuração e propagação sem acessar banco, .env ou backups pessoais.
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $fixture = Join-Path $repo ('tmp/config-' + [Guid]::NewGuid().ToString('N'))
@@ -23,7 +23,6 @@ function Test-NetConnection {
     if ($ComputerName -ne $env:NEXO_TEST_HOST -or $Port -ne $env:NEXO_TEST_PORT) { throw 'Destino incorreto no start-all' }
     return $true
 }
-function Read-Host { param($Prompt) return 'S' }
 '@ | Add-Content -Encoding UTF8 "$fixtureScripts/common.ps1"
     @'
 foreach ($pair in @(@('-h',$env:NEXO_TEST_HOST), @('-p',$env:NEXO_TEST_PORT), @('-U',$env:NEXO_TEST_USER))) {
@@ -33,6 +32,9 @@ foreach ($pair in @(@('-h',$env:NEXO_TEST_HOST), @('-p',$env:NEXO_TEST_PORT), @(
 if ($args -notcontains $env:NEXO_TEST_DB -or $env:PGPASSWORD -cne $env:NEXO_TEST_PASSWORD) { throw 'Banco ou senha incorretos' }
 if ($args -notcontains '-w') { throw 'Comando pode solicitar senha interativa' }
 if ($args -contains '-d' -and $args -notcontains 'ON_ERROR_STOP=1') { throw 'Restore ignora falha SQL' }
+if ($args -contains '-F' -and -not $env:NEXO_TEST_FAIL) {
+    'SELECT 1;' | Set-Content -LiteralPath $args[([Array]::IndexOf($args, '-f') + 1)]
+}
 $global:LASTEXITCODE = if ($env:NEXO_TEST_FAIL) { 1 } else { 0 }
 '@ | Set-Content -Encoding UTF8 "$fixtureScripts/fake-pg.ps1"
     @'
@@ -72,7 +74,7 @@ exit 0
         $previous=$env:PGPASSWORD
         & "$fixtureScripts/start-all.ps1" | Out-Null
         & "$fixtureScripts/backup.ps1" | Out-Null
-        & "$fixtureScripts/restore.ps1" -BackupFile "$fixture/fixture.sql" | Out-Null
+        & "$fixtureScripts/restore.ps1" -BackupFile "$fixture/fixture.sql" -Confirm:$false | Out-Null
         Assert-Condition ($env:PGPASSWORD -ceq $previous) 'PGPASSWORD não foi restaurada'
         & "$fixtureScripts/start-backend.ps1"
         if ($scenario -ne 'spring') {
@@ -87,7 +89,7 @@ exit 0
         $rejected=$false
         try {
             if ($script -eq 'backup') { & "$fixtureScripts/backup.ps1" }
-            else { & "$fixtureScripts/restore.ps1" -BackupFile "$fixture/fixture.sql" }
+            else { & "$fixtureScripts/restore.ps1" -BackupFile "$fixture/fixture.sql" -Confirm:$false }
         } catch { $rejected=$true }
         Assert-Condition $rejected "$script deve propagar falha nativa"
         Assert-Condition ($env:PGPASSWORD -ceq $previous) "$script deixou PGPASSWORD alterada após falha"

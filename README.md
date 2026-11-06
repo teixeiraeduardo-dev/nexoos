@@ -129,6 +129,19 @@ cd backend
 ```
 *Executa testes de integração com banco de dados isolado em memória (H2), cobrindo carga de contexto, setup inicial de usuário, bloqueio de tentativas subsequentes, login, validação de senhas e logout.*
 
+### PostgreSQL real e restauração isolada (Windows)
+Na raiz do projeto:
+```powershell
+.\scripts\test-postgres.ps1
+# Inclui comparação de backup/restore e cenários de falha:
+.\scripts\test-postgres.ps1 -VerifyBackupRestore
+# Bateria da fase com frontend empacotado no JAR:
+.\scripts\test-postgres.ps1 -VerifyBackupRestore -Bundle
+```
+Exige os binários do PostgreSQL (`initdb`, `pg_ctl`, `createdb`, `psql`, `pg_isready`; `pg_dump` para backup), JDK e acesso às dependências Maven. `PG_BIN` pode indicar a pasta bin; se informado incorretamente, o script falha. Sem PG_BIN, usa PATH ou a instalação local 18/17/16.
+
+Cria cluster com autenticação SCRAM, senha efêmera e porta livre em `tmp/nexo-test-<id>`, confirma banco vazio, habilita Flyway e Hibernate validate e executa a suíte no PostgreSQL. Não usa `.env` nem configuração de banco herdada. Confirma as migrações e encerra/remove somente o diretório que criou, inclusive após falhas. A comparação de restore inclui contagens, conteúdo completo, amostras e sequências; nenhum banco pessoal é acessado. Saída e relatórios Surefire mostram as evidências; dados do cluster são descartados. `-Tests ContractRegressionTest` permite uma verificação direcionada, sem equivaler à suíte completa.
+
 ### Frontend (Vitest + React Testing Library)
 ```powershell
 cd frontend
@@ -150,12 +163,14 @@ npm run build
 ```powershell
 .\scripts\backup.ps1
 ```
-Gera um arquivo de dump compactado em `backups/nexoos_backup_YYYYMMDD_HHMMSS.sql`.
+Gera SQL simples, **sem compressão**, em `backups/nexoos_backup_YYYYMMDD_HHMMSS_fff.sql`. Arquivos `.partial` indicam uma tentativa que falhou; não são backups concluídos. Nenhum backup existente é sobrescrito ou apagado.
 
 ### Restaurar Backup
 ```powershell
 .\scripts\restore.ps1 -BackupFile "backups/nexoos_backup_20261027_124301.sql"
 ```
+
+Antes de restaurar, configure explicitamente um **banco vazio de destino**. Backend, start, backup e restore compartilham `.env`/POSTGRES_* e SPRING_DATASOURCE_* (estas últimas têm prioridade). O script exibe banco/host/porta e solicita confirmação; usa psql sem configuração pessoal (`-X`), `ON_ERROR_STOP` e transação única: um erro cancela a restauração. Não cria o banco nem desconecta sessões, não limpa tabelas e não descompacta arquivos. Exige `pg_dump`/`psql` compatíveis com a versão do servidor. `-EnvironmentOnly` ignora `.env`, utilizado pelos testes isolados. Consulte [o procedimento completo](docs/DATABASE.md#4-procedimentos-de-backup-e-restauração).
 
 ---
 

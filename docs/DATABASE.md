@@ -15,7 +15,7 @@ As migrações residem em `backend/src/main/resources/db/migration/`:
 - `V2__create_lifeos_tables.sql`: Tarefas, projetos, marcos, objetivos, hábitos e logs de hábitos.
 - `V3__create_second_brain_tables.sql`: Notas de conhecimento, tags, favoritos e associações polimórficas/relacionais.
 - `V4__create_devpilot_tables.sql`: Projetos de desenvolvimento, diário de bordo/sessões, biblioteca de snippets de código, base de soluções de erros e trilhas de estudo.
-- `V5__create_indexes_and_fts.sql`: Índices para performance e suporte a busca rápida de texto completo e pesquisa global.
+- `V5__single_local_account.sql`: Restrição de conta local única. A busca atual usa LIKE, não FTS.
 
 ---
 
@@ -55,18 +55,28 @@ As migrações residem em `backend/src/main/resources/db/migration/`:
 ## 4. Procedimentos de Backup e Restauração
 
 ### 4.1 Gerar Backup Local
-Execute o script fornecido em `scripts/backup.ps1` (ou equivalente bash `scripts/backup.sh`):
+Execute o script PowerShell fornecido em `scripts/backup.ps1`:
 
 ```powershell
 .\scripts\backup.ps1
 ```
-Esse comando utiliza `pg_dump` com compressão e timestamp no nome do arquivo:
-`backups/nexoos_backup_YYYYMMDD_HHMMSS.sql.gz`
+Esse comando utiliza `pg_dump -F p --no-owner --no-privileges`, sem compressão:
+`backups/nexoos_backup_YYYYMMDD_HHMMSS_fff.sql`. O arquivo só recebe a extensão final após sucesso; falhas preservam `.sql.partial` para diagnóstico. Não apaga nem sobrescreve backups existentes. `-BackupDir` aceita pasta absoluta ou relativa a scripts.
+
+A configuração é a mesma do backend: `.env` ou variáveis `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`. `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` e `SPRING_DATASOURCE_PASSWORD` têm prioridade. Não há senha padrão; ambiente tem precedência sobre o `.env` para cada variável. `PG_BIN` aponta para a pasta dos executáveis PostgreSQL; valor inválido gera erro explícito. PGPASSWORD e PGCONNECT_TIMEOUT são restaurados após a execução. Senhas não são passadas na linha de comando.
 
 ### 4.2 Restaurar Backup
 Execute:
 ```powershell
-.\scripts\restore.ps1 -BackupFile "backups/nexoos_backup_20261026_180000.sql.gz"
+.\scripts\restore.ps1 -BackupFile "backups/nexoos_backup_20261105_120000_000.sql"
 ```
 
-O script valida a integridade do arquivo antes de restaurar, desconecta conexões ativas na base `nexoos` e aplica o dump.
+Use um **banco de destino vazio, criado previamente**, e confira seu nome, host e porta na confirmação. O script aceita `.sql` simples, valida a existência do arquivo e executa `psql -X -v ON_ERROR_STOP=1 --single-transaction`. Erros SQL interrompem e revertem toda a transação. Ele não desconecta sessões, não apaga dados, não cria o banco e não descompacta arquivos; não faz validação prévia de integridade lógica do SQL. SQL personalizado com controle explícito de transação não faz parte deste contrato.
+
+Executáveis ausentes, credenciais inválidas, banco inacessível, arquivo ausente e falhas SQL produzem erro e código de saída não zero. Use binários PostgreSQL compatíveis com o servidor. Evite alterações no banco durante uma comparação manual; pg_dump já produz um snapshot consistente para o backup.
+
+### 4.3 Verificar sem usar dados pessoais
+```powershell
+.\scripts\test-postgres.ps1 -VerifyBackupRestore
+```
+Cria cluster exclusivo em tmp e executa a suíte com Flyway sobre banco vazio. Em seguida, gera um `.sql` dos dados de teste, restaura em outro banco do mesmo cluster e compara quantidade de linhas de todas as tabelas públicas, hashes do conteúdo completo, amostra por tabela e estado de todas as sequências. Inclui falhas de executável/conexão/arquivo/SQL e verifica rollback. O cluster e seus dumps são removidos ao final; nenhum backup real é utilizado ou apagado.
