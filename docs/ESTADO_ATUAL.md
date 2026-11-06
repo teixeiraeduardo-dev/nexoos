@@ -3,6 +3,7 @@
 Atualizado em 06/11/2026. Branch: `dev/finalizacao`.
 
 ## Pronto
+- P13: README reescrito e ROADMAP, ARCHITECTURE, DATABASE, SECURITY e AGENTS alinhados ao código, scripts, migrações, POM/JAR e lockfile. Versões efetivas registradas (JDK 27 com release 23, PostgreSQL 18.6, Compose 16-alpine não validado), contagens reais 38/27/5 e limites de LIKE, snippets, sessões, navegação e restore. Uso local documenta `start.ps1 -Build -SkipTests`, separando credenciais pessoais da bateria isolada. Portfólio sugere capturas reais, sem imagens fabricadas. Validação: nove documentos, 18 links/âncoras locais, nove versões do lockfile, existência dos scripts citados e `git diff --check` passaram; evidência ignorada `tmp/p13-docs.log`. P14 fará a conferência final da entrega.
 - P12: `scripts/verify.ps1` reúne a bateria final e interrompe na primeira falha. Em 06/11, passou com código zero: build backend/JAR com frontend, 38 testes backend em PostgreSQL real (zero falhas/erros/skips), cinco migrações Flyway e Hibernate validate; 27 testes frontend; tipos E2E; testes de configuração; cinco E2E no Edge (15,2 s), usando outro cluster vazio. Backup/restore exclusivamente descartável confirmou 19 tabelas, 43 linhas e 18 sequências iguais e rollback de SQL inválido. Nenhuma regressão adicional encontrada.
 - Revisão P12: nenhum segredo ou artefato proibido encontrado nos arquivos atuais versionados; verificados padrões de chaves/tokens/URLs com credenciais e referências de configuração/testes. Senhas de testes são efêmeras; exemplo de configuração sem senha. `.gitignore` ampliado para relatórios/cache do Playwright em qualquer nível e cobertura; 12 caminhos de exclusão conferidos. Evidências ignoradas: `tmp/p12-final.log`, `tmp/p12-audit.log`, relatórios Surefire e `tmp/e2e-evidence-d7e614b77e544815be54d9a3a3f7d3e1/`. Ambos os clusters dessa bateria foram encerrados/removidos, assim como o Java E2E; dados pessoais, backups reais e .env pessoal preservados. A revisão por padrões não equivale a auditoria integral de segurança.
 - P11: Playwright como dependência local, suíte serial com cinco cenários e comando `scripts/e2e.ps1` reaproveitando o cluster isolado da P09. Gera o JAR com frontend, valida banco vazio/Flyway, usa portas livres e credenciais efêmeras; não importa .env. Cobertura: setup/login/logout e bloqueio do segundo setup, LifeOS, Second Brain com download Markdown e tarefa derivada, DevPilot com etapas e pesquisa Ctrl+K abrindo registros específicos. Instruções em `docs/E2E.md`.
@@ -31,10 +32,10 @@ Atualizado em 06/11/2026. Branch: `dev/finalizacao`.
 - Validação desta retomada: Maven `package` passou (23 testes); frontend `npm test` (22 testes) e `npm run build` passaram.
 
 ## Em andamento
-Nenhuma tarefa em andamento. Fase 4 concluída; execução encerrada conforme solicitado.
+P14: conferir definição de pronto, executar a bateria final isolada e registrar a entrega.
 
 ## Próxima tarefa
-- P13 permanece pendente. Aguardar solicitação para retomar a Fase 5.
+- Concluir somente P14, encerrar sem merge ou publicação.
 
 ## Evidências e limites
 - JAR de distribuição inclui o frontend via `-Pbundle`. A suíte Maven padrão continua configurada para H2; `scripts/test-postgres.ps1` configura automaticamente datasource, driver, Flyway e Hibernate validate no cluster descartável. `-Bundle` também empacota o frontend no JAR.
@@ -42,10 +43,10 @@ Nenhuma tarefa em andamento. Fase 4 concluída; execução encerrada conforme so
 - Evidências locais ignoradas: `postgres-validation.log`, `backend/target/surefire-reports/` e `tmp/`. Banco pessoal, backups e `.env` preservados.
 - `tmp/` já estava no `.gitignore`; não há banco, backup, `.env`, dependência ou build versionado. API, Maven e Vite usados na validação foram encerrados. PostgreSQL isolado parado via pg_ctl; status final: `no server running`, sem processos postgres.exe remanescentes. Dados temporários preservados, sem exclusões.
 - Evidências P07 locais: `tmp/frontend-tests.log`, `tmp/frontend-build.log`, `tmp/p07-ui-results.log` e capturas `tmp/validation-*/p07-*.png`. Scripts de inspeção em tmp são descartáveis; a suíte E2E permanente foi adicionada e validada em P11/P12.
-- README/ROADMAP ainda refletem promessas anteriores; revisão final prevista em P13.
+- README/ROADMAP revisados em P13; limites conhecidos explícitos, sem promessas de full-text, realce de sintaxe ou backup comprimido.
 
 ## Bloqueios
 Nenhum bloqueio pendente.
 
 ## Retomada
-P11/P12 concluídas; parada antes de P13. Branch dev/finalizacao; commits pequenos locais, sem push, merge ou reescrita de histórico. Não iniciar P13/P14 sem solicitação.
+P13 documentada; P14 em andamento. Branch dev/finalizacao; commits pequenos locais, sem push, merge ou reescrita de histórico. Encerrar após registrar a entrega; próximas ações dependem do proprietário.

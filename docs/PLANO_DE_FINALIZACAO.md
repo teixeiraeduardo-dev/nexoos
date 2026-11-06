@@ -28,7 +28,7 @@ Após três tentativas diferentes sem solução, registrar evidências do bloque
 - [x] P12 Executar build e suítes finais, revisar segredos/artefatos/gitignore e resolver regressões encontradas.
 
 ## Fase 5 — Entrega
-- [ ] P13 Atualizar README, ROADMAP, arquitetura, banco, segurança, AGENTS e ESTADO_ATUAL com comandos, evidências e limitações reais.
+- [x] P13 Atualizar README, ROADMAP, arquitetura, banco, segurança, AGENTS e ESTADO_ATUAL com comandos, evidências e limitações reais.
 - [ ] P14 Conferir todos os critérios de pronto, commits e estado do Git; registrar entrega final sem publicar nem alterar main.
 
 ## Futuro (fora desta execução)

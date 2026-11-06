@@ -1,186 +1,167 @@
-# NexoOS — Sistema Pessoal de Produtividade, Segundo Cérebro e DevPilot
+# NexoOS
 
-O **NexoOS** é um sistema completo de produtividade pessoal, organização de conhecimento e apoio ao desenvolvimento de software, concebido para execução local segura no computador do usuário.
+Aplicação local para organizar produtividade, conhecimento e trabalho de desenvolvimento. Reúne **LifeOS**, **Second Brain** e **DevPilot** em um monólito modular Java/Spring, com interface React/TypeScript, persistência PostgreSQL e uma única conta pessoal.
 
-Desenvolvido com uma arquitetura **Monólito Modular** de alta performance, integra **Java 23 / Spring Boot 3.3**, **PostgreSQL 18**, **React**, **TypeScript** e **Vite**, com direção visual sofisticada inspirada no estilo *Data Terminal Dark* da skill `design-taste-frontend`.
+## Funcionalidades validadas
 
----
+- **LifeOS:** dashboard, tarefas com filtros/vínculos, projetos e objetivos com marcos, hábitos com check-in e revisão semanal.
+- **Second Brain:** notas Markdown com preview sanitizado, tags, favoritos, arquivamento, vínculos com tarefas/projetos/objetivos, exportação `.md` e tarefa derivada de nota.
+- **DevPilot:** projetos de código, sessões do diário, snippets monoespaçados com cópia, erros/soluções e trilhas com etapas.
+- **Integração:** pesquisa global por `Ctrl+K`, incluindo diário, que abre o registro escolhido; setup inicial, login e logout.
 
-## 🚀 Tecnologias Utilizadas
+A busca usa **LIKE**, sem full-text, ranking linguístico ou garantia de equivalência de acentos. Snippets não têm realce de sintaxe. O marcador de solução verificada é informado pelo usuário, não comprova automaticamente a correção de código.
 
-### Backend
-- **Java 23 / JDK 27** com release 23.
-- **Spring Boot 3.3.5** (Maven).
-- **Spring Web** & **Spring Data JPA** (Hibernate).
-- **Spring Security** com **BCrypt** (fator de custo 12) e sessões seguras em cookies `HttpOnly` com `SameSite=Lax`.
-- **Flyway** para migrações estritas do banco de dados relacional.
-- **Bean Validation** (`jakarta.validation`).
-- **OpenAPI 3 / Swagger** (`springdoc-openapi`).
-- **JUnit 5**, **Spring Boot Test** e **H2** para testes isolados.
+## Stack e versões
 
-### Frontend
-- **React 18** com **TypeScript** e **Vite 5**.
-- **Lucide React** para iconografia consistente e com propósito.
-- **Vitest** e **React Testing Library** para testes de componentes.
-- Sistema de tokens de design em Vanilla CSS puro, sem classes utilitárias invasivas, focado em superfícies flat, bordas discretas de 1px e destaque em Verde-Limão Elétrico (`#bbf43c`).
+Conferidas no POM, JAR, lockfile e ferramentas locais em 06/11/2026:
 
-### Banco de Dados
-- **PostgreSQL 18** local com volume persistente (suporta também Docker Compose via `docker-compose.yml`).
+| Componente | Versão/configuração |
+| --- | --- |
+| Java | Código/bytecode release 23; build e execução validados com Oracle JDK 27 (27+35-2325) |
+| Maven Wrapper | 3.6.3; executar dentro de `backend` |
+| Spring Boot / Security | 3.3.5 / 6.3.4 |
+| Hibernate / Flyway / JDBC PostgreSQL | 6.5.3.Final / 10.10.0 / 42.7.4 |
+| springdoc OpenAPI | 2.6.0 |
+| PostgreSQL testado | 18.6 local; Compose declara `postgres:16-alpine`, não validado nesta entrega |
+| Node.js / npm testados | 24.22.1 / 11.19.1 |
+| React / TypeScript / Vite | 18.3.1 / 5.9.3 / 5.4.21 |
+| Vitest / Testing Library React / Playwright | 2.1.9 / 16.3.3 / 1.64.1 |
+| Marked / DOMPurify / Lucide React | 18.1.2 / 3.4.17 / 0.460.0 |
 
----
+Use `npm ci` para respeitar `frontend/package-lock.json`; dependências Java seguem o POM/BOM do Spring Boot. Flyway avisa que PostgreSQL 18.6 está além de sua faixa testada; migrações e testes passaram. Maven/JDK emitem avisos de acesso nativo/APIs depreciadas. Não houve atualização da stack nem validação de todas as combinações de versões.
 
-## 🔒 Segurança e Privacidade por Padrão
-- **Zero Senhas Embutidas**: Não existem credenciais padrões no código-fonte.
-- **Setup Inicial Protegido**: Na primeira inicialização, a tela de Setup permite a criação do usuário administrador único. Assim que criado, o endpoint é permanentemente bloqueado.
-- **Localhost Estrito**: O backend escuta exclusivamente em `127.0.0.1:8080`, e o PostgreSQL escuta em `127.0.0.1:5432`.
-- **Sem Envio de Dados à Nuvem**: Todos os dados residem localmente na máquina do usuário.
+## Arquitetura resumida
 
----
+O JAR serve SPA e API na mesma origem. Controllers recebem DTOs, serviços executam regras/transações e repositórios JPA acessam PostgreSQL. Flyway aplica V1–V5; Hibernate usa `validate`. O frontend organiza features e centraliza HTTP/CSRF/sessão em `src/lib/api.ts`.
 
-## 📦 Estrutura do Repositório
+A modularidade é por pacotes em um processo e banco, sem microsserviços ou isolamento entre contas. Detalhes em [ARCHITECTURE](docs/ARCHITECTURE.md) e [DATABASE](docs/DATABASE.md).
 
-```text
-nexoos/
-├── backend/                  # Aplicação Spring Boot (Java 23)
-│   ├── src/main/java/com/nexoos/
-│   │   ├── config/           # Segurança, OpenAPI, CORS, Web
-│   │   ├── common/           # DTOs padronizados, Tratamento Global de Erros
-│   │   └── security/         # Entidade User, AuthService, AuthController
-│   ├── src/main/resources/
-│   │   ├── application.yml   # Configuração local e variáveis
-│   │   └── db/migration/     # Migrações versionadas Flyway (V1...)
-│   ├── src/test/             # Testes de integração e unitários
-│   └── pom.xml
-├── frontend/                 # Aplicação React + Vite (TypeScript)
-│   ├── src/
-│   │   ├── components/       # Componentes de UI (Button, Input, Card, Badge) e Shell
-│   │   ├── features/         # Módulos (auth, dashboard, tasks, notes, etc.)
-│   │   ├── context/          # AuthContext e estado de sessão
-│   │   ├── lib/              # Cliente HTTP apiFetch com CSRF e credenciais
-│   │   ├── styles/           # tokens.css e index.css (Design System)
-│   │   └── types/            # Tipos e contratos de dados
-│   ├── package.json
-│   └── vite.config.ts
-├── docs/                     # Documentação de Arquitetura, Banco, Segurança e Roadmap
-│   ├── ARCHITECTURE.md
-│   ├── DATABASE.md
-│   ├── SECURITY.md
-│   └── ROADMAP.md
-├── scripts/                  # Scripts de automação (inicialização, backup, restore)
-├── docker-compose.yml        # PostgreSQL com volume persistente para Docker
-├── .env.example              # Template de variáveis de ambiente
-└── README.md
-```
+## Instalação e execução no Windows
 
----
+Pré-requisitos: Git, PowerShell, JDK capaz de compilar release 23 (ambiente validado acima), Node/npm para build e PostgreSQL ativo. O primeiro build baixa dependências; o JAR pronto precisa apenas de Java compatível e PostgreSQL.
 
-## 🛠️ Como Executar o Projeto Localmente
-
-### Pré-requisitos
-- **Java 23** ou JDK 27 instalado.
-- **Node.js 20+** e **npm**.
-- **PostgreSQL 18** local ativo na porta 5432 (ou Docker Compose).
-
-### 1. Inicializar o Banco de Dados
-Se estiver utilizando o PostgreSQL instalado localmente:
-- Certifique-se de que o serviço está rodando em `127.0.0.1:5432`.
-- O banco `nexoos` e o usuário `nexoos_user` com senha `<sua-senha-local>` são utilizados por padrão (customizável via `.env`).
-
-Caso prefira utilizar Docker:
-```bash
-docker compose up -d
-```
-
-### 2. Distribuição local: interface e API na mesma porta
-Na raiz do projeto, configure a senha do banco no `.env` ou no ambiente (`POSTGRES_PASSWORD` ou `SPRING_DATASOURCE_PASSWORD`). Não existe senha padrão.
+1. Obtenha o repositório e abra um terminal na raiz.
+2. Provisione um banco vazio e um usuário proprietário, com senha própria. Nomes padrão: `nexoos` e `nexoos_user`. Os scripts de início não criam banco/usuário.
+3. Se não existir configuração local, copie manualmente `.env.example` para `.env`, sem sobrescrever um arquivo existente. Preencha `POSTGRES_PASSWORD` e confira host/porta/banco/usuário.
+4. Construa e inicie interface e API com um comando:
 
 ```powershell
-.\scripts\start.ps1 -Build
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start.ps1 -Build -SkipTests
 ```
 
-O comando executa `clean package -Pbundle`: instala as dependências com `npm ci`, compila o Vite, inclui `dist` em `BOOT-INF/classes/static` e inicia o JAR. Interface: `http://127.0.0.1:8080`; API: `/api`; Swagger: `/api/swagger-ui.html`. Rotas do SPA recebem `index.html`; APIs e arquivos ausentes não recebem o fallback. A navegação interna atual continua controlada pelo React, sem URLs específicas por registro.
+Abra **http://127.0.0.1:8080** e crie a conta pelo setup. Novos setups são rejeitados enquanto houver conta.
 
-Para somente gerar o JAR: `.\scripts\build.ps1`. Para iniciar o JAR já gerado: `.\scripts\start.ps1`. O JAR fica em `backend/target/nexoos-backend-1.0.0.jar`; sua execução requer Java e PostgreSQL, sem Node. `SERVER_PORT` altera a porta; o endereço padrão permanece `127.0.0.1`. O build padrão executa testes backend; `-SkipTests` serve apenas para verificações direcionadas, não comprova a suíte.
+`-SkipTests` separa a inicialização com suas credenciais dos testes: valide com a bateria isolada abaixo. Sem essa opção, o build roda a suíte Maven; variáveis `SPRING_DATASOURCE_*` herdadas podem substituir o H2. Não execute testes Maven diretos com credenciais de banco pessoal no ambiente.
 
-### 3. Desenvolvimento: backend e Vite separados
-Na raiz do projeto:
 ```powershell
-.\scripts\start-backend.ps1
+# Somente gerar a distribuição
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 -SkipTests
+# Iniciar o JAR já gerado
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start.ps1
 ```
-O backend compilará, executará as migrações do Flyway automaticamente e iniciará em `http://127.0.0.1:8080`.
-- Documentação interativa Swagger: `http://127.0.0.1:8080/api/swagger-ui.html`
 
-Em outro terminal, acesse a pasta `frontend`:
+Artefato: `backend/target/nexoos-backend-1.0.0.jar`. Build executa `clean package -Pbundle`, instala frontend com `npm ci` e inclui assets em `BOOT-INF/classes/static`. OpenAPI: `/api/v3/api-docs`; Swagger: `/api/swagger-ui.html`.
+
+### Configuração do .env
+
+| Variável | Padrão / efeito |
+| --- | --- |
+| `POSTGRES_HOST`, `POSTGRES_PORT` | `127.0.0.1`, `5432` |
+| `POSTGRES_DB`, `POSTGRES_USER` | `nexoos`, `nexoos_user` |
+| `POSTGRES_PASSWORD` | Obrigatória nos scripts; sem senha padrão |
+| `SPRING_DATASOURCE_URL/USERNAME/PASSWORD` | Substituem os valores correspondentes de PostgreSQL |
+| `SERVER_ADDRESS`, `SERVER_PORT` | `127.0.0.1`, `8080` |
+| `SESSION_TIMEOUT`, `COOKIE_SECURE` | `1440m`, `false` para HTTP local |
+| `PG_BIN` | Pasta opcional dos executáveis PostgreSQL para scripts de banco/testes |
+
+Scripts locais carregam `.env`; ambiente tem precedência por variável. O parser aceita valores literais e remove aspas externas, sem interpolação ou comentários na mesma linha. Java iniciado diretamente não carrega esse arquivo. Nunca versione credenciais.
+
+Compose é alternativa declarada, não exercitada nesta entrega: `docker compose up -d db` inicia PostgreSQL **16-alpine**, publica `127.0.0.1:5432` e usa volume persistente. Confira antes conflitos de porta/volume; a publicação não segue `POSTGRES_PORT`. Os testes automatizados usam binários PostgreSQL locais, sem Docker.
+
+### Desenvolvimento
+
+Na raiz: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-backend.ps1`.
+
+Em outro terminal:
+
 ```powershell
-cd frontend
-npm install
+Set-Location frontend
+npm ci
 npm run dev
 ```
-O Vite iniciará o servidor de desenvolvimento em `http://127.0.0.1:5173`.
 
----
+Vite em `http://127.0.0.1:5173` encaminha `/api` a `127.0.0.1:8080`; `NEXO_API_TARGET` no ambiente do Vite altera esse destino.
 
-## 🧪 Execução de Testes
+## Testes e evidências
 
-### Backend (JUnit 5 + Spring Boot Test)
+Bateria completa na raiz, sem ler o `.env` pessoal:
+
 ```powershell
-cd backend
-.\mvnw.cmd test
-```
-*Executa testes de integração com banco de dados isolado em memória (H2), cobrindo carga de contexto, setup inicial de usuário, bloqueio de tentativas subsequentes, login, validação de senhas e logout.*
-
-### PostgreSQL real e restauração isolada (Windows)
-Na raiz do projeto:
-```powershell
-.\scripts\test-postgres.ps1
-# Inclui comparação de backup/restore e cenários de falha:
-.\scripts\test-postgres.ps1 -VerifyBackupRestore
-# Bateria da fase com frontend empacotado no JAR:
-.\scripts\test-postgres.ps1 -VerifyBackupRestore -Bundle
-```
-Exige os binários do PostgreSQL (`initdb`, `pg_ctl`, `createdb`, `psql`, `pg_isready`; `pg_dump` para backup), JDK e acesso às dependências Maven. `PG_BIN` pode indicar a pasta bin; se informado incorretamente, o script falha. Sem PG_BIN, usa PATH ou a instalação local 18/17/16.
-
-Cria cluster com autenticação SCRAM, senha efêmera e porta livre em `tmp/nexo-test-<id>`, confirma banco vazio, habilita Flyway e Hibernate validate e executa a suíte no PostgreSQL. Não usa `.env` nem configuração de banco herdada. Confirma as migrações e encerra/remove somente o diretório que criou, inclusive após falhas. A comparação de restore inclui contagens, conteúdo completo, amostras e sequências; nenhum banco pessoal é acessado. Saída e relatórios Surefire mostram as evidências; dados do cluster são descartados. `-Tests ContractRegressionTest` permite uma verificação direcionada, sem equivaler à suíte completa.
-
-### Frontend (Vitest + React Testing Library)
-```powershell
-cd frontend
-npm run test
-```
-*Executa a suíte de testes de componentes, validações de formulário e interações de interface.*
-
-### Build de Produção do Frontend
-```powershell
-cd frontend
-npm run build
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1
 ```
 
----
+Validação registrada em 06/11/2026: **38 testes backend**, **27 frontend**, **5 cenários E2E no Edge**, builds, cinco migrações em PostgreSQL vazio, Hibernate validate, configuração e backup/restore isolados. Contagens não são porcentagem de cobertura nem garantia de todos os caminhos possíveis.
 
-## 💾 Backup e Restauração de Dados
+| Escopo | Comando |
+| --- | --- |
+| Backend em PostgreSQL real | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-postgres.ps1` |
+| PostgreSQL, restore e build completo | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-postgres.ps1 -VerifyBackupRestore -Bundle` |
+| Navegador contra JAR e banco novo | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/e2e.ps1` |
+| Backend H2, em backend e sem credenciais pessoais no ambiente | `.\mvnw.cmd test` |
+| Testes unitários/componentes frontend, em frontend | `npm test` |
+| Build frontend, em frontend | `npm run build` |
 
-### Gerar Backup
+Backend é majoritariamente integração Spring/MockMvc. H2 gera schema e desabilita Flyway; não substitui PostgreSQL. Scripts isolados usam SCRAM, senha efêmera, porta livre, pasta exclusiva em `tmp` e conferência do servidor/banco vazio; removem somente seu cluster. Exigem `initdb`, `pg_ctl`, `createdb`, `psql`, `pg_isready` e `pg_dump` para backup.
+
+Playwright é dependência local. O script prefere Edge instalado; Chromium alternativo instala em `tmp/playwright-browsers`. Os cinco cenários cobrem autenticação, LifeOS, Second Brain, DevPilot e pesquisa. [Detalhes E2E](docs/E2E.md). Logs/relatórios em `tmp` e `backend/target/surefire-reports` são ignorados pelo Git.
+
+## Backup e restore
+
 ```powershell
-.\scripts\backup.ps1
-```
-Gera SQL simples, **sem compressão**, em `backups/nexoos_backup_YYYYMMDD_HHMMSS_fff.sql`. Arquivos `.partial` indicam uma tentativa que falhou; não são backups concluídos. Nenhum backup existente é sobrescrito ou apagado.
-
-### Restaurar Backup
-```powershell
-.\scripts\restore.ps1 -BackupFile "backups/nexoos_backup_20261027_124301.sql"
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/backup.ps1
+# Substitua pelo caminho de um arquivo realmente gerado:
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/restore.ps1 -BackupFile "backups/SEU_ARQUIVO.sql"
 ```
 
-Antes de restaurar, configure explicitamente um **banco vazio de destino**. Backend, start, backup e restore compartilham `.env`/POSTGRES_* e SPRING_DATASOURCE_* (estas últimas têm prioridade). O script exibe banco/host/porta e solicita confirmação; usa psql sem configuração pessoal (`-X`), `ON_ERROR_STOP` e transação única: um erro cancela a restauração. Não cria o banco nem desconecta sessões, não limpa tabelas e não descompacta arquivos. Exige `pg_dump`/`psql` compatíveis com a versão do servidor. `-EnvironmentOnly` ignora `.env`, utilizado pelos testes isolados. Consulte [o procedimento completo](docs/DATABASE.md#4-procedimentos-de-backup-e-restauração).
+Backup gera **SQL simples sem compressão/criptografia**, sem proprietários/privilégios. Só renomeia `.sql.partial` para `.sql` após sucesso. Não há agendamento, rotação ou envio remoto.
 
----
+Configure explicitamente outro banco vazio antes de restaurar e confira a confirmação de host/porta/nome. O script **não verifica banco vazio**, não cria banco nem limpa tabelas. Usa `psql -X`, `ON_ERROR_STOP` e transação única. SQL não confiável não deve ser executado. O ensaio isolado comparou 19 tabelas (incluindo histórico Flyway), 43 linhas e 18 sequências, além de rollback por erro. [Procedimento](docs/DATABASE.md).
 
-## 🗺️ Roadmap de Fases
+## Segurança e privacidade
 
-- [x] **Fase 0 — Inspeção, Planejamento e Preparação**: Diagnóstico completo, skill `design-taste-frontend` lida, arquitetura e documentação técnica.
-- [x] **Fase 1 — Fundação Técnica**: Spring Boot 3.3 + Java 23, Flyway V1, PostgreSQL 18, Spring Security sem credenciais embutidas, Setup inicial seguro, Login/Logout por sessão HttpOnly, Frontend React/Vite/TS com design system completo e testes automatizados.
-- [x] **Fase 2 — LifeOS**: Dashboard com KPIs reais calculados, Tarefas, Projetos com marcos e cálculo de progresso, Objetivos com horizontes, Hábitos com histórico e sequências de 7 dias, Revisão Semanal guiada.
-- [x] **Fase 3 — Second Brain**: Notas com Markdown seguro (DOMPurify), tags, favoritos, pesquisa real e relacionamentos polimórficos entre entidades, exportação de notas em .md.
-- [x] **Fase 4 — DevPilot**: Projetos de software, Diário de programação pesquisável por tempo e desafio, Biblioteca de snippets com destaque e cópia rápida, Base de erros e soluções verificadas, Trilhas de estudo técnicas com checklist interativo.
-- [x] **Fase 5 — Integração e Pesquisa Global**: Pesquisa unificada com agrupamento de resultados por tipo, Command Palette modal com atalho global (`Ctrl + K`), busca em português e geração direta de tarefas a partir de notas preservando contexto.
-- [x] **Fase 6 — Acabamento, Segurança e Experiência**: Acessibilidade de teclado, contraste, estados de erro e carregamento, proteção CSRF e sessão HttpOnly, total ausência de dados fictícios/mockados em tempo de execução.
-- [x] **Fase 7 — Testes Finais, Distribuição Local e Portfólio**: Cobertura completa de testes automatizados no backend (20 testes de integração Spring Boot) e frontend (22 testes Vitest), scripts de backup e restauração automatizados, build de produção validado.
+Conta única, BCrypt custo 12, rotação de sessão, cookie de sessão HttpOnly/SameSite=Lax e CSRF nas escritas. Markdown é sanitizado com DOMPurify. O backend usa loopback por padrão, mas o endereço é configurável; PostgreSQL instalado deve ser configurado pelo usuário.
+
+Dados ficam no PostgreSQL escolhido. Não há sincronização de nuvem ou integração GitHub; URLs/caminhos de projetos são metadados. Instalação baixa dependências; links/imagens externos nas notas podem gerar requisições do navegador. Banco, backups e logs não são criptografados pela aplicação. Não há recuperação de senha, MFA ou limitação de tentativas de login. [Controles e limites](docs/SECURITY.md).
+
+## Estrutura
+
+```text
+backend/                 Java/Spring, testes e POM
+  src/main/java/com/nexoos/   Pacotes de domínio, common e config
+  src/main/resources/db/migration/   V1–V5
+frontend/                React/TypeScript, lockfile e Vite
+  src/{features,components,context,lib,styles,types}
+  e2e/                   Playwright
+scripts/                 Build, início, banco e validação isolada
+docs/                    Arquitetura, banco, segurança, E2E e checkpoints
+docker-compose.yml       Alternativa PostgreSQL 16
+.env.example             Modelo sem senha
+```
+
+## Decisões técnicas e portfólio
+
+- Monólito modular reduz processos de operação local; fronteiras entre domínios são convenções de código.
+- DTOs e serviços transacionais separam HTTP de entidades; Flyway versiona o schema e Hibernate confere compatibilidade.
+- Sessão no servidor e frontend no JAR simplificam distribuição na mesma origem.
+- PostgreSQL descartável detecta diferenças que H2 não reproduz; E2E exercita o artefato empacotado.
+- LIKE atende ao uso pessoal atual; grandes volumes exigiriam paginação/limites no banco e reavaliação da busca.
+
+**Screenshots sugeridos:** após funcionalidades, inserir capturas reais de dashboard, nota com preview e trilha DevPilot usando dados descartáveis. A inspeção P07 deixou capturas locais em `tmp/validation-*/p07-*.png`, não publicadas/versionadas. Nenhuma imagem foi criada ou inventada nesta entrega.
+
+## Limitações
+
+Pesquisa carrega correspondências antes de limitar a 25 por categoria; consulta até 200 caracteres e resumo até 143. Notas arquivadas ficam fora da busca global. Registros abrem por estado React, sem URL compartilhável. Sequências de hábitos contam dias consecutivos, inclusive nos semanais; taxa semanal respeita DAILY=7, WEEKLY=1 e CUSTOM=1..7.
+
+E2E validado no Edge desktop; Chromium alternativo e suíte mobile/multibrowser não executados. Inspeção responsiva P07 não certifica acessibilidade integral. Multiusuário, nuvem, sincronização, atualização de dependências, auditoria integral de segurança e publicação estão fora do escopo.
+
+[ROADMAP](docs/ROADMAP.md), [plano](docs/PLANO_DE_FINALIZACAO.md) e [checkpoint](docs/ESTADO_ATUAL.md). Merge na `main` e publicação no GitHub dependem de decisão do proprietário.

@@ -14,3 +14,12 @@ Antes de trabalhar, ler `docs/ESTADO_ATUAL.md` e `docs/PLANO_DE_FINALIZACAO.md`.
 
 ## Convenções
 Backend por domínio em `com.nexoos`, camadas controller/service/repository/model/dto, injeção por construtor, DTOs record, transações em serviços e migrações Flyway incrementais. Frontend por features, cliente HTTP centralizado em `src/lib/api.ts`, CSS e tokens existentes. Não substituir stack ou design system.
+
+## Baseline validado e comandos
+- Java release 23, validado com JDK 27; Spring Boot 3.3.5; PostgreSQL 18.6. Compose declara 16-alpine, não validado nesta entrega. Node 24.22.1/npm 11.19.1; React 18.3.1, TypeScript 5.9.3 e Vite 5.4.21. Versões completas no README e lockfile/POM.
+- Bateria isolada, na raiz: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1`. Baseline: 38 testes backend, 27 frontend, cinco cenários E2E no Edge e cinco migrações Flyway. Não prometer cobertura exaustiva.
+- Backend direcionado: `scripts/test-postgres.ps1 -Tests NomeDoTeste`. E2E: `scripts/e2e.ps1`; ambos usam cluster descartável. `-SkipBuild` no E2E pressupõe JAR atual.
+- Uso local documentado: `scripts/start.ps1 -Build -SkipTests`, após configurar banco/.env pelo usuário. Não iniciar contra dados pessoais durante validação. Testes Maven diretos herdam variáveis de ambiente; preferir sempre o script isolado. Executar o wrapper dentro de backend.
+- README descreve uso; docs/ARCHITECTURE.md, DATABASE.md, SECURITY.md e E2E.md detalham contratos/limites. Busca é LIKE, snippets não têm realce, backup é SQL simples sem compressão/criptografia; restore não verifica banco vazio.
+- Atualizar documentação a partir do código, lockfile e evidências executadas. Não fabricar screenshots, datas, resultados ou suporte a plataformas não testadas.
+- Finalização não autoriza merge/publicação. Encerrar no marco solicitado e registrar pendências/próximas decisões em ESTADO_ATUAL.md.

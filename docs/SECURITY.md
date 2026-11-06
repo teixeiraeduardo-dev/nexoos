@@ -1,21 +1,40 @@
-# NexoOS — Diretrizes e Arquitetura de Segurança
+# Segurança e privacidade
 
-## 1. Princípios Fundamentais
+## Modelo de uso
 
-O **NexoOS** foi desenhado como um sistema de uso estritamente pessoal e local. A postura de segurança padrão é de **Privilégio Mínimo** e **Superfície de Ataque Reduzida**:
+Uma conta em uma máquina local. Backend padrão 127.0.0.1:8080, configurável por SERVER_ADDRESS/SERVER_PORT. A escuta/autenticação do PostgreSQL instalado é responsabilidade do usuário; Compose publica porta em loopback.
 
-1. **Sem Senhas Hardcoded**: O sistema não contém usuários ou senhas embutidos no código-fonte.
-2. **Setup Seguro do Primeiro Usuário**: Na primeira execução em base vazia, a aplicação entra em modo de configuração (`/api/auth/setup`), permitindo que o usuário defina seu nome de usuário e uma senha forte. Uma vez criado o usuário, esse endpoint é desabilitado permanentemente.
-3. **Escuta Localhost Estrita**: O servidor backend é configurado por padrão para escutar exclusivamente em `127.0.0.1`. O banco de dados PostgreSQL escuta localmente e não publica portas para a rede local ou externa.
-4. **Algoritmo Criptográfico Forte**: As senhas são processadas com `BCryptPasswordEncoder` com custo computacional configurado em 12 (ou Argon2id).
-5. **Sessão Segura e Cookies HttpOnly**:
-   - Cookie de sessão com sinalizador `HttpOnly` (inacessível via scripts JavaScript).
-   - `SameSite=Lax` para mitigar ataques de Cross-Site Request Forgery (CSRF).
-   - Sessões gerenciadas e invalidadas ativamente no logout.
-6. **Proteção de Dados Sensíveis nos Logs**:
-   - Nenhuma senha, token ou corpo sensível de requisição é gravado em logs.
-   - Mensagens de erro para o frontend nunca expõem stack traces ou detalhes internos da infraestrutura.
-7. **Sanitização de Markdown no Second Brain**:
-   - A renderização de anotações Markdown no frontend utiliza sanitização rigorosa (via DOMPurify) para impedir XSS (Cross-Site Scripting), bloqueando scripts embutidos, tags `<script>`, `<iframe>` e handlers arbitrários (`onerror`, `onload`).
-8. **Segurança de Caminhos Locais**:
-   - Caminhos de diretório informados para projetos de desenvolvimento são tratados como strings informativas de referência rápida, nunca sendo executados ou invocados via subprocessos arbitrários pelo backend sem consentimento explícito.
+Não há isolamento entre contas, hospedagem pública validada ou proteção contra alguém com acesso ao sistema operacional/banco. Exposição na rede não faz parte do escopo validado.
+
+## Controles implementados
+
+- Spring Security 6.3.4 e BCrypt **custo 12**; Argon2 não implementado.
+- Setup aceita o primeiro usuário, recusa novos enquanto existir conta e V5 garante conta única, inclusive contra concorrência. Não é bloqueio independente do estado do banco.
+- Senha de setup: mínimo oito caracteres, máximo 72 bytes UTF-8 para BCrypt e limite declarativo de 100 caracteres. Sem senha inicial/padrão.
+- Rotação do ID da sessão no setup/login; logout invalida sessão e remove cookies de sessão/CSRF. Sessões ficam em memória e se perdem ao reiniciar o processo.
+- NEXOOS_SESSION: HttpOnly, SameSite=Lax, max-age de 86400 s. Timeout padrão 1440m. COOKIE_SECURE=false atende HTTP local; não configura TLS.
+- CSRF nas escritas, incluindo autenticação. XSRF-TOKEN é deliberadamente legível por JavaScript e enviado no header X-XSRF-TOKEN; não é o cookie de sessão.
+- /api/** exige autenticação, exceto status/setup/login/logout e documentação Swagger/OpenAPI. Setup público continua sujeito a CSRF e conta única.
+- CORS lista localhost/127.0.0.1 nas portas 5173, 4173 e 8080 com credenciais. Distribuição usa uma origem.
+- Markdown passa por Marked 18.1.2 e DOMPurify 3.4.17. Sanitização reduz XSS, mas não bloqueia necessariamente imagens/links externos.
+- Caminhos locais/URLs de projetos são metadados; backend não executa snippets.
+
+## Dados, configuração e logs
+
+Domínio persiste no PostgreSQL configurado; edições não salvas na interface podem se perder. Sem sincronização de nuvem/integração GitHub. Fontes são locais. Instalação baixa dependências; conteúdo/links externos fornecidos pelo usuário podem acessar a rede.
+
+.env, banco, backups e relatórios não devem ser versionados. Scripts leem valores literais sem eval/interpolação, com precedência do ambiente. Backup/restore compartilham configuração, sem senha padrão. Testes isolados geram credenciais por execução.
+
+Banco, SQL de backup e logs não são criptografados pela aplicação. Dumps contêm dados e hashes de senha. Logs de autenticação incluem nomes de usuário; não tratá-los como públicos. Erros inesperados são registrados no servidor e retornam mensagem genérica ao cliente.
+
+Traces/screenshots E2E podem conter dados e credenciais **descartáveis** dos testes; ficam ignorados em tmp. Não publicar capturas pessoais ou logs sem revisão.
+
+## Limites
+
+Sem MFA, rate limiting de login, recuperação/troca de senha por fluxo dedicado, criptografia em repouso, sincronização segura ou hardening de hospedagem pública. Não houve teste de intrusão ou auditoria de dependências. Revisão dos arquivos atuais não encontrou segredos; não equivale a auditoria integral de histórico/vulnerabilidades. [Versões reais](../README.md#stack-e-versões).
+
+Restore confirma destino e usa transação única, mas não confere banco vazio nem torna SQL não confiável seguro. Ensaios nunca devem usar banco pessoal. [Procedimento](DATABASE.md).
+
+## Validação
+
+scripts/verify.ps1 executa 38 testes backend em PostgreSQL, 27 frontend e cinco E2E no Edge, além de build/restore isolado. Há cobertura de CSRF, setup único/concorrência, senha, rotação de sessão, login/logout e API protegida; não é certificação de segurança. [Evidências](ESTADO_ATUAL.md) e [E2E](E2E.md).
