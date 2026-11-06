@@ -24,7 +24,7 @@ Após três tentativas diferentes sem solução, registrar evidências do bloque
 - [x] P10 Corrigir backup/restore com configuração comum e falhas explícitas; testar restauração em banco isolado e comparar dados.
 
 ## Fase 4 — Validação ponta a ponta
-- [ ] P11 Adicionar e executar testes de navegador contra JAR + PostgreSQL: setup/login/logout, LifeOS, notas, DevPilot e pesquisa.
+- [x] P11 Adicionar e executar testes de navegador contra JAR + PostgreSQL: setup/login/logout, LifeOS, notas, DevPilot e pesquisa.
 - [ ] P12 Executar build e suítes finais, revisar segredos/artefatos/gitignore e resolver regressões encontradas.
 
 ## Fase 5 — Entrega
