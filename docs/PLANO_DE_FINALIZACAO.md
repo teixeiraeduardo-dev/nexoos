@@ -25,7 +25,7 @@ Após três tentativas diferentes sem solução, registrar evidências do bloque
 
 ## Fase 4 — Validação ponta a ponta
 - [x] P11 Adicionar e executar testes de navegador contra JAR + PostgreSQL: setup/login/logout, LifeOS, notas, DevPilot e pesquisa.
-- [ ] P12 Executar build e suítes finais, revisar segredos/artefatos/gitignore e resolver regressões encontradas.
+- [x] P12 Executar build e suítes finais, revisar segredos/artefatos/gitignore e resolver regressões encontradas.
 
 ## Fase 5 — Entrega
 - [ ] P13 Atualizar README, ROADMAP, arquitetura, banco, segurança, AGENTS e ESTADO_ATUAL com comandos, evidências e limitações reais.

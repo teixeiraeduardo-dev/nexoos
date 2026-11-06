@@ -3,6 +3,8 @@
 Atualizado em 06/11/2026. Branch: `dev/finalizacao`.
 
 ## Pronto
+- P12: `scripts/verify.ps1` reúne a bateria final e interrompe na primeira falha. Em 06/11, passou com código zero: build backend/JAR com frontend, 38 testes backend em PostgreSQL real (zero falhas/erros/skips), cinco migrações Flyway e Hibernate validate; 27 testes frontend; tipos E2E; testes de configuração; cinco E2E no Edge (15,2 s), usando outro cluster vazio. Backup/restore exclusivamente descartável confirmou 19 tabelas, 43 linhas e 18 sequências iguais e rollback de SQL inválido. Nenhuma regressão adicional encontrada.
+- Revisão P12: nenhum segredo ou artefato proibido encontrado nos arquivos atuais versionados; verificados padrões de chaves/tokens/URLs com credenciais e referências de configuração/testes. Senhas de testes são efêmeras; exemplo de configuração sem senha. `.gitignore` ampliado para relatórios/cache do Playwright em qualquer nível e cobertura; 12 caminhos de exclusão conferidos. Evidências ignoradas: `tmp/p12-final.log`, `tmp/p12-audit.log`, relatórios Surefire e `tmp/e2e-evidence-d7e614b77e544815be54d9a3a3f7d3e1/`. Ambos os clusters dessa bateria foram encerrados/removidos, assim como o Java E2E; dados pessoais, backups reais e .env pessoal preservados. A revisão por padrões não equivale a auditoria integral de segurança.
 - P11: Playwright como dependência local, suíte serial com cinco cenários e comando `scripts/e2e.ps1` reaproveitando o cluster isolado da P09. Gera o JAR com frontend, valida banco vazio/Flyway, usa portas livres e credenciais efêmeras; não importa .env. Cobertura: setup/login/logout e bloqueio do segundo setup, LifeOS, Second Brain com download Markdown e tarefa derivada, DevPilot com etapas e pesquisa Ctrl+K abrindo registros específicos. Instruções em `docs/E2E.md`.
 - Validação P11 em 06/11: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/e2e.ps1` passou: build do JAR, cinco migrações, tipos E2E e cinco cenários no Edge (15,7 s). Ajustado o seletor da pesquisa, que antes clicava na consulta repetida na mensagem sem resultados durante o debounce. Evidências ignoradas: `tmp/p11-current.log` e `tmp/e2e-evidence-1b389f80e9c64830ba7eb769ce7f8673/`. Java encerrado e cluster desta execução removido; nenhum dado pessoal utilizado. Chromium alternativo e cobertura mobile/multibrowser não foram executados.
 - P10: backup/restore compartilham configuração com o backend, sem senha padrão; `-EnvironmentOnly` permite testes sem ler .env. Backup gera SQL simples sem compressão e só renomeia `.partial` após sucesso. Restore usa psql `-X`, `ON_ERROR_STOP` e transação única, com confirmação do destino. Erros de executável, arquivo e conexão são explícitos; senha/timeout do processo são restaurados. README e DATABASE alinhados ao comportamento.
@@ -29,21 +31,21 @@ Atualizado em 06/11/2026. Branch: `dev/finalizacao`.
 - Validação desta retomada: Maven `package` passou (23 testes); frontend `npm test` (22 testes) e `npm run build` passaram.
 
 ## Em andamento
-P12: executar a bateria final e concluir a revisão de segredos, artefatos e regras de exclusão.
+Nenhuma tarefa em andamento. Fase 4 concluída; execução encerrada conforme solicitado.
 
 ## Próxima tarefa
-- Concluir somente P12 e encerrar a execução antes de P13.
+- P13 permanece pendente. Aguardar solicitação para retomar a Fase 5.
 
 ## Evidências e limites
 - JAR de distribuição inclui o frontend via `-Pbundle`. A suíte Maven padrão continua configurada para H2; `scripts/test-postgres.ps1` configura automaticamente datasource, driver, Flyway e Hibernate validate no cluster descartável. `-Bundle` também empacota o frontend no JAR.
 - PostgreSQL 18.6 isolado validado. Flyway emite aviso de versão mais nova que sua faixa testada; migrações e testes passaram.
 - Evidências locais ignoradas: `postgres-validation.log`, `backend/target/surefire-reports/` e `tmp/`. Banco pessoal, backups e `.env` preservados.
 - `tmp/` já estava no `.gitignore`; não há banco, backup, `.env`, dependência ou build versionado. API, Maven e Vite usados na validação foram encerrados. PostgreSQL isolado parado via pg_ctl; status final: `no server running`, sem processos postgres.exe remanescentes. Dados temporários preservados, sem exclusões.
-- Evidências P07 locais: `tmp/frontend-tests.log`, `tmp/frontend-build.log`, `tmp/p07-ui-results.log` e capturas `tmp/validation-*/p07-*.png`. Scripts de inspeção em tmp são descartáveis; a suíte E2E permanente continua pendente.
+- Evidências P07 locais: `tmp/frontend-tests.log`, `tmp/frontend-build.log`, `tmp/p07-ui-results.log` e capturas `tmp/validation-*/p07-*.png`. Scripts de inspeção em tmp são descartáveis; a suíte E2E permanente foi adicionada e validada em P11/P12.
 - README/ROADMAP ainda refletem promessas anteriores; revisão final prevista em P13.
 
 ## Bloqueios
 Nenhum bloqueio pendente.
 
 ## Retomada
-P11 concluída; P12 em andamento. Branch dev/finalizacao; commits pequenos locais, sem push, merge ou reescrita de histórico. Encerrar após a Fase 4, sem iniciar P13/P14.
+P11/P12 concluídas; parada antes de P13. Branch dev/finalizacao; commits pequenos locais, sem push, merge ou reescrita de histórico. Não iniciar P13/P14 sem solicitação.

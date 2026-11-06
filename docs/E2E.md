@@ -24,4 +24,10 @@ Os testes confirmam os resultados visíveis e a persistência por leituras da AP
 
 Ao terminar, inclusive após falhas, o script encerra o PID Java que iniciou e remove somente o cluster com marcador de propriedade da execução. Logs, relatório HTML, screenshots e traces de falhas ficam em `tmp/e2e-evidence-<id>` (ignorados pelo Git). As credenciais são geradas em memória e são exclusivas do banco descartável; os traces podem conter esses dados de teste. Não há gravação de vídeo.
 
-O E2E isolado não substitui as suítes backend/frontend. A verificação completa da fase também executa testes backend com PostgreSQL real, testes frontend, build e comparação de backup/restore. Os testes de navegador atuais usam viewport desktop e não representam cobertura multibrowser ou mobile.
+O E2E isolado não substitui as suítes backend/frontend. Para executar a bateria completa:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1
+```
+
+Esse comando executa build do backend/frontend, testes backend com PostgreSQL real, comparação de backup/restore no cluster descartável, testes frontend, validação dos tipos E2E, testes da configuração e E2E com outro cluster novo. Interrompe na primeira falha. Os testes de navegador atuais usam Edge ou Chromium em viewport desktop e não representam cobertura multibrowser ou mobile.

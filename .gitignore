@@ -49,5 +49,8 @@ pgdata/
 # Artefatos locais de validação e backups
 *.dump
 *.backup
-frontend/test-results/
-frontend/playwright-report/
+**/test-results/
+**/playwright-report/
+**/blob-report/
+**/playwright/.cache/
+coverage/
