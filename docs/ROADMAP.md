@@ -4,6 +4,8 @@ Estado verificável até 06/11/2026. A execução P00–P14 está no [plano](PLA
 
 P13/P14 concluídas: documentação conferida e bateria completa repetida com sucesso em 06/11/2026. Entrega local encerrada; evidências por critério e limitações em [ESTADO_ATUAL](ESTADO_ATUAL.md). Merge e publicação não realizados.
 
+Preparação pública posterior: Dockerfile/Compose app+banco, verificador isolado de persistência, CI/Release por tag e licença MIT adicionados. Verificação estática e bateria Windows passaram; Docker/Actions reais permanecem **não verificados**, com pendências D01V/D02V no plano. Os alertas npm e credenciais antigas no histórico continuam documentados, sem atualização de dependências ou reescrita de Git nesta execução. Não declarar essa distribuição pública validada.
+
 ## Entregas funcionais
 
 | Entrega | Estado e evidência |

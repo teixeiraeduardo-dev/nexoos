@@ -4,6 +4,8 @@
 
 Uma conta em uma máquina local. Backend padrão 127.0.0.1:8080, configurável por SERVER_ADDRESS/SERVER_PORT. A escuta/autenticação do PostgreSQL instalado é responsabilidade do usuário; Compose publica porta em loopback.
 
+No novo Compose, somente HTTP do app é publicado em loopback; banco permanece na rede interna. Java escuta em 0.0.0.0 dentro do container, executado como UID 10001. Senha do banco é obrigatória em variável/.env, sem valor padrão. `.dockerignore` permite somente fontes/configuração de build. Docker real e segurança das imagens ainda não foram verificados.
+
 Não há isolamento entre contas, hospedagem pública validada ou proteção contra alguém com acesso ao sistema operacional/banco. Exposição na rede não faz parte do escopo validado.
 
 ## Controles implementados
@@ -31,9 +33,13 @@ Traces/screenshots E2E podem conter dados e credenciais **descartáveis** dos te
 
 ## Limites
 
-Sem MFA, rate limiting de login, recuperação/troca de senha por fluxo dedicado, criptografia em repouso, sincronização segura ou hardening de hospedagem pública. Não houve teste de intrusão ou auditoria de dependências. Revisão dos arquivos atuais não encontrou segredos; não equivale a auditoria integral de histórico/vulnerabilidades. [Versões reais](../README.md#stack-e-versões).
+Sem MFA, rate limiting de login, recuperação/troca de senha por fluxo dedicado, criptografia em repouso, sincronização segura ou hardening de hospedagem pública. Não houve teste de intrusão nem auditoria das dependências Java; o resultado npm posterior está registrado abaixo. Revisão dos arquivos atuais não encontrou segredos; não equivale a auditoria integral de histórico/vulnerabilidades. [Versões reais](../README.md#stack-e-versões).
 
 Restore confirma destino e usa transação única, mas não confere banco vazio nem torna SQL não confiável seguro. Ensaios nunca devem usar banco pessoal. [Procedimento](DATABASE.md).
+
+Auditoria independente posterior à entrega: npm audit sinalizou seis pacotes de desenvolvimento/teste (três moderados, um alto, dois críticos); não houve atualização ou prova de exploração do JAR. O histórico contém senhas padrão antigas em configurações/exemplo e senhas de testes, removidas dos arquivos atuais em 3018e5a. Validade/reutilização dessas credenciais não foi verificada; tratá-las como expostas caso tenham sido utilizadas. Não houve reescrita de histórico.
+
+Os workflows novos têm leitura por padrão e Actions fixadas por SHA. Apenas o job de Release tem contents:write; usa GITHUB_TOKEN temporário, sem PAT embutido. Publicar uma tag v* acionará publicação automática após testes. Nenhuma tag/push/Release foi feita nesta preparação, e a execução remota ainda não foi validada.
 
 ## Validação
 

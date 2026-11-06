@@ -48,6 +48,8 @@ Scripts usam common.ps1: ambiente precede .env por variável; SPRING_DATASOURCE_
 
 PG_BIN indica executáveis; valor inválido falha. Sem ele, busca PATH e instalações Windows 18/17/16: descoberta de binários não é matriz de compatibilidade validada. A aplicação não configura escuta/autenticação do PostgreSQL instalado.
 
+O novo Compose sobe app e PostgreSQL 16 sem porta de banco no host; dados ficam em `<projeto>_postgres_data`. O volume antigo fixo `nexoos_pgdata` não é alterado nem reutilizado. Não há migração automática entre esses volumes. `docker compose down` preserva dados; repetir `up` requer o mesmo nome de projeto/configuração. Alterar POSTGRES_PASSWORD não troca a senha de um banco já inicializado. Persistência real em Docker e backup/restore do volume Docker estão não verificados; os scripts abaixo continuam sendo procedimentos para banco acessível pelo host.
+
 ## Backup e restauração
 
 Na raiz:

@@ -2,6 +2,43 @@
 
 Aplicação local para organizar produtividade, conhecimento e trabalho de desenvolvimento. Reúne **LifeOS**, **Second Brain** e **DevPilot** em um monólito modular Java/Spring, com interface React/TypeScript, persistência PostgreSQL e uma única conta pessoal.
 
+## Início rápido com Docker — três comandos
+
+Na raiz do repositório já obtido, com Docker Engine/Desktop e Compose v2 disponíveis, execute no PowerShell:
+
+```powershell
+$env:POSTGRES_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'Senha do banco' -AsSecureString)).Password
+docker compose up -d --build
+docker compose ps
+```
+
+Abra **http://127.0.0.1:8080** e crie sua conta no setup. A senha acima protege o PostgreSQL; a senha da conta é definida na interface. Guarde a senha do banco para as próximas inicializações. Como alternativa à variável no terminal, o Compose aceita `POSTGRES_PASSWORD` no seu `.env` local; não há senha padrão. Nenhum arquivo `.env` foi criado ou alterado nesta preparação.
+
+**Estado de validação:** Dockerfile/Compose foram conferidos estaticamente, mas Docker está indisponível no ambiente desta entrega. Build da imagem, setup/login e persistência em containers estão **não verificados**. Não confundir os testes locais do JAR/PostgreSQL com validação Docker.
+
+O app publica apenas `127.0.0.1:8080`; `NEXO_HTTP_PORT` altera a porta do host. Dentro do container, Java escuta em `0.0.0.0:8080` para receber o encaminhamento. O PostgreSQL 16 fica na rede interna, sem porta no host. `depends_on: service_healthy` aguarda o healthcheck do banco. O volume `<projeto>_postgres_data` persiste após `docker compose down`; para voltar, use `docker compose up -d` com o mesmo projeto e senha. Mudar a variável de senha não altera a senha de um volume já inicializado.
+
+O antigo Compose usava o volume fixo `nexoos_pgdata`; ele é preservado e **não é migrado/reutilizado** automaticamente. A nova configuração inicia um volume por projeto, sem alterar dados antigos. Scripts locais de backup acessam PostgreSQL via host e não se conectam automaticamente ao banco interno deste Compose; backup/restore desse volume ainda não foi validado.
+
+Para verificar containers com dados sintéticos, execute `node scripts/test-docker.mjs`. O script usa um projeto exclusivo, senha efêmera, porta livre e configuração vazia em tmp, sem ler seu `.env`. Confere setup/login, cria tarefa, executa down/up e verifica conta/dados persistidos. Ao terminar encerra containers, preservando apenas o volume de teste identificado na saída; não remove volumes pessoais.
+
+## Download via GitHub Releases
+
+Quando o proprietário publicar uma tag `v*` no repositório GitHub, o workflow de Release executará CI (backend em PostgreSQL, frontend, E2E e persistência Docker). Somente após sucesso anexará `nexoos-backend-1.0.0.jar` e seu `.sha256` a uma Release. As Actions são fixadas por SHA; apenas o job de publicação recebe `contents: write`. O nome/versão interna do JAR segue o POM, não é alterado automaticamente pela tag.
+
+**Nenhuma Release foi criada aqui; os workflows ainda não foram executados no GitHub.** Não há URL remota configurada neste checkout. Após a publicação autorizada, procure os dois arquivos na aba **Releases** do repositório escolhido e compare o checksum com `Get-FileHash -Algorithm SHA256`.
+
+O JAR já contém a interface e dispensa Node/Maven. Com Java compatível com bytecode 23 e PostgreSQL previamente provisionado, configure o ambiente e execute:
+
+```powershell
+$env:SPRING_DATASOURCE_URL = 'jdbc:postgresql://127.0.0.1:5432/nexoos'
+$env:SPRING_DATASOURCE_USERNAME = 'nexoos_user'
+$env:SPRING_DATASOURCE_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'Senha do banco' -AsSecureString)).Password
+java -jar .\nexoos-backend-1.0.0.jar
+```
+
+Java direto não lê `.env`. O runtime local validado é JDK 27; Docker/CI declaram Temurin 25, ainda não exercitado neste ambiente. A opção de distribuição não torna a aplicação adequada para exposição pública na rede: ela continua pessoal e local.
+
 ## Funcionalidades validadas
 
 - **LifeOS:** dashboard, tarefas com filtros/vínculos, projetos e objetivos com marcos, hábitos com check-in e revisão semanal.
@@ -18,6 +55,7 @@ Conferidas no POM, JAR, lockfile e ferramentas locais em 06/11/2026:
 | Componente | Versão/configuração |
 | --- | --- |
 | Java | Código/bytecode release 23; build e execução validados com Oracle JDK 27 (27+35-2325) |
+| Docker / CI declarados | Node 24; Eclipse Temurin JDK/JRE 25 Alpine na imagem; JDK 25 nos runners Linux; execução não verificada |
 | Maven Wrapper | 3.6.3; executar dentro de `backend` |
 | Spring Boot / Security | 3.3.5 / 6.3.4 |
 | Hibernate / Flyway / JDBC PostgreSQL | 6.5.3.Final / 10.10.0 / 42.7.4 |
@@ -76,7 +114,7 @@ Artefato: `backend/target/nexoos-backend-1.0.0.jar`. Build executa `clean packag
 
 Scripts locais carregam `.env`; ambiente tem precedência por variável. O parser aceita valores literais e remove aspas externas, sem interpolação ou comentários na mesma linha. Java iniciado diretamente não carrega esse arquivo. Nunca versione credenciais.
 
-Compose é alternativa declarada, não exercitada nesta entrega: `docker compose up -d db` inicia PostgreSQL **16-alpine**, publica `127.0.0.1:5432` e usa volume persistente. Confira antes conflitos de porta/volume; a publicação não segue `POSTGRES_PORT`. Os testes automatizados usam binários PostgreSQL locais, sem Docker.
+Compose agora sobe app + PostgreSQL **16-alpine**, sem publicar o banco no host; veja o início rápido acima. Os testes locais de `scripts/verify.ps1` continuam usando binários PostgreSQL isolados, sem Docker. Os workflows Linux declaram testes em containers, ainda não executados no GitHub.
 
 ### Desenvolvimento
 
@@ -144,7 +182,10 @@ frontend/                React/TypeScript, lockfile e Vite
   e2e/                   Playwright
 scripts/                 Build, início, banco e validação isolada
 docs/                    Arquitetura, banco, segurança, E2E e checkpoints
-docker-compose.yml       Alternativa PostgreSQL 16
+docker-compose.yml       App + PostgreSQL 16 interno e volume por projeto
+Dockerfile               Build frontend/JAR e runtime JRE sem privilégios
+.github/workflows/       CI de push/PR e Release por tag v*
+LICENSE                  Licença MIT do projeto
 .env.example             Modelo sem senha
 ```
 
@@ -163,5 +204,13 @@ docker-compose.yml       Alternativa PostgreSQL 16
 Pesquisa carrega correspondências antes de limitar a 25 por categoria; consulta até 200 caracteres e resumo até 143. Notas arquivadas ficam fora da busca global. Registros abrem por estado React, sem URL compartilhável. Sequências de hábitos contam dias consecutivos, inclusive nos semanais; taxa semanal respeita DAILY=7, WEEKLY=1 e CUSTOM=1..7.
 
 E2E validado no Edge desktop; Chromium alternativo e suíte mobile/multibrowser não executados. Inspeção responsiva P07 não certifica acessibilidade integral. Multiusuário, nuvem, sincronização, atualização de dependências, auditoria integral de segurança e publicação estão fora do escopo.
+
+A auditoria de 06/11 encontrou seis pacotes sinalizados pelo npm (três moderados, um alto e dois críticos, em ferramentas de desenvolvimento/teste). Eles não foram atualizados nesta preparação; a explorabilidade no JAR não foi demonstrada. Senhas padrão antigas permanecem no histórico Git, embora removidas dos arquivos atuais em `3018e5a`; seu eventual uso real não foi verificado. Avaliar dependências e reutilização dessas credenciais antes de decidir a publicação. Nenhum segredo foi adicionado, e o histórico não foi reescrito.
+
+Docker real, JRE 25, PostgreSQL 16, Chromium no runner e execução/publicação das Actions permanecem não verificados. A imagem final contém somente JRE/JAR, mas seu tamanho e segurança não foram medidos/auditados. Tags de imagens acompanham atualizações; não há promessa de build idêntico byte a byte.
+
+## Licença
+
+Código do projeto sob [MIT](LICENSE). Dependências e Maven Wrapper mantêm suas próprias licenças; a licença do projeto não as substitui.
 
 [ROADMAP](docs/ROADMAP.md), [plano](docs/PLANO_DE_FINALIZACAO.md) e [checkpoint](docs/ESTADO_ATUAL.md). Merge na `main` e publicação no GitHub dependem de decisão do proprietário.
