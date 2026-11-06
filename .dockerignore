@@ -1,0 +1,26 @@
+# Lista permitida: configuração pessoal, Git e evidências não entram no contexto.
+**
+!Dockerfile
+!backend/
+!backend/pom.xml
+!backend/mvnw
+!backend/.mvn/
+!backend/.mvn/wrapper/
+!backend/.mvn/wrapper/maven-wrapper.properties
+!backend/.mvn/wrapper/MavenWrapperDownloader.java
+!backend/src/
+!backend/src/**
+!frontend/
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/tsconfig*.json
+!frontend/vite.config.ts
+!frontend/src/
+!frontend/src/**
+!frontend/public/
+!frontend/public/**
+**/.env
+**/.env.*
+**/*.key
+**/*.pem

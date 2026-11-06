@@ -2,6 +2,14 @@
 
 Atualizado em 06/11/2026. Branch: `dev/finalizacao`.
 
+## Preparação de distribuição — após P14
+
+- D01: Dockerfile em estágios Node 24, JDK 25 e JRE 25 Alpine; somente JAR no estágio final, usuário UID 10001. Compose sobe app + PostgreSQL 16, senha obrigatória, banco sem porta publicada, HTTP em 127.0.0.1 e volume por projeto. O antigo volume fixo `nexoos_pgdata` não é reutilizado/migrado. `.dockerignore` permite apenas fontes/configuração de build; Git, .env, dados e evidências ficam fora do contexto.
+- `scripts/test-docker.mjs` prepara projeto/volume exclusivos, credenciais efêmeras, arquivo de interpolação vazio (sem ler .env pessoal), setup/login/tarefa e down/up com conferência da conta/tarefa. Encerra containers e preserva somente seu volume sintético para inspeção; nunca usa down -v/prune.
+- D01 validado apenas estaticamente: parser YAML e invariantes de loopback/senha/volume/healthcheck; `node --check scripts/test-docker.mjs`; build `mvnw.cmd package -Pbundle -Dfrontend.build.skip=true -DskipTests` passou em JDK 27, reutilizando frontend já compilado. Nova opção permite copiar dist pré-construído sem executar PowerShell em Linux; padrão Windows preservado.
+- Docker real **não verificado**: CLI ausente no PATH (`docker version`/`docker compose version`), Docker Desktop ausente no caminho padrão e WSL não instalado. `node scripts/test-docker.mjs` interrompeu antes de criar recursos, com código 1 por Docker indisponível. Evidências ignoradas: `tmp/distribution-docker-check.log` e `tmp/distribution-bundle.log`. Não declarar distribuição Docker pronta.
+- Em andamento: D02/D03/D04. CI/Release serão preparados sem push, tag, merge ou publicação; execução remota permanecerá não verificada.
+
 ## Entrega final — P14
 
 Fase 5 encerrada. Somente documentação foi alterada nesta fase; nenhuma mudança de aplicação, dependências, dados pessoais ou .env pessoal. Sem push, merge ou reescrita de histórico. A `main` permanece em `930d745f0bb2168a6bc23cc1b6622020c217240d`.

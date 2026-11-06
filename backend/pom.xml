@@ -21,6 +21,7 @@
         <maven.compiler.release>23</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <springdoc.version>2.6.0</springdoc.version>
+        <frontend.build.skip>false</frontend.build.skip>
     </properties>
 
     <dependencies>
@@ -120,6 +121,7 @@
                                 <phase>generate-resources</phase>
                                 <goals><goal>exec</goal></goals>
                                 <configuration>
+                                    <skip>${frontend.build.skip}</skip>
                                     <executable>powershell</executable>
                                     <arguments>
                                         <argument>-NoProfile</argument>

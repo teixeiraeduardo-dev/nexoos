@@ -32,7 +32,15 @@ Após três tentativas diferentes sem solução, registrar evidências do bloque
 - [x] P14 Conferir todos os critérios de pronto, commits e estado do Git; registrar entrega final sem publicar nem alterar main.
 
 ## Futuro (fora desta execução)
-Nenhuma funcionalidade adicional aprovada. Multiusuário, nuvem e integrações externas permanecem fora do escopo.
+Multiusuário, nuvem e integrações externas permanecem fora do escopo. A preparação de distribuição abaixo foi solicitada após P14; não autoriza push, merge ou publicação nesta execução.
+
+## Distribuição pública — solicitação posterior a P14
+- [x] D01 Implementar Docker multi-stage, Compose app/banco, isolamento do contexto e verificador de persistência; conferir sintaxe/configuração e empacotamento local.
+- [ ] D01V Validar imagem, setup/login/dados e persistência após down/up em Docker real (bloqueado: Docker/WSL indisponíveis).
+- [ ] D02 Criar CI e Release por tag v*, com testes, JAR completo e revisão estática dos workflows.
+- [ ] D02V Executar os workflows no GitHub e conferir a Release (depende de publicação autorizada pelo proprietário; não executado localmente).
+- [ ] D03 Adicionar MIT e documentar Docker em três comandos, downloads e limitações reais.
+- [ ] D04 Executar bateria local completa e registrar evidências/pendências da distribuição.
 
 ## Decisões de escopo
 Preservar Java/Spring, React/Vite e PostgreSQL. Busca textual pode permanecer baseada em LIKE se limites e comportamento forem documentados e testados; não prometer FTS inexistente. Snippets podem permanecer como código monoespaçado com cópia se a documentação deixar explícita a ausência de realce sintático.
