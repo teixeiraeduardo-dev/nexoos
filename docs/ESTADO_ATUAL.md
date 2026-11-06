@@ -3,6 +3,8 @@
 Atualizado em 05/11/2026. Branch: `dev/finalizacao`.
 
 ## Pronto
+- P09: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-postgres.ps1` cria cluster SCRAM com senha efêmera, porta livre e diretório exclusivo em tmp; ignora configuração de banco/JVM herdada e não lê o .env pessoal. Confirma o diretório do servidor, banco vazio, migrações e Hibernate validate. Finalização encerra o cluster e remove somente a pasta com token de propriedade, após checar caminho absoluto e links.
+- Validação P09 em 05/11: cinco migrações V1–V5 e 38 testes backend passaram no PostgreSQL 18.6, sem falhas/erros/skips; build com `-Bundle` também passou. Cluster `tmp/nexo-test-5f950d95c4bb4bae8563da0564277a83`, porta 54743, encerrado e removido. Evidência ignorada: `tmp/phase3-postgres.log` e relatórios Surefire. Os casts das consultas corrigidos anteriormente passaram; nenhuma nova alteração Java foi necessária. O ensaio inicial revelou conversão ANSI dos acentos em argumentos do psql no Windows: consultas de teste agora usam arquivo UTF-8 e saída UTF-8; repetição validada. A limpeza também ocorreu nessa execução com erro.
 - P08: perfil Maven `bundle` executa npm ci/build e copia dist para static no JAR. `scripts/start.ps1 -Build` gera e inicia a distribuição; build/start separados e Vite + start-backend preservados. Fallback para rotas SPA sem capturar API/Swagger/assets; recursos ausentes retornam 404.
 - Validação P08: build de distribuição passou; dois testes de roteamento passaram. Edge/Playwright contra o JAR e um PostgreSQL novo verificou interface e rota aninhada, API/status, API protegida (401), asset inexistente (404), OpenAPI e Swagger na mesma porta. Flyway V1–V5 aplicado; processo Java real encerrado e cluster dessa validação removido. Bateria completa reservada para o fim da Fase 3.
 - P07: erros de conexão com tentativa de recarga; expiração de sessão retorna ao login; falha de logout mantém a sessão visível. Modais e pesquisa com foco inicial, Tab/Shift+Tab, Escape e retorno ao acionador; autoFocus concorrente removido dos formulários. Navegação com nomes acessíveis, filtros responsivos, notas empilhadas e fontes locais Public Sans/JetBrains Mono.
@@ -23,14 +25,14 @@ Atualizado em 05/11/2026. Branch: `dev/finalizacao`.
 - Validação desta retomada: Maven `package` passou (23 testes); frontend `npm test` (22 testes) e `npm run build` passaram.
 
 ## Em andamento
-Fase 3 autorizada: P08 concluída; P09 e P10 em andamento, com dados exclusivamente descartáveis.
+Fase 3 autorizada: P08 e P09 concluídas; finalizando evidências e commit de P10, com dados exclusivamente descartáveis.
 
 ## Próxima tarefa
-- Concluir P09 e P10, executar a bateria da fase e parar antes de P11.
+- Registrar P10 e a bateria final da fase; parar antes de P11.
 
 ## Evidências e limites
-- JAR de distribuição inclui o frontend via `-Pbundle`. A suíte padrão continua configurada para H2; PostgreSQL exige a execução isolada com datasource, driver, Flyway e ddl-auto explícitos.
-- PostgreSQL 18.6 isolado validado. Flyway emite aviso de versão mais nova que sua faixa testada; migrações e testes passaram. P09 segue pendente como verificação reproduzível de distribuição.
+- JAR de distribuição inclui o frontend via `-Pbundle`. A suíte Maven padrão continua configurada para H2; `scripts/test-postgres.ps1` configura automaticamente datasource, driver, Flyway e Hibernate validate no cluster descartável. `-Bundle` também empacota o frontend no JAR.
+- PostgreSQL 18.6 isolado validado. Flyway emite aviso de versão mais nova que sua faixa testada; migrações e testes passaram.
 - Evidências locais ignoradas: `postgres-validation.log`, `backend/target/surefire-reports/` e `tmp/`. Banco pessoal, backups e `.env` preservados.
 - `tmp/` já estava no `.gitignore`; não há banco, backup, `.env`, dependência ou build versionado. API, Maven e Vite usados na validação foram encerrados. PostgreSQL isolado parado via pg_ctl; status final: `no server running`, sem processos postgres.exe remanescentes. Dados temporários preservados, sem exclusões.
 - Evidências P07 locais: `tmp/frontend-tests.log`, `tmp/frontend-build.log`, `tmp/p07-ui-results.log` e capturas `tmp/validation-*/p07-*.png`. Scripts de inspeção em tmp são descartáveis; a suíte E2E permanente continua pendente.

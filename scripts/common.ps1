@@ -1,4 +1,4 @@
-# Configuração compartilhada. Valores de ambiente têm precedência sobre o .env local.
+﻿# Configuração compartilhada. Valores de ambiente têm precedência sobre o .env local.
 $ErrorActionPreference = 'Stop'
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
 function Import-NexoEnvironment {
@@ -23,6 +23,7 @@ function Get-PgExecutable([string]$Name) {
     if ($env:PG_BIN) {
         $path = Join-Path $env:PG_BIN "$Name.exe"
         if (Test-Path -LiteralPath $path) { return $path }
+        throw "Não encontrei $Name em PG_BIN. Corrija o diretório configurado."
     }
     $command = Get-Command $Name -ErrorAction SilentlyContinue
     if ($command) { return $command.Source }
@@ -33,8 +34,8 @@ function Get-PgExecutable([string]$Name) {
     throw "Não encontrei $Name. Configure PG_BIN para a pasta bin do PostgreSQL."
 }
 
-function Get-NexoDatabaseConfig {
-    Import-NexoEnvironment
+function Get-NexoDatabaseConfig([switch]$EnvironmentOnly) {
+    if (-not $EnvironmentOnly) { Import-NexoEnvironment }
     $dbHost = if ($env:POSTGRES_HOST) { $env:POSTGRES_HOST } else { '127.0.0.1' }
     $dbPort = if ($env:POSTGRES_PORT) { $env:POSTGRES_PORT } else { '5432' }
     $dbName = if ($env:POSTGRES_DB) { $env:POSTGRES_DB } else { 'nexoos' }
@@ -48,6 +49,16 @@ function Get-NexoDatabaseConfig {
     $dbPassword = if ($env:SPRING_DATASOURCE_PASSWORD) { $env:SPRING_DATASOURCE_PASSWORD } else { $env:POSTGRES_PASSWORD }
     if ([string]::IsNullOrWhiteSpace($dbPassword)) { throw 'Configure POSTGRES_PASSWORD (ou SPRING_DATASOURCE_PASSWORD) no ambiente ou .env.' }
     return @{ Host=$dbHost; Port=$dbPort; Database=$dbName; User=$dbUser; Password=$dbPassword }
+}
+
+function Invoke-NexoPgCommand([string]$Executable, [string[]]$Arguments, [string]$Operation) {
+    $previousPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        & $Executable @Arguments
+        $code = $LASTEXITCODE
+    } finally { $ErrorActionPreference = $previousPreference }
+    if ($code -ne 0) { throw "$Operation falhou (código $code). Verifique banco, acesso e mensagem do PostgreSQL acima." }
 }
 
 function Assert-NativeSuccess([string]$Operation) {
