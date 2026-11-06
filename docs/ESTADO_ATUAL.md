@@ -11,7 +11,10 @@ Atualizado em 06/11/2026. Branch: `dev/finalizacao`.
 - D02: CI em pushes/PRs e workflow reutilizável; testes frontend, Maven em PostgreSQL 16 descartável, JAR com dist, E2E Chromium e job de persistência Docker. Release em tag v* depende de todos esses jobs, confere SHA-256 e publica JAR/checksum com GitHub CLI. Actions fixadas em SHAs consultados nos repositórios oficiais; somente publicação tem contents:write. Senhas de teste aleatórias por execução; nenhum segredo literal adicionado.
 - D02 validada estaticamente: actionlint (binário local em tmp com SHA-256 conferido), parser YAML com chaves únicas, `bash -n scripts/ci-verify.sh` e `git diff --check` passaram. Execução Linux/Actions, Chromium no runner, JDK/JRE 25 e publicação permanecem **não verificados**. Não há remoto Git configurado; nenhum push/tag/Release foi feito.
 - D03: licença MIT adicionada; README começa com três comandos Docker e documenta senha obrigatória, volume, JAR/Releases e ausência de validação Docker/Actions. Arquitetura, banco, segurança, roadmap e AGENTS alinhados. Parser verificou os três YAMLs, nove documentos, 20 links/âncoras e o bloco inicial com três comandos; `git diff --check` passou. `.gitattributes` também fixa LF nas propriedades do Maven Wrapper, evitando URLs com CR no shell Linux. Evidência: `tmp/distribution-static.log`.
-- Em andamento: registro D04 da bateria local. A preparação dos arquivos não equivale a distribuição pública validada.
+- D04: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1` terminou com PASS em 06/11: build do JAR com frontend (npm ci/build), 38 testes backend em PostgreSQL 18.6 (zero falhas/erros/ignorados, também conferidos nos XML Surefire), cinco migrações em banco vazio, 27 testes frontend e cinco E2E Edge em 15,9 s, sem falhas/ignorados. Backup/restore sintético confirmou 19 tabelas, 43 linhas e 18 sequências idênticas, incluindo rollback; testes de configuração e tipos E2E também passaram. Evidência: `tmp/distribution-final.log`.
+- Java E2E encerrado; ausência dos clusters `47205db7977948b7b8d334c89950bb75` e `6eed4c6f7a75431284d956455216f7da` conferida após a bateria. Nenhum banco pessoal, backup real ou .env pessoal foi acessado. Artefatos/evidências permanecem ignorados; nenhum arquivo ignorado no índice. Não houve instalação global.
+- Preparação encerrada com D01V/D02V pendentes: Docker real, PostgreSQL 16/Java 25/Linux/Chromium no runner e Release **não verificados**. A preparação dos arquivos não equivale a distribuição pública validada. Permanecem os seis alertas npm da auditoria anterior e credenciais padrão antigas no histórico; veja SECURITY.md. Não houve atualização de dependências, auditoria integral das imagens/dependências Java ou reescrita de histórico.
+- Commits: `fe8ab10` (Docker), `eb6206e` (CI/Release), `651554f` (MIT/documentação); registro D04 no commit seguinte. Branch `dev/finalizacao`, main inalterada em `930d745f0bb2168a6bc23cc1b6622020c217240d`; sem push, tag, merge ou publicação. Conferência final do status após o commit de registro.
 
 ## Entrega final — P14
 
@@ -34,7 +37,7 @@ Evidências locais ignoradas: `tmp/p13-docs.log`, `tmp/p14-final.log`, `tmp/p14-
 
 P13 foi registrada no commit `7f9428d`. O registro P14 é o commit de entrega seguinte; árvore limpa conferida antes desse registro e verificação final de status prevista imediatamente após o commit, sem outras alterações. Os commits desta fase contêm somente Markdown.
 
-Limites: Edge desktop é o navegador E2E validado; Chromium alternativo, mobile/multibrowser, Docker/PostgreSQL 16 e outros JDKs/plataformas não foram exercitados. LIKE, snippets sem realce, backup SQL sem compressão/criptografia, conta única e ausência de recuperação de senha permanecem escolhas/limitações explícitas. Avisos de compatibilidade Flyway/JDK estão documentados; não houve atualização de dependências ou auditoria integral de segurança. Nenhum bloqueio de entrega pendente.
+Limites da entrega P14: Edge desktop é o navegador E2E validado; Chromium alternativo, mobile/multibrowser, Docker/PostgreSQL 16 e outros JDKs/plataformas não foram exercitados. LIKE, snippets sem realce, backup SQL sem compressão/criptografia, conta única e ausência de recuperação de senha permanecem escolhas/limitações explícitas. Avisos de compatibilidade Flyway/JDK estão documentados; não houve atualização de dependências ou auditoria integral de segurança. As pendências posteriores de distribuição estão no início deste documento.
 
 Para uso, configurar banco e .env local conforme README e executar `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start.ps1 -Build -SkipTests`; abrir `http://127.0.0.1:8080`. Próximos passos sugeridos: revisão pelo proprietário, decisão sobre merge de dev/finalizacao na main e publicação no GitHub; nenhuma dessas ações foi executada/autorizada.
 
@@ -68,10 +71,11 @@ Para uso, configurar banco e .env local conforme README e executar `powershell -
 - Validação desta retomada: Maven `package` passou (23 testes); frontend `npm test` (22 testes) e `npm run build` passaram.
 
 ## Em andamento
-Nenhuma tarefa em andamento. P00–P14 concluídas no escopo registrado; execução encerrada.
+Nenhuma tarefa em execução. P00–P14 concluídas no escopo registrado; preparação D01–D04 entregue com validações D01V/D02V pendentes.
 
 ## Próxima tarefa
-- Aguardar decisão do proprietário sobre merge/publicação ou novo escopo. Não continuar autonomamente após esta entrega.
+- Executar `node scripts/test-docker.mjs` quando Docker estiver disponível. Resolver eventuais falhas antes de considerar containers validados.
+- Proprietário decide quando configurar remoto, publicar branch para validar CI, mesclar e publicar tag/Release. Revisar os alertas npm e credenciais históricas antes da publicação; não continuar autonomamente após esta entrega.
 
 ## Evidências e limites
 - JAR de distribuição inclui o frontend via `-Pbundle`. A suíte Maven padrão continua configurada para H2; `scripts/test-postgres.ps1` configura automaticamente datasource, driver, Flyway e Hibernate validate no cluster descartável. `-Bundle` também empacota o frontend no JAR.
@@ -82,7 +86,8 @@ Nenhuma tarefa em andamento. P00–P14 concluídas no escopo registrado; execuç
 - README/ROADMAP revisados em P13; limites conhecidos explícitos, sem promessas de full-text, realce de sintaxe ou backup comprimido.
 
 ## Bloqueios
-Nenhum bloqueio pendente.
+- Docker indisponível: CLI não encontrada, Docker Desktop ausente no caminho padrão e WSL não instalado. Não foi possível construir/subir containers nem provar persistência no Docker.
+- Workflows GitHub e Release não executados: checkout sem remoto e publicação não autorizada nesta tarefa. A revisão estática não substitui execução remota.
 
 ## Retomada
-P13/P14 concluídas. Entrega local em dev/finalizacao, sem push, merge ou reescrita de histórico. Execução encerrada; próximas ações dependem do proprietário.
+P13/P14 e preparação de distribuição registradas. Entrega local em dev/finalizacao, sem push, merge ou reescrita de histórico. Execução encerrada com os limites acima; próximas ações dependem do proprietário.

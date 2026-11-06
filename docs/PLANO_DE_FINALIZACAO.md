@@ -40,7 +40,7 @@ Multiusuário, nuvem e integrações externas permanecem fora do escopo. A prepa
 - [x] D02 Criar CI e Release por tag v*, com testes, JAR completo e revisão estática dos workflows.
 - [ ] D02V Executar os workflows no GitHub e conferir a Release (depende de publicação autorizada pelo proprietário; não executado localmente).
 - [x] D03 Adicionar MIT e documentar Docker em três comandos, downloads e limitações reais.
-- [ ] D04 Executar bateria local completa e registrar evidências/pendências da distribuição.
+- [x] D04 Executar bateria local completa e registrar evidências/pendências da distribuição.
 
 ## Decisões de escopo
 Preservar Java/Spring, React/Vite e PostgreSQL. Busca textual pode permanecer baseada em LIKE se limites e comportamento forem documentados e testados; não prometer FTS inexistente. Snippets podem permanecer como código monoespaçado com cópia se a documentação deixar explícita a ausência de realce sintático.
