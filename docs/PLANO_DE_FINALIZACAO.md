@@ -29,7 +29,7 @@ Após três tentativas diferentes sem solução, registrar evidências do bloque
 
 ## Fase 5 — Entrega
 - [x] P13 Atualizar README, ROADMAP, arquitetura, banco, segurança, AGENTS e ESTADO_ATUAL com comandos, evidências e limitações reais.
-- [ ] P14 Conferir todos os critérios de pronto, commits e estado do Git; registrar entrega final sem publicar nem alterar main.
+- [x] P14 Conferir todos os critérios de pronto, commits e estado do Git; registrar entrega final sem publicar nem alterar main.
 
 ## Futuro (fora desta execução)
 Nenhuma funcionalidade adicional aprovada. Multiusuário, nuvem e integrações externas permanecem fora do escopo.

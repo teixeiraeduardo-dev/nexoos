@@ -2,6 +2,31 @@
 
 Atualizado em 06/11/2026. Branch: `dev/finalizacao`.
 
+## Entrega final — P14
+
+Fase 5 encerrada. Somente documentação foi alterada nesta fase; nenhuma mudança de aplicação, dependências, dados pessoais ou .env pessoal. Sem push, merge ou reescrita de histórico. A `main` permanece em `930d745f0bb2168a6bc23cc1b6622020c217240d`.
+
+| Critério de pronto | Conferência e evidência |
+| --- | --- |
+| Compilação backend/frontend | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1` passou em 06/11, incluindo package -Pbundle, npm ci e build TypeScript/Vite |
+| Testes backend | 38 no PostgreSQL 18.6, zero falhas/erros/skips; contagens também conferidas nos XML Surefire |
+| Testes frontend/E2E | 27 testes em dez arquivos Vitest; cinco cenários Edge contra JAR e outro banco vazio, em 15,1 s |
+| Flyway/PostgreSQL vazio | V1–V5 aplicadas com sucesso; diretório do servidor e banco vazio conferidos; Hibernate validate |
+| Módulos funcionando | E2E exercitou setup/login/logout/bloqueio de setup, LifeOS, Second Brain, DevPilot e Ctrl+K abrindo registros |
+| Diagnóstico inicial | Correções P01–P12 e respectivas regressões mapeadas no ROADMAP; limitações remanescentes documentadas. Não há relatório inicial separado disponível no repositório |
+| Distribuição | E2E serviu frontend e API pelo JAR empacotado. `start.ps1 -Build -SkipTests` e perfil bundle conferidos no código; não se iniciou aplicação com configuração pessoal |
+| Backup/restore | 19 tabelas, 43 linhas e 18 sequências iguais em outro banco descartável; hash/conteúdo/amostras e rollback por SQL inválido conferidos |
+| Documentação | README e seis documentos de orientação/checkpoint atualizados; validação P13 de links, versões e scripts passou. Capturas reais apenas sugeridas |
+| Segredos/artefatos/Git | 232 caminhos versionados revisados, nenhum artefato proibido/ignorado no índice ou padrão de segredo encontrado; 12 caminhos do gitignore conferidos; histórico incremental preservado |
+
+Evidências locais ignoradas: `tmp/p13-docs.log`, `tmp/p14-final.log`, `tmp/p14-audit.log`, `backend/target/surefire-reports/` e `tmp/e2e-evidence-721c4f157b01455e856e29168f477933/`. A bateria retornou código zero. Java E2E encerrado; clusters `fecae8c9814040b3baf7ffbfe4f627cd` e `721c4f157b01455e856e29168f477933` removidos, com ausência das pastas conferida. Logs/relatórios foram preservados e ignorados.
+
+P13 foi registrada no commit `7f9428d`. O registro P14 é o commit de entrega seguinte; árvore limpa conferida antes desse registro e verificação final de status prevista imediatamente após o commit, sem outras alterações. Os commits desta fase contêm somente Markdown.
+
+Limites: Edge desktop é o navegador E2E validado; Chromium alternativo, mobile/multibrowser, Docker/PostgreSQL 16 e outros JDKs/plataformas não foram exercitados. LIKE, snippets sem realce, backup SQL sem compressão/criptografia, conta única e ausência de recuperação de senha permanecem escolhas/limitações explícitas. Avisos de compatibilidade Flyway/JDK estão documentados; não houve atualização de dependências ou auditoria integral de segurança. Nenhum bloqueio de entrega pendente.
+
+Para uso, configurar banco e .env local conforme README e executar `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start.ps1 -Build -SkipTests`; abrir `http://127.0.0.1:8080`. Próximos passos sugeridos: revisão pelo proprietário, decisão sobre merge de dev/finalizacao na main e publicação no GitHub; nenhuma dessas ações foi executada/autorizada.
+
 ## Pronto
 - P13: README reescrito e ROADMAP, ARCHITECTURE, DATABASE, SECURITY e AGENTS alinhados ao código, scripts, migrações, POM/JAR e lockfile. Versões efetivas registradas (JDK 27 com release 23, PostgreSQL 18.6, Compose 16-alpine não validado), contagens reais 38/27/5 e limites de LIKE, snippets, sessões, navegação e restore. Uso local documenta `start.ps1 -Build -SkipTests`, separando credenciais pessoais da bateria isolada. Portfólio sugere capturas reais, sem imagens fabricadas. Validação: nove documentos, 18 links/âncoras locais, nove versões do lockfile, existência dos scripts citados e `git diff --check` passaram; evidência ignorada `tmp/p13-docs.log`. P14 fará a conferência final da entrega.
 - P12: `scripts/verify.ps1` reúne a bateria final e interrompe na primeira falha. Em 06/11, passou com código zero: build backend/JAR com frontend, 38 testes backend em PostgreSQL real (zero falhas/erros/skips), cinco migrações Flyway e Hibernate validate; 27 testes frontend; tipos E2E; testes de configuração; cinco E2E no Edge (15,2 s), usando outro cluster vazio. Backup/restore exclusivamente descartável confirmou 19 tabelas, 43 linhas e 18 sequências iguais e rollback de SQL inválido. Nenhuma regressão adicional encontrada.
@@ -32,16 +57,16 @@ Atualizado em 06/11/2026. Branch: `dev/finalizacao`.
 - Validação desta retomada: Maven `package` passou (23 testes); frontend `npm test` (22 testes) e `npm run build` passaram.
 
 ## Em andamento
-P14: conferir definição de pronto, executar a bateria final isolada e registrar a entrega.
+Nenhuma tarefa em andamento. P00–P14 concluídas no escopo registrado; execução encerrada.
 
 ## Próxima tarefa
-- Concluir somente P14, encerrar sem merge ou publicação.
+- Aguardar decisão do proprietário sobre merge/publicação ou novo escopo. Não continuar autonomamente após esta entrega.
 
 ## Evidências e limites
 - JAR de distribuição inclui o frontend via `-Pbundle`. A suíte Maven padrão continua configurada para H2; `scripts/test-postgres.ps1` configura automaticamente datasource, driver, Flyway e Hibernate validate no cluster descartável. `-Bundle` também empacota o frontend no JAR.
 - PostgreSQL 18.6 isolado validado. Flyway emite aviso de versão mais nova que sua faixa testada; migrações e testes passaram.
 - Evidências locais ignoradas: `postgres-validation.log`, `backend/target/surefire-reports/` e `tmp/`. Banco pessoal, backups e `.env` preservados.
-- `tmp/` já estava no `.gitignore`; não há banco, backup, `.env`, dependência ou build versionado. API, Maven e Vite usados na validação foram encerrados. PostgreSQL isolado parado via pg_ctl; status final: `no server running`, sem processos postgres.exe remanescentes. Dados temporários preservados, sem exclusões.
+- Não há banco, backup, `.env`, dependência ou build versionado. A limpeza das baterias se limita aos processos/clusters de cada execução; evidências ficam ignoradas. A P14 não inspecionou nem encerrou serviços pessoais.
 - Evidências P07 locais: `tmp/frontend-tests.log`, `tmp/frontend-build.log`, `tmp/p07-ui-results.log` e capturas `tmp/validation-*/p07-*.png`. Scripts de inspeção em tmp são descartáveis; a suíte E2E permanente foi adicionada e validada em P11/P12.
 - README/ROADMAP revisados em P13; limites conhecidos explícitos, sem promessas de full-text, realce de sintaxe ou backup comprimido.
 
@@ -49,4 +74,4 @@ P14: conferir definição de pronto, executar a bateria final isolada e registra
 Nenhum bloqueio pendente.
 
 ## Retomada
-P13 documentada; P14 em andamento. Branch dev/finalizacao; commits pequenos locais, sem push, merge ou reescrita de histórico. Encerrar após registrar a entrega; próximas ações dependem do proprietário.
+P13/P14 concluídas. Entrega local em dev/finalizacao, sem push, merge ou reescrita de histórico. Execução encerrada; próximas ações dependem do proprietário.

@@ -2,6 +2,8 @@
 
 Estado verificável até 06/11/2026. A execução P00–P14 está no [plano](PLANO_DE_FINALIZACAO.md), substituindo antigas fases que misturavam implementação e promessas.
 
+P13/P14 concluídas: documentação conferida e bateria completa repetida com sucesso em 06/11/2026. Entrega local encerrada; evidências por critério e limitações em [ESTADO_ATUAL](ESTADO_ATUAL.md). Merge e publicação não realizados.
+
 ## Entregas funcionais
 
 | Entrega | Estado e evidência |
