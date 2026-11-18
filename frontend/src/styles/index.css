@@ -1,5 +1,6 @@
 @import './tokens.css';
 @import './components.css';
+@import './glass.css';
 
 /* Reset e Estilos Globais */
 *, *::before, *::after {
@@ -66,12 +67,13 @@ button, input, select, textarea {
 .shell-brand[data-expanded="true"] .shell-brand-compact { display: none; }
 .shell-brand[data-expanded="true"] .shell-brand-expanded { display: inline-block; }
 
-.connection-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; margin-bottom: 16px; border: 1px solid var(--border); background: var(--surface); }
+.connection-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .connection-screen { max-width: 600px; margin: 12vh auto; padding: 24px; }
 .connection-screen button { margin-top: 16px; padding: 12px 20px; }
 .workspace { min-width: 0; }
 .workspace > * { max-width: 100%; }
 input, select, textarea { min-width: 0; }
+input::placeholder, textarea::placeholder { color: var(--text-faint); opacity: 1; }
 pre { max-width: 100%; overflow: auto; }
 
 @media (max-width: 1100px) {

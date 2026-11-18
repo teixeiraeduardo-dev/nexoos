@@ -35,7 +35,7 @@
 
   --module-life: #2dd4bf;
   --module-brain: #3b82f6;
-  --module-dev: #8b5cf6;
+  --module-dev: #8b5cf6; /* taste-skill-ignore: DevPilot accent from Oceano. */
   --accent-ink: #06080b;
 
   --text: #f2f5fa;
@@ -50,6 +50,8 @@
   --warning-dim: rgb(235 186 114 / 12%);
   --info: #93bcff;
   --info-dim: rgb(147 188 255 / 12%);
+  --scrim: rgb(0 0 0 / 68%);
+  --shadow-modal: 0 20px 40px rgb(0 0 0 / 50%);
 
   --font-sans: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
@@ -92,10 +94,10 @@
 
   --duration-fast: 120ms;
   --duration-normal: 180ms;
-  --duration-accent: 500ms;
+  --duration-accent: 450ms;
   --duration-spin: 600ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-accent: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-accent: cubic-bezier(.22, 1, .36, 1);
   --transition-fast: var(--duration-fast) var(--ease-out);
   --transition-normal: var(--duration-normal) var(--ease-out);
 }
@@ -129,7 +131,7 @@
 @supports (color: color-mix(in oklch, black, white)) {
   :root, [data-module] {
     --accent: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
-    --accent-text: color-mix(in oklch, var(--accent) 64%, var(--text));
+    --accent-text: color-mix(in oklch, var(--accent) 54%, var(--text));
     --accent-hover: color-mix(in oklch, var(--accent) 88%, var(--text));
     --accent-dim: color-mix(in oklch, var(--accent) 12%, var(--surface));
   }

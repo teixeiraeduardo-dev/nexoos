@@ -91,12 +91,11 @@
   padding: var(--space-5);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: var(--surface);
+  background: var(--surface-solid, var(--surface));
 }
 
 .nexoos-card[data-variant="raised"] {
   background: var(--raised);
-  box-shadow: var(--shadow-raised);
 }
 
 .nexoos-card[data-variant="nested"] {
@@ -185,9 +184,7 @@
   padding: var(--space-1) var(--space-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--raised);
   color: var(--text);
-  box-shadow: var(--shadow-overlay);
   font-size: var(--fs-sm);
   overflow-wrap: anywhere;
 }
