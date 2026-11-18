@@ -10,10 +10,11 @@ import {
   Download,
   Edit3,
   Eye,
-  Tag as TagIcon,
+  ChevronRight,
   Link as LinkIcon,
   X,
   AlertCircle,
+  LoaderCircle,
   Save,
   CheckSquare,
   FolderGit2,
@@ -26,8 +27,19 @@ import { Note, NoteRequest, RelationTargetType } from '../../types/notes';
 import { Task, Project, Goal } from '../../types/lifeos';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
+import { Badge } from '../../components/ui/Badge';
+import { Card } from '../../components/ui/Card';
+import './NotesView.css';
 
 type ViewFilter = 'ALL' | 'FAVORITES' | 'ARCHIVED';
+
+const noteFilters = [
+  { id: 'ALL', label: 'Todas', icon: FileText },
+  { id: 'FAVORITES', label: 'Favoritas', icon: Star },
+  { id: 'ARCHIVED', label: 'Arquivadas', icon: Archive },
+] as const;
+
+const relationIcons = { TASK: CheckSquare, PROJECT: FolderGit2, GOAL: Target };
 
 export const NotesView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
   const [notes, setNotes] = useState<Note[]>([]);
@@ -37,6 +49,7 @@ export const NotesView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
   const [searchQuery, setSearchQuery] = useState('');
   const [availableTags, setAvailableTags] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Editor / Mode state
   const [isEditing, setIsEditing] = useState(false);
@@ -66,6 +79,7 @@ export const NotesView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
   const fetchNotes = async () => {
     try {
       setIsLoading(true);
+      setLoadError(null);
       const params: any = {};
       if (activeFilter === 'ARCHIVED') {
         params.isArchived = true;
@@ -101,6 +115,7 @@ export const NotesView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
       }
     } catch (err: any) {
       console.error('Falha ao carregar notas:', err);
+      setLoadError(err?.message || 'A biblioteca está indisponível no momento.');
     } finally {
       setIsLoading(false);
     }
@@ -290,705 +305,276 @@ export const NotesView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
   useOpenRecord(selectedId, isLoading, notesApi.getById, selectNote);
 
   return (
-    <div className="notes-workspace"
-      style={{
-        display: 'flex',
-        height: 'calc(100vh - var(--header-height) - 48px)',
-        backgroundColor: 'var(--surface)',
-        border: '1px solid var(--border)',
-        borderRadius: 'var(--radius-lg)',
-        overflow: 'hidden',
-      }}
-    >
-      {/* 1. Painel Esquerdo: Filtros, Tags e Ação de Criação */}
-      <aside
-        style={{
-          width: '230px',
-          borderRight: '1px solid var(--border)',
-          backgroundColor: 'var(--ground)',
-          display: 'flex',
-          flexDirection: 'column',
-          padding: '16px 12px',
-          gap: '14px',
-          flexShrink: 0,
-        }}
-      >
-        <Button variant="primary" size="sm" onClick={handleStartCreate} style={{ width: '100%' }}>
-          <Plus size={15} style={{ marginRight: '6px' }} /> Nova Nota
-        </Button>
+    <div className="second-brain">
+      <Card noPadding className="second-brain-library">
+        <section aria-labelledby="second-brain-library" className="second-brain-library-content">
+          <header className="second-brain-library-header">
+            <h2 id="second-brain-library">Biblioteca</h2>
+            <Button type="button" size="sm" onClick={handleStartCreate}>
+              <Plus size={15} aria-hidden="true" /> Nova Nota
+            </Button>
+          </header>
 
-        {/* Filtros Principais */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-          {[
-            { id: 'ALL' as ViewFilter, label: 'Todas as Notas', icon: <FileText size={15} /> },
-            { id: 'FAVORITES' as ViewFilter, label: 'Favoritas', icon: <Star size={15} /> },
-            { id: 'ARCHIVED' as ViewFilter, label: 'Arquivadas', icon: <Archive size={15} /> },
-          ].map((item) => {
-            const isActive = activeFilter === item.id && !selectedTag;
-            return (
-              <button
-                key={item.id}
-                onClick={() => {
-                  setActiveFilter(item.id);
-                  setSelectedTag(null);
-                }}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '10px',
-                  padding: '8px 10px',
-                  borderRadius: 'var(--radius-sm)',
-                  backgroundColor: isActive ? 'var(--raised)' : 'transparent',
-                  color: isActive ? 'var(--accent-text)' : 'var(--text-muted)',
-                  border: 'none',
-                  cursor: 'pointer',
-                  fontSize: 'var(--fs-sm)',
-                  fontWeight: isActive ? 600 : 400,
-                  textAlign: 'left',
-                }}
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div style={{ height: '1px', backgroundColor: 'var(--rule)', margin: '4px 0' }} />
-
-        {/* Nuvem / Lista de Tags */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1, overflowY: 'auto' }}>
-          <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-faint)', fontWeight: 700, paddingLeft: '6px' }}>
-            Tags ({availableTags.length})
-          </span>
-
-          {availableTags.length === 0 ? (
-            <span style={{ fontSize: '11px', color: 'var(--text-faint)', paddingLeft: '6px' }}>
-              Nenhuma tag cadastrada ainda.
-            </span>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-              {availableTags.map((tag) => {
-                const isTagActive = selectedTag === tag;
-                return (
-                  <button
-                    key={tag}
-                    onClick={() => setSelectedTag(isTagActive ? null : tag)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      padding: '6px 8px',
-                      borderRadius: 'var(--radius-xs)',
-                      backgroundColor: isTagActive ? 'var(--raised)' : 'transparent',
-                      color: isTagActive ? 'var(--accent-text)' : 'var(--text-muted)',
-                      border: 'none',
-                      cursor: 'pointer',
-                      fontSize: 'var(--fs-xs)',
-                      textAlign: 'left',
-                    }}
-                  >
-                    <TagIcon size={12} />
-                    <span>#{tag}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </aside>
-
-      {/* 2. Painel Central: Lista de Notas e Busca */}
-      <div
-        style={{
-          width: '320px',
-          borderRight: '1px solid var(--border)',
-          backgroundColor: 'var(--surface)',
-          display: 'flex',
-          flexDirection: 'column',
-          flexShrink: 0,
-        }}
-      >
-        {/* Barra de Busca de Notas */}
-        <div style={{ padding: '12px', borderBottom: '1px solid var(--border)' }}>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              fetchNotes();
-            }}
-            style={{ display: 'flex', gap: '6px' }}
-          >
-            <Input
-              placeholder="Buscar em títulos e notas..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              style={{ fontSize: 'var(--fs-xs)', height: '34px' }}
-            />
-            <Button type="submit" variant="secondary" size="sm" style={{ padding: '0 8px' }}>
-              <Search size={14} />
+          <form role="search" aria-label="Buscar notas" className="second-brain-search" onSubmit={(event) => {
+            event.preventDefault();
+            fetchNotes();
+          }}>
+            <Input aria-label="Buscar em títulos e notas" placeholder="Buscar em títulos e notas..."
+              value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} />
+            <Button type="submit" variant="secondary" size="sm" aria-label="Buscar notas">
+              <Search size={16} aria-hidden="true" />
             </Button>
           </form>
-        </div>
 
-        {/* Lista Scrollável de Notas */}
-        <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
-          {isLoading ? (
-            <div style={{ textAlign: 'center', padding: '30px', color: 'var(--text-muted)', fontSize: 'var(--fs-xs)' }}>
-              Carregando notas...
-            </div>
-          ) : notes.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '40px 16px', color: 'var(--text-muted)' }}>
-              <FileText size={28} color="var(--accent)" style={{ marginBottom: '8px' }} />
-              <p style={{ margin: 0, fontSize: 'var(--fs-xs)' }}>Nenhuma nota encontrada.</p>
-            </div>
-          ) : (
-            notes.map((note) => {
-              const isSelected = note.id === selectedNoteId && !isEditing;
-              return (
-                <div
-                  key={note.id}
-                  onClick={() => selectNote(note)}
-                  style={{
-                    padding: '12px 14px',
-                    borderBottom: '1px solid var(--rule)',
-                    backgroundColor: isSelected ? 'var(--raised)' : 'transparent',
-                    cursor: 'pointer',
-                    borderLeft: isSelected ? '3px solid var(--accent)' : '3px solid transparent',
-                    transition: 'all var(--transition-fast)',
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isSelected) e.currentTarget.style.backgroundColor = 'var(--nested)';
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isSelected) e.currentTarget.style.backgroundColor = 'transparent';
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                    <span
-                      style={{
-                        fontSize: 'var(--fs-sm)',
-                        fontWeight: 600,
-                        color: 'var(--text)',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        maxWidth: '220px',
-                      }}
-                    >
-                      {note.title}
-                    </span>
-                    {note.isFavorite && <Star size={13} fill="var(--accent)" color="var(--accent)" />}
-                  </div>
-
-                  <p
-                    style={{
-                      margin: '0 0 6px 0',
-                      fontSize: '11px',
-                      color: 'var(--text-muted)',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      display: '-webkit-box',
-                      WebkitLineClamp: 2,
-                      WebkitBoxOrient: 'vertical',
-                      lineHeight: 1.4,
-                    }}
-                  >
-                    {note.content ? note.content.replace(/[#*`_]/g, '') : 'Sem conteúdo'}
-                  </p>
-
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
-                      {note.tags.slice(0, 2).map((t) => (
-                        <span
-                          key={t}
-                          style={{
-                            fontSize: '9px',
-                            backgroundColor: 'var(--nested)',
-                            color: 'var(--text-faint)',
-                            padding: '1px 5px',
-                            borderRadius: 'var(--radius-xs)',
-                          }}
-                        >
-                          #{t}
-                        </span>
-                      ))}
-                    </div>
-                    <span style={{ fontSize: '10px', color: 'var(--text-faint)' }}>
-                      {new Date(note.updatedAt).toLocaleDateString('pt-BR')}
-                    </span>
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-      </div>
-
-      {/* 3. Painel Direito: Leitor e Editor de Conhecimento */}
-      <main style={{ flex: 1, display: 'flex', flexDirection: 'column', backgroundColor: 'var(--ground)', minWidth: 0 }}>
-        {/* Barra Superior de Ações da Nota */}
-        <header
-          style={{
-            height: '48px',
-            borderBottom: '1px solid var(--border)',
-            padding: '0 20px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            backgroundColor: 'var(--surface)',
-            flexShrink: 0,
-          }}
-        >
-          {/* Alternância Leitura / Edição */}
-          <div style={{ display: 'flex', gap: '4px', backgroundColor: 'var(--nested)', padding: '2px', borderRadius: 'var(--radius-sm)' }}>
-            <button
-              onClick={() => setIsEditing(false)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '4px 10px',
-                border: 'none',
-                borderRadius: 'var(--radius-xs)',
-                backgroundColor: !isEditing ? 'var(--raised)' : 'transparent',
-                color: !isEditing ? 'var(--accent-text)' : 'var(--text-muted)',
-                fontSize: 'var(--fs-xs)',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              <Eye size={13} /> Visualizar
-            </button>
-            <button
-              onClick={() => setIsEditing(true)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '4px 10px',
-                border: 'none',
-                borderRadius: 'var(--radius-xs)',
-                backgroundColor: isEditing ? 'var(--raised)' : 'transparent',
-                color: isEditing ? 'var(--accent-text)' : 'var(--text-muted)',
-                fontSize: 'var(--fs-xs)',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              <Edit3 size={13} /> Editar
-            </button>
-          </div>
-
-          {/* Botões de Ação do Topo */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {selectedNoteId && (
-              <>
-                <button
-                  onClick={handleToggleFavorite}
-                  title="Alternar Favorito"
-                  style={{
-                    background: 'transparent',
-                    border: 'none',
-                    color: selectedNote?.isFavorite ? 'var(--accent)' : 'var(--text-muted)',
-                    cursor: 'pointer',
-                    padding: '6px',
-                  }}
-                >
-                  <Star size={16} fill={selectedNote?.isFavorite ? 'var(--accent)' : 'none'} />
-                </button>
-
-                <button
-                  onClick={handleToggleArchive}
-                  title={selectedNote?.isArchived ? 'Desarquivar Nota' : 'Arquivar Nota'}
-                  style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '6px' }}
-                >
-                  <Archive size={16} />
-                </button>
-
-                <button
-                  onClick={handleCreateTaskFromNote}
-                  title="Criar Tarefa no LifeOS a partir desta Nota"
-                  style={{
-                    background: 'transparent',
-                    border: '1px solid var(--border)',
-                    borderRadius: 'var(--radius-xs)',
-                    color: 'var(--accent-text)',
-                    cursor: 'pointer',
-                    padding: '4px 8px',
-                    fontSize: '11px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    fontWeight: 600,
-                  }}
-                >
-                  <CheckSquare size={13} />
-                  Criar Tarefa
-                </button>
-
-                <button
-                  onClick={handleExportMarkdown}
-                  title="Exportar Markdown (.md)"
-                  style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '6px' }}
-                >
-                  <Download size={16} />
-                </button>
-
-                <button
-                  onClick={handleDeleteNote}
-                  title="Excluir Nota"
-                  style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '6px' }}
-                >
-                  <Trash2 size={16} />
-                </button>
-              </>
-            )}
-
-            {isEditing && (
-              <Button variant="primary" size="sm" onClick={handleSaveNote} disabled={isSaving}>
-                <Save size={14} style={{ marginRight: '6px' }} />
-                {isSaving ? 'Salvando...' : 'Salvar Nota'}
+          <div className="second-brain-filters" role="group" aria-label="Filtrar notas">
+            {noteFilters.map(({ id, label, icon: Icon }) => (
+              <Button type="button" variant="ghost" size="sm" key={id}
+                aria-label={id === 'ALL' ? 'Todas as Notas' : undefined}
+                aria-pressed={activeFilter === id && !selectedTag}
+                onClick={() => { setActiveFilter(id); setSelectedTag(null); }}>
+                <Icon size={14} aria-hidden="true" /> {label}
               </Button>
+            ))}
+          </div>
+
+          <details className="second-brain-tags">
+            <summary><ChevronRight size={14} aria-hidden="true" /> Tags ({availableTags.length})
+              {selectedTag && <Badge variant="accent">#{selectedTag}</Badge>}
+            </summary>
+            <div className="second-brain-chips">
+              {availableTags.length === 0 && <p>Nenhuma tag cadastrada ainda.</p>}
+              {availableTags.map(tag => (
+                <Button type="button" variant="ghost" size="sm" key={tag} aria-pressed={selectedTag === tag}
+                  onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}>
+                  #{tag}
+                </Button>
+              ))}
+            </div>
+          </details>
+
+          <div className="second-brain-note-list">
+            {isLoading ? (
+              <div className="second-brain-list-state" role="status">
+                <LoaderCircle size={18} className="second-brain-loader" aria-hidden="true" />
+                <strong>Carregando notas...</strong>
+                <div className="second-brain-skeleton" aria-hidden="true"><span /><span /><span /></div>
+              </div>
+            ) : loadError ? (
+              <div className="second-brain-list-state">
+                <div className="second-brain-load-error" role="alert">
+                  <AlertCircle size={18} aria-hidden="true" />
+                  <strong>Não foi possível carregar as notas.</strong>
+                  <p>{loadError}</p>
+                </div>
+                <Button type="button" size="sm" variant="secondary" onClick={fetchNotes}>Tentar novamente</Button>
+              </div>
+            ) : notes.length === 0 ? (
+              <div className="second-brain-list-state">
+                <FileText size={19} aria-hidden="true" />
+                <strong>Nenhuma nota encontrada.</strong>
+                <p>{searchQuery.trim() || selectedTag ? 'Tente outra busca ou escolha um filtro diferente.' :
+                  'As notas deste filtro aparecerão aqui.'}</p>
+              </div>
+            ) : (
+              <ul>
+                {notes.map(note => (
+                  <li key={note.id}>
+                    <button type="button" className="second-brain-note"
+                      aria-current={note.id === selectedNoteId && !isEditing ? 'true' : undefined}
+                      onClick={() => selectNote(note)}>
+                      <span className="second-brain-note-title">
+                        <strong>{note.title}</strong>
+                        {note.isFavorite && <Star size={13} aria-label="Favorita" role="img" />}
+                      </span>
+                      <span className="second-brain-note-snippet">
+                        {note.content ? note.content.replace(/[#*`_]/g, '') : 'Sem conteúdo'}
+                      </span>
+                      <span className="second-brain-note-meta">
+                        <span className="second-brain-chips">
+                          {note.tags.slice(0, 2).map(tag => <Badge key={tag}>#{tag}</Badge>)}
+                        </span>
+                        <time dateTime={note.updatedAt}>{new Date(note.updatedAt).toLocaleDateString('pt-BR')}</time>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
-        </header>
+        </section>
+      </Card>
 
-        {createdTaskNotice && (
-          <div
-            style={{
-              padding: '10px 16px',
-              backgroundColor: 'rgba(34, 197, 94, 0.1)',
-              borderBottom: '1px solid rgba(34, 197, 94, 0.3)',
-              color: '#22c55e',
-              fontSize: 'var(--fs-xs)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-            }}
-          >
-            <CheckSquare size={15} />
-            {createdTaskNotice}
-          </div>
-        )}
-
-        {errorMessage && (
-          <div
-            style={{
-              padding: '10px 16px',
-              backgroundColor: 'var(--negative-dim)',
-              color: 'var(--negative)',
-              fontSize: 'var(--fs-xs)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-            }}
-          >
-            <AlertCircle size={15} /> {errorMessage}
-          </div>
-        )}
-
-        {/* Área de Visualização ou Edição */}
-        {!selectedNote && !isEditing ? (
-          <div
-            style={{
-              flex: 1,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--text-muted)',
-              gap: '12px',
-              padding: '40px',
-            }}
-          >
-            <FileText size={42} color="var(--accent)" />
-            <h3 style={{ margin: 0, color: 'var(--text)' }}>Nenhuma nota selecionada</h3>
-            <p style={{ margin: 0, fontSize: 'var(--fs-sm)' }}>
-              Selecione uma nota existente ao lado ou crie uma nova para registrar seu conhecimento.
-            </p>
-            <Button variant="primary" size="sm" onClick={handleStartCreate}>
-              <Plus size={14} style={{ marginRight: '6px' }} /> Criar Nota
-            </Button>
-          </div>
-        ) : isEditing ? (
-          /* MODO EDIÇÃO */
-          <div
-            style={{
-              flex: 1,
-              overflowY: 'auto',
-              padding: '24px 32px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '16px',
-            }}
-          >
-            <input
-              type="text"
-              placeholder="Título da Nota..."
-              value={editorTitle}
-              onChange={(e) => setEditorTitle(e.target.value)}
-              style={{
-                backgroundColor: 'transparent',
-                border: 'none',
-                borderBottom: '1px solid var(--border)',
-                color: 'var(--text)',
-                fontSize: 'var(--fs-2xl)',
-                fontWeight: 700,
-                outline: 'none',
-                paddingBottom: '8px',
-                width: '100%',
-              }}
-            />
-
-            {/* Gerenciamento de Tags */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <TagIcon size={14} color="var(--text-muted)" />
-              {editorTags.map((t) => (
-                <span
-                  key={t}
-                  style={{
-                    backgroundColor: 'var(--raised)',
-                    border: '1px solid var(--border)',
-                    color: 'var(--accent-text)',
-                    fontSize: 'var(--fs-xs)',
-                    padding: '2px 8px',
-                    borderRadius: 'var(--radius-full)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                  }}
-                >
-                  #{t}
-                  <button
-                    onClick={() => handleRemoveTag(t)}
-                    style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 0 }}
-                  >
-                    <X size={12} />
-                  </button>
-                </span>
-              ))}
-
-              <input
-                type="text"
-                placeholder="Adicionar tag (Enter)..."
-                value={tagInput}
-                onChange={(e) => setTagInput(e.target.value)}
-                onKeyDown={handleAddTag}
-                style={{
-                  backgroundColor: 'transparent',
-                  border: 'none',
-                  color: 'var(--text)',
-                  fontSize: 'var(--fs-xs)',
-                  outline: 'none',
-                  minWidth: '120px',
-                }}
-              />
-            </div>
-
-            {/* Gerenciamento de Vínculos / Relações Polimórficas com LifeOS */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', backgroundColor: 'var(--nested)', padding: '12px 14px', borderRadius: 'var(--radius-sm)' }}>
-              <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-                Vincular a Tarefa, Projeto ou Meta
-              </span>
-
-              {selectedRelations.length > 0 && (
-                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                  {selectedRelations.map((r) => (
-                    <span
-                      key={`${r.targetType}-${r.targetId}`}
-                      style={{
-                        backgroundColor: 'var(--surface)',
-                        border: '1px solid var(--border)',
-                        color: 'var(--info)',
-                        fontSize: 'var(--fs-xs)',
-                        padding: '3px 8px',
-                        borderRadius: 'var(--radius-xs)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                      }}
-                    >
-                      {r.targetType === 'TASK' && <CheckSquare size={12} />}
-                      {r.targetType === 'PROJECT' && <FolderGit2 size={12} />}
-                      {r.targetType === 'GOAL' && <Target size={12} />}
-                      <span>{r.targetTitle || `${r.targetType} #${r.targetId}`}</span>
-                      <button
-                        onClick={() => handleRemoveRelation(r.targetType, r.targetId)}
-                        style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 0 }}
-                      >
-                        <X size={12} />
-                      </button>
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                <select
-                  value={relationTargetType}
-                  onChange={(e) => {
-                    setRelationTargetType(e.target.value as RelationTargetType);
-                    setRelationTargetId('');
-                  }}
-                  style={{
-                    backgroundColor: 'var(--surface)',
-                    border: '1px solid var(--border)',
-                    borderRadius: 'var(--radius-sm)',
-                    color: 'var(--text)',
-                    padding: '6px 10px',
-                    fontSize: 'var(--fs-xs)',
-                  }}
-                >
-                  <option value="PROJECT">Projeto</option>
-                  <option value="TASK">Tarefa</option>
-                  <option value="GOAL">Objetivo</option>
-                </select>
-
-                <select
-                  value={relationTargetId}
-                  onChange={(e) => setRelationTargetId(e.target.value)}
-                  style={{
-                    backgroundColor: 'var(--surface)',
-                    border: '1px solid var(--border)',
-                    borderRadius: 'var(--radius-sm)',
-                    color: 'var(--text)',
-                    padding: '6px 10px',
-                    fontSize: 'var(--fs-xs)',
-                    flex: 1,
-                  }}
-                >
-                  <option value="">Selecione o item para vincular...</option>
-                  {relationTargetType === 'PROJECT' &&
-                    projects.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                  {relationTargetType === 'TASK' &&
-                    tasks.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.title}
-                      </option>
-                    ))}
-                  {relationTargetType === 'GOAL' &&
-                    goals.map((g) => (
-                      <option key={g.id} value={g.id}>
-                        {g.title}
-                      </option>
-                    ))}
-                </select>
-
-                <Button variant="secondary" size="sm" onClick={handleAddRelation} disabled={!relationTargetId}>
-                  <LinkIcon size={13} style={{ marginRight: '4px' }} /> Vincular
+      <Card noPadding className="second-brain-reader">
+        <section aria-label="Leitor e editor de notas" className="second-brain-reader-content">
+          {(selectedNote || isEditing) && (
+            <header className="second-brain-toolbar">
+              <div className="second-brain-modes" role="group" aria-label="Modo da nota">
+                <Button type="button" variant="ghost" size="sm" aria-pressed={!isEditing}
+                  onClick={() => setIsEditing(false)}>
+                  <Eye size={15} aria-hidden="true" /> Visualizar
+                </Button>
+                <Button type="button" variant="ghost" size="sm" aria-pressed={isEditing}
+                  onClick={() => setIsEditing(true)}>
+                  <Edit3 size={15} aria-hidden="true" /> Editar
                 </Button>
               </div>
+              <div className="second-brain-note-actions">
+                {selectedNoteId && (
+                  <>
+                    <Button type="button" variant="ghost" size="sm" title="Alternar Favorito" aria-label="Alternar Favorito"
+                      aria-pressed={selectedNote?.isFavorite} onClick={handleToggleFavorite}>
+                      <Star size={16} fill={selectedNote?.isFavorite ? 'currentColor' : 'none'} aria-hidden="true" />
+                    </Button>
+                    <Button type="button" variant="ghost" size="sm" onClick={handleToggleArchive}
+                      title={selectedNote?.isArchived ? 'Desarquivar Nota' : 'Arquivar Nota'}
+                      aria-label={selectedNote?.isArchived ? 'Desarquivar Nota' : 'Arquivar Nota'}>
+                      <Archive size={16} aria-hidden="true" />
+                    </Button>
+                    <Button type="button" variant="ghost" size="sm" onClick={handleExportMarkdown}
+                      title="Exportar Markdown (.md)" aria-label="Exportar Markdown (.md)">
+                      <Download size={16} aria-hidden="true" />
+                    </Button>
+                    <Button type="button" variant="ghost" size="sm" onClick={handleDeleteNote}
+                      title="Excluir Nota" aria-label="Excluir Nota">
+                      <Trash2 size={16} aria-hidden="true" />
+                    </Button>
+                    <Button type="button" variant="secondary" size="sm" onClick={handleCreateTaskFromNote}
+                      title="Criar Tarefa no LifeOS a partir desta Nota">
+                      <CheckSquare size={14} aria-hidden="true" /> Criar Tarefa
+                    </Button>
+                  </>
+                )}
+                {isEditing && (
+                  <Button type="button" size="sm" onClick={handleSaveNote} isLoading={isSaving}>
+                    {!isSaving && <Save size={14} aria-hidden="true" />}
+                    {isSaving ? 'Salvando...' : 'Salvar Nota'}
+                  </Button>
+                )}
+              </div>
+            </header>
+          )}
+
+          {createdTaskNotice && (
+            <div className="second-brain-notice" role="status">
+              <CheckSquare size={15} aria-hidden="true" /> {createdTaskNotice}
             </div>
-
-            {/* Textarea Markdown */}
-            <textarea
-              placeholder="Escreva em Markdown (# Títulos, - Listas, ```code, etc)..."
-              value={editorContent}
-              onChange={(e) => setEditorContent(e.target.value)}
-              style={{
-                flex: 1,
-                minHeight: '350px',
-                backgroundColor: 'var(--surface)',
-                border: '1px solid var(--border)',
-                borderRadius: 'var(--radius-md)',
-                color: 'var(--text)',
-                padding: '16px',
-                fontSize: 'var(--fs-sm)',
-                fontFamily: 'var(--font-mono)',
-                lineHeight: 1.6,
-                outline: 'none',
-                resize: 'none',
-              }}
-            />
-          </div>
-        ) : (
-          /* MODO VISUALIZAÇÃO / PREVIEW SEGURO COM HIGIENIZAÇÃO DOMPurify */
-          <div
-            style={{
-              flex: 1,
-              overflowY: 'auto',
-              padding: '32px 40px',
-              maxWidth: '900px',
-              width: '100%',
-              boxSizing: 'border-box',
-            }}
-          >
-            <h1
-              style={{
-                fontSize: 'var(--fs-3xl)',
-                fontWeight: 800,
-                color: 'var(--text)',
-                margin: '0 0 12px 0',
-                lineHeight: 1.2,
-              }}
-            >
-              {selectedNote?.title}
-            </h1>
-
-            {/* Tags e Vínculos da Nota */}
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '24px' }}>
-              {selectedNote?.tags.map((t) => (
-                <span
-                  key={t}
-                  style={{
-                    backgroundColor: 'var(--raised)',
-                    border: '1px solid var(--border)',
-                    color: 'var(--accent-text)',
-                    fontSize: '11px',
-                    padding: '2px 8px',
-                    borderRadius: 'var(--radius-full)',
-                  }}
-                >
-                  #{t}
-                </span>
-              ))}
-
-              {selectedNote?.relations.map((r) => (
-                <span
-                  key={`${r.targetType}-${r.targetId}`}
-                  style={{
-                    backgroundColor: 'var(--info-dim)',
-                    border: '1px solid var(--info-dim)',
-                    color: 'var(--info)',
-                    fontSize: '11px',
-                    padding: '2px 8px',
-                    borderRadius: 'var(--radius-xs)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                  }}
-                >
-                  {r.targetType === 'TASK' && <CheckSquare size={11} />}
-                  {r.targetType === 'PROJECT' && <FolderGit2 size={11} />}
-                  {r.targetType === 'GOAL' && <Target size={11} />}
-                  <span>{r.targetTitle || `${r.targetType} #${r.targetId}`}</span>
-                </span>
-              ))}
-
-              <span style={{ fontSize: '11px', color: 'var(--text-faint)', marginLeft: 'auto' }}>
-                Atualizada em {new Date(selectedNote?.updatedAt || '').toLocaleString('pt-BR')}
-              </span>
+          )}
+          {errorMessage && (
+            <div className="second-brain-notice second-brain-notice-error" role="alert">
+              <AlertCircle size={15} aria-hidden="true" /> {errorMessage}
             </div>
+          )}
 
-            <div style={{ height: '1px', backgroundColor: 'var(--border)', marginBottom: '24px' }} />
-
-            {/* Conteúdo Renderizado e Sanitizado */}
-            <div
-              className="nexoos-markdown-body"
-              dangerouslySetInnerHTML={{ __html: renderedHtml }}
-              style={{
-                color: 'var(--text)',
-                fontSize: 'var(--fs-base)',
-                lineHeight: 1.7,
-              }}
-            />
-          </div>
-        )}
-      </main>
+          {!selectedNote && !isEditing ? (
+            <div className="second-brain-reader-state">
+              <FileText size={26} aria-hidden="true" />
+              <h2>{isLoading ? 'Preparando a biblioteca' : 'Nenhuma nota selecionada'}</h2>
+              <p>{isLoading ? 'As notas serão exibidas assim que carregarem.' : 'Selecione uma nota na biblioteca ou crie uma nova.'}</p>
+            </div>
+          ) : isEditing ? (
+            <div className="second-brain-scroll">
+              <div className="second-brain-editor">
+                <Input label="Título" placeholder="Título da Nota..." value={editorTitle}
+                  onChange={(event) => setEditorTitle(event.target.value)} />
+                <label className="second-brain-content-label">
+                  Conteúdo em Markdown
+                  <textarea placeholder="Escreva em Markdown..." value={editorContent}
+                    onChange={(event) => setEditorContent(event.target.value)} />
+                </label>
+                <div className="second-brain-editor-details">
+                  <div className="second-brain-tag-editor">
+                    <Input label="Tags" placeholder="Adicionar tag (Enter)..." value={tagInput}
+                      onChange={(event) => setTagInput(event.target.value)} onKeyDown={handleAddTag} />
+                    {editorTags.length > 0 && (
+                      <div className="second-brain-chips">
+                        {editorTags.map(tag => (
+                          <Badge key={tag} variant="accent">
+                            #{tag}
+                            <button type="button" aria-label={`Remover tag ${tag}`} onClick={() => handleRemoveTag(tag)}>
+                              <X size={13} aria-hidden="true" />
+                            </button>
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="second-brain-relations">
+                    <h3>Vincular a tarefa, projeto ou objetivo</h3>
+                    <div className="second-brain-relations-controls">
+                      <select aria-label="Tipo de vínculo" value={relationTargetType} onChange={(event) => {
+                        setRelationTargetType(event.target.value as RelationTargetType);
+                        setRelationTargetId('');
+                      }}>
+                        <option value="PROJECT">Projeto</option>
+                        <option value="TASK">Tarefa</option>
+                        <option value="GOAL">Objetivo</option>
+                      </select>
+                      <select aria-label="Item para vincular" value={relationTargetId}
+                        onChange={(event) => setRelationTargetId(event.target.value)}>
+                        <option value="">Selecione o item para vincular...</option>
+                        {relationTargetType === 'PROJECT' && projects.map(project =>
+                          <option key={project.id} value={project.id}>{project.name}</option>)}
+                        {relationTargetType === 'TASK' && tasks.map(task =>
+                          <option key={task.id} value={task.id}>{task.title}</option>)}
+                        {relationTargetType === 'GOAL' && goals.map(goal =>
+                          <option key={goal.id} value={goal.id}>{goal.title}</option>)}
+                      </select>
+                      <Button type="button" variant="secondary" size="sm" onClick={handleAddRelation} disabled={!relationTargetId}>
+                        <LinkIcon size={14} aria-hidden="true" /> Vincular
+                      </Button>
+                    </div>
+                    {selectedRelations.length > 0 && (
+                      <div className="second-brain-chips">
+                        {selectedRelations.map(relation => {
+                          const Icon = relationIcons[relation.targetType];
+                          const title = relation.targetTitle || `${relation.targetType} #${relation.targetId}`;
+                          return (
+                            <Badge key={`${relation.targetType}-${relation.targetId}`}>
+                              <Icon size={13} aria-hidden="true" /> {title}
+                              <button type="button" aria-label={`Remover vínculo com ${title}`}
+                                onClick={() => handleRemoveRelation(relation.targetType, relation.targetId)}>
+                                <X size={13} aria-hidden="true" />
+                              </button>
+                            </Badge>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : selectedNote && (
+            <div className="second-brain-scroll">
+              <article className="second-brain-document">
+                <header>
+                  <h2>{selectedNote.title}</h2>
+                  <time dateTime={selectedNote.updatedAt}>
+                    Atualizada em {new Date(selectedNote.updatedAt).toLocaleString('pt-BR')}
+                  </time>
+                  {(selectedNote.tags.length > 0 || selectedNote.relations.length > 0) && (
+                    <div className="second-brain-chips">
+                      {selectedNote.tags.map(tag => <Badge key={tag} variant="accent">#{tag}</Badge>)}
+                      {selectedNote.relations.map(relation => {
+                        const Icon = relationIcons[relation.targetType];
+                        return (
+                          <Badge key={`${relation.targetType}-${relation.targetId}`}>
+                            <Icon size={13} aria-hidden="true" />
+                            {relation.targetTitle || `${relation.targetType} #${relation.targetId}`}
+                          </Badge>
+                        );
+                      })}
+                    </div>
+                  )}
+                </header>
+                {renderedHtml ? (
+                  <div className="nexoos-markdown-body" dangerouslySetInnerHTML={{ __html: renderedHtml }} />
+                ) : <p className="second-brain-no-content">Esta nota ainda não tem conteúdo.</p>}
+              </article>
+            </div>
+          )}
+        </section>
+      </Card>
     </div>
   );
 };
