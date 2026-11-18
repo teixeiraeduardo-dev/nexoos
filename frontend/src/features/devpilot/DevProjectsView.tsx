@@ -9,10 +9,8 @@ import {
   Edit2,
   Trash2,
   Search,
-  BookOpen,
-  Code2,
-  Bug,
   AlertCircle,
+  LoaderCircle,
 } from 'lucide-react';
 import { devProjectsApi, projectsApi } from '../../lib/api';
 import { DevProject, DevProjectRequest, DevProjectStatus } from '../../types/devpilot';
@@ -22,11 +20,24 @@ import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
+import './DevProjectsView.css';
+
+const projectFilters = [
+  { id: 'ALL', label: 'Todos' },
+  { id: 'ACTIVE', label: 'Ativos' },
+  { id: 'PAUSED', label: 'Pausados' },
+  { id: 'COMPLETED', label: 'Concluídos' },
+] as const;
+
+const projectStatuses: Record<DevProjectStatus, string> = {
+  ACTIVE: 'Ativo', PAUSED: 'Pausado', COMPLETED: 'Concluído', ARCHIVED: 'Arquivado',
+};
 
 export const DevProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
   const [projects, setProjects] = useState<DevProject[]>([]);
   const [lifeOsProjects, setLifeOsProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -49,11 +60,13 @@ export const DevProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId 
   const fetchProjects = async () => {
     try {
       setIsLoading(true);
+      setLoadError(null);
       const statusParam = statusFilter !== 'ALL' ? (statusFilter as DevProjectStatus) : undefined;
       const data = await devProjectsApi.list(statusParam, searchQuery || undefined);
       setProjects(data);
     } catch (err: any) {
       console.error('Falha ao buscar projetos de desenvolvimento:', err);
+      setLoadError(err?.message || 'Os projetos estão indisponíveis no momento.');
     } finally {
       setIsLoading(false);
     }
@@ -163,490 +176,180 @@ export const DevProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId 
   useOpenRecord(selectedId, isLoading, devProjectsApi.getById, handleOpenEditModal);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      {/* Top Banner / Metrics */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-          gap: '16px',
-        }}
-      >
-        <Card style={{ padding: '16px', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div
-            style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: 'var(--radius-sm)',
-              backgroundColor: 'rgba(56, 189, 248, 0.1)',
-              color: '#38bdf8',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Terminal size={20} />
-          </div>
-          <div>
-            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>Projetos Ativos</div>
-            <div style={{ fontSize: 'var(--fs-2xl)', fontWeight: 700, color: 'var(--text)' }}>
-              {projects.filter((p) => p.status === 'ACTIVE').length}
+    <div className="dev-projects">
+      {!isLoading && !loadError && (
+        <Card noPadding className="dev-projects-summary">
+          <dl aria-label="Resumo dos projetos exibidos">
+            <div>
+              <dt>Projetos Ativos</dt>
+              <dd>{projects.filter(project => project.status === 'ACTIVE').length}</dd>
             </div>
-          </div>
-        </Card>
-
-        <Card style={{ padding: '16px', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div
-            style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: 'var(--radius-sm)',
-              backgroundColor: 'var(--accent-dim)',
-              color: 'var(--accent)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <BookOpen size={20} />
-          </div>
-          <div>
-            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>Sessões de Dev</div>
-            <div style={{ fontSize: 'var(--fs-2xl)', fontWeight: 700, color: 'var(--text)' }}>
-              {totalSessions}
+            <div>
+              <dt>Sessões de Dev</dt>
+              <dd>{totalSessions}</dd>
             </div>
-          </div>
-        </Card>
-
-        <Card style={{ padding: '16px', display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div
-            style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: 'var(--radius-sm)',
-              backgroundColor: 'rgba(192, 132, 252, 0.1)',
-              color: '#c084fc',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Code2 size={20} />
-          </div>
-          <div>
-            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>Snippets Vinculados</div>
-            <div style={{ fontSize: 'var(--fs-2xl)', fontWeight: 700, color: 'var(--text)' }}>
-              {totalSnippets}
+            <div>
+              <dt>Snippets Vinculados</dt>
+              <dd>{totalSnippets}</dd>
             </div>
-          </div>
+          </dl>
         </Card>
-      </div>
-
-      {/* Control Bar: Search, Filters & New Project Action */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '12px',
-        }}
-      >
-        <div className="filter-controls" style={{ display: 'flex', gap: '12px', alignItems: 'center', flex: 1, minWidth: '280px' }}>
-          <div style={{ position: 'relative', flex: 1, maxWidth: '340px' }}>
-            <Search
-              size={16}
-              style={{
-                position: 'absolute',
-                left: '12px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                color: 'var(--text-muted)',
-              }}
-            />
-            <Input
-              type="text"
-              placeholder="Buscar por nome, stack ou tecnologia..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              style={{ paddingLeft: '36px' }}
-            />
-          </div>
-
-          <div style={{ display: 'flex', gap: '6px' }}>
-            {['ALL', 'ACTIVE', 'PAUSED', 'COMPLETED'].map((st) => (
-              <button
-                key={st}
-                onClick={() => setStatusFilter(st)}
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: 'var(--radius-sm)',
-                  border: '1px solid',
-                  borderColor: statusFilter === st ? 'var(--accent)' : 'var(--border)',
-                  backgroundColor: statusFilter === st ? 'var(--accent-dim)' : 'var(--surface)',
-                  color: statusFilter === st ? 'var(--accent-text)' : 'var(--text-muted)',
-                  fontSize: 'var(--fs-xs)',
-                  cursor: 'pointer',
-                  fontWeight: 600,
-                  transition: 'all 0.15s ease',
-                }}
-              >
-                {st === 'ALL' ? 'Todos' : st === 'ACTIVE' ? 'Ativos' : st === 'PAUSED' ? 'Pausados' : 'Concluídos'}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <Button variant="primary" onClick={handleOpenCreateModal}>
-          <Plus size={16} style={{ marginRight: '6px' }} /> Novo Projeto Dev
-        </Button>
-      </div>
-
-      {/* Project Cards List */}
-      {isLoading ? (
-        <div style={{ textAlign: 'center', padding: '48px', color: 'var(--text-muted)' }}>
-          Carregando projetos de desenvolvimento...
-        </div>
-      ) : projects.length === 0 ? (
-        <Card style={{ padding: '48px 24px', textAlign: 'center', backgroundColor: 'var(--surface)' }}>
-          <FolderCode size={40} style={{ color: 'var(--text-muted)', marginBottom: '12px' }} />
-          <h3 style={{ color: 'var(--text)', fontSize: 'var(--fs-lg)', marginBottom: '8px' }}>
-            Nenhum projeto de código encontrado
-          </h3>
-          <p style={{ color: 'var(--text-muted)', fontSize: 'var(--fs-sm)', maxWidth: '440px', margin: '0 auto 20px auto' }}>
-            Cadastre os softwares que você está desenvolvendo, acompanhe repositórios, diário de bordo e snippets.
-          </p>
-          <Button variant="primary" onClick={handleOpenCreateModal}>
-            <Plus size={16} style={{ marginRight: '6px' }} /> Criar Primeiro Projeto Dev
-          </Button>
-        </Card>
-      ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
-            gap: '16px',
-          }}
-        >
-          {projects.map((proj) => (
-            <Card
-              key={proj.id}
-              style={{
-                padding: '20px',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                gap: '14px',
-                borderLeft: proj.status === 'ACTIVE' ? '3px solid var(--accent)' : '1px solid var(--border)',
-              }}
-            >
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
-                  <h4 style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--text)', margin: 0 }}>
-                    {proj.name}
-                  </h4>
-                  <Badge variant={getStatusBadgeVariant(proj.status)}>{proj.status}</Badge>
-                </div>
-
-                {proj.description && (
-                  <p
-                    style={{
-                      fontSize: 'var(--fs-xs)',
-                      color: 'var(--text-muted)',
-                      lineHeight: '1.45',
-                      marginBottom: '12px',
-                    }}
-                  >
-                    {proj.description}
-                  </p>
-                )}
-
-                {/* Stack & Languages */}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
-                  {proj.languages &&
-                    proj.languages.split(',').map((l, i) => (
-                      <span
-                        key={i}
-                        style={{
-                          fontSize: '11px',
-                          backgroundColor: 'var(--ground)',
-                          padding: '2px 8px',
-                          borderRadius: 'var(--radius-sm)',
-                          color: 'var(--accent-text)',
-                          border: '1px solid var(--border)',
-                          fontFamily: 'var(--font-mono)',
-                        }}
-                      >
-                        {l.trim()}
-                      </span>
-                    ))}
-                  {proj.stack && (
-                    <span
-                      style={{
-                        fontSize: '11px',
-                        backgroundColor: 'var(--ground)',
-                        padding: '2px 8px',
-                        borderRadius: 'var(--radius-sm)',
-                        color: 'var(--text-muted)',
-                        border: '1px solid var(--border)',
-                      }}
-                    >
-                      {proj.stack}
-                    </span>
-                  )}
-                </div>
-
-                {/* Git Repo & Local Path */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', color: 'var(--text-muted)' }}>
-                  {proj.githubRepo && (
-                    <a
-                      href={proj.githubRepo}
-                      target="_blank"
-                      rel="noreferrer"
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '5px',
-                        color: '#38bdf8',
-                        textDecoration: 'none',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      <GitBranch size={13} /> {proj.githubRepo.replace(/^https?:\/\//, '')}
-                      <ExternalLink size={10} />
-                    </a>
-                  )}
-                  {proj.localPath && (
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '5px',
-                        fontFamily: 'var(--font-mono)',
-                        color: 'var(--text-muted)',
-                      }}
-                    >
-                      <Terminal size={13} /> {proj.localPath}
-                    </span>
-                  )}
-                  {proj.projectName && (
-                    <span style={{ marginTop: '2px', color: 'var(--text-muted)' }}>
-                      Vinculado a: <strong>{proj.projectName}</strong>
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Footer Stats & Actions */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  borderTop: '1px solid var(--border)',
-                  paddingTop: '12px',
-                  fontSize: 'var(--fs-xs)',
-                  color: 'var(--text-muted)',
-                }}
-              >
-                <div style={{ display: 'flex', gap: '12px' }}>
-                  <span title="Sessões registradas no diário" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <BookOpen size={13} /> {proj.sessionsCount || 0}
-                  </span>
-                  <span title="Snippets cadastrados" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <Code2 size={13} /> {proj.snippetsCount || 0}
-                  </span>
-                  <span title="Erros documentados" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <Bug size={13} /> {proj.errorsCount || 0}
-                  </span>
-                </div>
-
-                <div style={{ display: 'flex', gap: '6px' }}>
-                  <Button variant="ghost" size="sm" onClick={() => handleOpenEditModal(proj)} title="Editar projeto">
-                    <Edit2 size={14} />
-                  </Button>
-                  <Button variant="danger" size="sm" onClick={() => handleDelete(proj.id)} title="Excluir projeto">
-                    <Trash2 size={14} />
-                  </Button>
-                </div>
-              </div>
-            </Card>
-          ))}
-        </div>
       )}
 
-      {/* Modal Criar/Editar Projeto */}
-      <Modal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        title={editingProject ? 'Editar Projeto de Código' : 'Novo Projeto de Código'}
-      >
-        <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <Card noPadding className="dev-projects-registry">
+        <section aria-label="Lista de projetos de código">
+          <div className="dev-projects-controls">
+            <div className="dev-projects-filters" role="group" aria-label="Filtrar por status">
+              {projectFilters.map(({ id, label }) => (
+                <Button type="button" variant="ghost" size="sm" key={id}
+                  aria-pressed={statusFilter === id} onClick={() => setStatusFilter(id)}>
+                  {label}
+                </Button>
+              ))}
+            </div>
+            <div className="dev-projects-tools">
+              <div className="dev-projects-search" role="search" aria-label="Buscar projetos de código">
+                <Search size={16} aria-hidden="true" />
+                <Input type="search" aria-label="Buscar por nome, stack ou tecnologia"
+                  placeholder="Buscar por nome, stack ou tecnologia..."
+                  value={searchQuery} onChange={event => setSearchQuery(event.target.value)} />
+              </div>
+              <Button type="button" onClick={handleOpenCreateModal}>
+                <Plus size={16} aria-hidden="true" /> Novo Projeto Dev
+              </Button>
+            </div>
+          </div>
+
+          {isLoading ? (
+            <div className="dev-projects-state" role="status">
+              <LoaderCircle size={20} className="dev-projects-loader" aria-hidden="true" />
+              <h3>Carregando projetos de desenvolvimento...</h3>
+              <div className="dev-projects-skeleton" aria-hidden="true"><span /><span /><span /></div>
+            </div>
+          ) : loadError ? (
+            <div className="dev-projects-state">
+              <div className="dev-projects-state-error" role="alert">
+                <AlertCircle size={20} aria-hidden="true" />
+                <h3>Não foi possível carregar os projetos</h3>
+                <p>{loadError}</p>
+              </div>
+              <Button type="button" variant="secondary" size="sm" onClick={fetchProjects}>Tentar novamente</Button>
+            </div>
+          ) : projects.length === 0 ? (
+            <div className="dev-projects-state">
+              <FolderCode size={22} aria-hidden="true" />
+              <h3>Nenhum projeto de código encontrado</h3>
+              <p>{searchQuery || statusFilter !== 'ALL'
+                ? 'Experimente outro termo ou status para encontrar um projeto.'
+                : 'Cadastre um projeto para reunir seu repositório, sessões, snippets e erros.'}</p>
+            </div>
+          ) : (
+            <ul className="dev-projects-list">
+              {projects.map(project => (
+                <li key={project.id}>
+                  <article className="dev-projects-row">
+                    <div className="dev-projects-identity">
+                      <div className="dev-projects-title">
+                        <h3>{project.name}</h3>
+                        <Badge variant={getStatusBadgeVariant(project.status)}>{projectStatuses[project.status] ?? project.status}</Badge>
+                      </div>
+                      {project.description && <p>{project.description}</p>}
+                      {(project.languages || project.stack) && (
+                        <div className="dev-projects-stack">
+                          {project.languages?.split(',').map((language, index) => (
+                            <Badge className="font-mono" key={index}>{language.trim()}</Badge>
+                          ))}
+                          {project.stack && <Badge>{project.stack}</Badge>}
+                        </div>
+                      )}
+                      {(project.githubRepo || project.localPath || project.projectName) && (
+                        <div className="dev-projects-links">
+                          {project.githubRepo && (
+                            <a href={project.githubRepo} target="_blank" rel="noreferrer">
+                              <GitBranch size={14} aria-hidden="true" />
+                              <span>{project.githubRepo.replace(/^https?:\/\//, '')}</span>
+                              <ExternalLink size={12} aria-hidden="true" />
+                            </a>
+                          )}
+                          {project.localPath && (
+                            <span><Terminal size={14} aria-hidden="true" /><code>{project.localPath}</code></span>
+                          )}
+                          {project.projectName && <span>Projeto LifeOS: {project.projectName}</span>}
+                        </div>
+                      )}
+                    </div>
+                    <dl className="dev-projects-activity" aria-label="Atividade do projeto">
+                      <div><dt>Sessões</dt><dd>{project.sessionsCount || 0}</dd></div>
+                      <div><dt>Snippets</dt><dd>{project.snippetsCount || 0}</dd></div>
+                      <div><dt>Erros</dt><dd>{project.errorsCount || 0}</dd></div>
+                    </dl>
+                    <div className="dev-projects-actions">
+                      <Button type="button" variant="ghost" size="sm" onClick={() => handleOpenEditModal(project)}
+                        title="Editar projeto" aria-label={`Editar projeto ${project.name}`}>
+                        <Edit2 size={15} aria-hidden="true" />
+                      </Button>
+                      <Button type="button" variant="ghost" size="sm" className="dev-projects-remove"
+                        onClick={() => handleDelete(project.id)} title="Excluir projeto"
+                        aria-label={`Excluir projeto ${project.name}`}>
+                        <Trash2 size={15} aria-hidden="true" />
+                      </Button>
+                    </div>
+                  </article>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </Card>
+
+      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}
+        title={editingProject ? 'Editar Projeto de Código' : 'Novo Projeto de Código'}>
+        <form onSubmit={handleSave} className="dev-projects-form">
           {formError && (
-            <div
-              style={{
-                padding: '10px 14px',
-                borderRadius: 'var(--radius-sm)',
-                backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                border: '1px solid var(--negative)',
-                color: 'var(--negative)',
-                fontSize: 'var(--fs-xs)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-              }}
-            >
-              <AlertCircle size={16} />
-              {formError}
+            <div className="dev-projects-form-error" role="alert">
+              <AlertCircle size={16} aria-hidden="true" /> {formError}
             </div>
           )}
-
-          <div>
-            <label style={{ display: 'block', fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', marginBottom: '6px' }}>
-              Nome do Projeto *
-            </label>
-            <Input
-              type="text"
-              required
-              placeholder="ex: NexoOS, AuthMicroservice, LandingPage..."
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            />
-          </div>
-
-          <div>
-            <label style={{ display: 'block', fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', marginBottom: '6px' }}>
-              Descrição do Software
-            </label>
-            <textarea
-              rows={3}
-              placeholder="Objetivo do software, módulos e escopo técnico..."
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              style={{
-                width: '100%',
-                backgroundColor: 'var(--surface)',
-                border: '1px solid var(--border)',
-                borderRadius: 'var(--radius-sm)',
-                padding: '8px 12px',
-                color: 'var(--text)',
-                fontSize: 'var(--fs-sm)',
-                resize: 'vertical',
-              }}
-            />
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-            <div>
-              <label style={{ display: 'block', fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', marginBottom: '6px' }}>
-                Linguagens Principais
-              </label>
-              <Input
-                type="text"
-                placeholder="ex: TypeScript, Java, Rust"
-                value={formData.languages}
-                onChange={(e) => setFormData({ ...formData, languages: e.target.value })}
-              />
-            </div>
-
-            <div>
-              <label style={{ display: 'block', fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', marginBottom: '6px' }}>
-                Stack / Frameworks
-              </label>
-              <Input
-                type="text"
-                placeholder="ex: React, Spring Boot, Postgres"
-                value={formData.stack}
-                onChange={(e) => setFormData({ ...formData, stack: e.target.value })}
-              />
-            </div>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-            <div>
-              <label style={{ display: 'block', fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', marginBottom: '6px' }}>
-                Repositório GitHub
-              </label>
-              <Input
-                type="url"
-                placeholder="https://github.com/..."
-                value={formData.githubRepo}
-                onChange={(e) => setFormData({ ...formData, githubRepo: e.target.value })}
-              />
-            </div>
-
-            <div>
-              <label style={{ display: 'block', fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', marginBottom: '6px' }}>
-                Caminho Local (Workspace)
-              </label>
-              <Input
-                type="text"
-                placeholder="C:/PROJETOS/..."
-                value={formData.localPath}
-                onChange={(e) => setFormData({ ...formData, localPath: e.target.value })}
-              />
-            </div>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-            <div>
-              <label style={{ display: 'block', fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', marginBottom: '6px' }}>
-                Status
-              </label>
-              <select
-                value={formData.status}
-                onChange={(e) => setFormData({ ...formData, status: e.target.value as DevProjectStatus })}
-                style={{
-                  width: '100%',
-                  backgroundColor: 'var(--surface)',
-                  border: '1px solid var(--border)',
-                  borderRadius: 'var(--radius-sm)',
-                  padding: '8px 12px',
-                  color: 'var(--text)',
-                  fontSize: 'var(--fs-sm)',
-                }}
-              >
-                <option value="ACTIVE">ACTIVE (Ativo)</option>
-                <option value="PAUSED">PAUSED (Pausado)</option>
-                <option value="COMPLETED">COMPLETED (Concluído)</option>
-                <option value="ARCHIVED">ARCHIVED (Arquivado)</option>
+          <Input label="Nome do Projeto *" required placeholder="ex: NexoOS, AuthMicroservice, LandingPage..."
+            value={formData.name} onChange={event => setFormData({ ...formData, name: event.target.value })} />
+          <label className="dev-projects-field">
+            Descrição do Software
+            <textarea rows={3} placeholder="Objetivo do software, módulos e escopo técnico..."
+              value={formData.description} onChange={event => setFormData({ ...formData, description: event.target.value })} />
+          </label>
+          <div className="dev-projects-form-fields">
+            <Input label="Linguagens Principais" placeholder="ex: TypeScript, Java, Rust"
+              value={formData.languages} onChange={event => setFormData({ ...formData, languages: event.target.value })} />
+            <Input label="Stack / Frameworks" placeholder="ex: React, Spring Boot, Postgres"
+              value={formData.stack} onChange={event => setFormData({ ...formData, stack: event.target.value })} />
+            <Input label="Repositório GitHub" type="url" placeholder="https://github.com/..."
+              value={formData.githubRepo} onChange={event => setFormData({ ...formData, githubRepo: event.target.value })} />
+            <Input label="Caminho Local (Workspace)" placeholder="C:/PROJETOS/..."
+              value={formData.localPath} onChange={event => setFormData({ ...formData, localPath: event.target.value })} />
+            <label className="dev-projects-field">
+              Status
+              <select value={formData.status}
+                onChange={event => setFormData({ ...formData, status: event.target.value as DevProjectStatus })}>
+                <option value="ACTIVE">Ativo</option>
+                <option value="PAUSED">Pausado</option>
+                <option value="COMPLETED">Concluído</option>
+                <option value="ARCHIVED">Arquivado</option>
               </select>
-            </div>
-
-            <div>
-              <label style={{ display: 'block', fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', marginBottom: '6px' }}>
-                Vincular a Projeto LifeOS
-              </label>
-              <select
-                value={formData.projectId || ''}
-                onChange={(e) => setFormData({ ...formData, projectId: e.target.value ? Number(e.target.value) : null })}
-                style={{
-                  width: '100%',
-                  backgroundColor: 'var(--surface)',
-                  border: '1px solid var(--border)',
-                  borderRadius: 'var(--radius-sm)',
-                  padding: '8px 12px',
-                  color: 'var(--text)',
-                  fontSize: 'var(--fs-sm)',
-                }}
-              >
+            </label>
+            <label className="dev-projects-field">
+              Vincular a Projeto LifeOS
+              <select value={formData.projectId || ''}
+                onChange={event => setFormData({ ...formData, projectId: event.target.value ? Number(event.target.value) : null })}>
                 <option value="">(Nenhum vínculo)</option>
-                {lifeOsProjects.map((lp) => (
-                  <option key={lp.id} value={lp.id}>
-                    {lp.name} ({lp.category})
-                  </option>
+                {lifeOsProjects.map(project => (
+                  <option key={project.id} value={project.id}>{project.name} ({project.category})</option>
                 ))}
               </select>
-            </div>
+            </label>
           </div>
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '12px' }}>
-            <Button variant="ghost" type="button" onClick={() => setIsModalOpen(false)}>
-              Cancelar
-            </Button>
-            <Button variant="primary" type="submit" disabled={isSubmitting}>
+          <div className="dev-projects-form-actions">
+            <Button variant="ghost" type="button" onClick={() => setIsModalOpen(false)}>Cancelar</Button>
+            <Button type="submit" isLoading={isSubmitting}>
               {isSubmitting ? 'Salvando...' : editingProject ? 'Salvar Alterações' : 'Criar Projeto'}
             </Button>
           </div>
