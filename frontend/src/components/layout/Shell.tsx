@@ -1,348 +1,115 @@
-import React, { useState, useEffect } from 'react';
-import {
-  LayoutDashboard,
-  CheckSquare,
-  FolderGit2,
-  Target,
-  Flame,
-  CalendarDays,
-  FileText,
-  Code2,
-  BookOpen,
-  Bug,
-  GraduationCap,
-  Search,
-  LogOut,
-  ChevronRight,
-  Terminal,
-} from 'lucide-react';
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { ChevronRight, LogOut, RotateCw, Search } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { Badge } from '../ui/Badge';
 import { ConnectionNotice } from '../ui/ConnectionNotice';
 import { Logo } from '../ui/Logo';
 import { Tooltip } from '../ui/Tooltip';
 import { GlobalSearchModal } from './GlobalSearchModal';
+import { modules, type NavigationTab } from './navigation';
+import { usePointerLighting } from './usePointerLighting';
+import './command-deck.css';
 
-export type NavigationTab =
-  | 'dashboard'
-  | 'tasks'
-  | 'projects'
-  | 'goals'
-  | 'habits'
-  | 'weekly_review'
-  | 'notes'
-  | 'dev_projects'
-  | 'dev_diary'
-  | 'snippets'
-  | 'error_solutions'
-  | 'study_tracks';
+export type { NavigationTab } from './navigation';
 
 interface ShellProps {
   currentTab: NavigationTab;
   onTabChange: (tab: NavigationTab, id?: number) => void;
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
-export const Shell: React.FC<ShellProps> = ({ currentTab, onTabChange, children }) => {
+export function Shell({ currentTab, onTabChange, children }: ShellProps) {
   const { user, logout } = useAuth();
-  const [isHoveredRail, setIsHoveredRail] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const workspace = useRef<HTMLDivElement>(null);
+  usePointerLighting(workspace, currentTab, isSearchOpen);
+
+  const closeSearch = useCallback(() => setIsSearchOpen(false), []);
+  const endSession = () => { void logout().catch(() => {}); };
 
   useEffect(() => {
-    const handleGlobalKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setIsSearchOpen((prev) => !prev);
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (!event.repeat) setIsSearchOpen(open => !open);
       }
     };
-    window.addEventListener('keydown', handleGlobalKeyDown);
-    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
   }, []);
 
-  const navItems: Array<{
-    id: NavigationTab;
-    label: string;
-    icon: React.ReactNode;
-    category: 'life' | 'brain' | 'dev';
-  }> = [
-    // LifeOS
-    { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={18} />, category: 'life' },
-    { id: 'tasks', label: 'Tarefas', icon: <CheckSquare size={18} />, category: 'life' },
-    { id: 'projects', label: 'Projetos', icon: <FolderGit2 size={18} />, category: 'life' },
-    { id: 'goals', label: 'Objetivos', icon: <Target size={18} />, category: 'life' },
-    { id: 'habits', label: 'Hábitos', icon: <Flame size={18} />, category: 'life' },
-    { id: 'weekly_review', label: 'Revisão Semanal', icon: <CalendarDays size={18} />, category: 'life' },
-
-    // Second Brain
-    { id: 'notes', label: 'Notas & Conhecimento', icon: <FileText size={18} />, category: 'brain' },
-
-    // DevPilot
-    { id: 'dev_projects', label: 'Projetos de Código', icon: <Terminal size={18} />, category: 'dev' },
-    { id: 'dev_diary', label: 'Diário Dev', icon: <BookOpen size={18} />, category: 'dev' },
-    { id: 'snippets', label: 'Snippets', icon: <Code2 size={18} />, category: 'dev' },
-    { id: 'error_solutions', label: 'Erros & Soluções', icon: <Bug size={18} />, category: 'dev' },
-    { id: 'study_tracks', label: 'Trilhas de Estudo', icon: <GraduationCap size={18} />, category: 'dev' },
-  ];
-
-  const currentItem = navItems.find((item) => item.id === currentTab);
+  const activeModule = modules.find(module => module.views.some(view => view.id === currentTab)) ?? modules[0];
+  const activeView = activeModule.views.find(view => view.id === currentTab) ?? activeModule.views[0];
 
   return (
-    <div
-      data-module={currentItem?.category ?? 'life'}
-      style={{ display: 'flex', height: '100dvh', width: '100%', overflow: 'hidden', backgroundColor: 'var(--ground)' }}
-    >
-      {/* Icon Rail Lateral Esquerdo */}
-      <aside className="shell-nav"
-        style={{
-          width: isHoveredRail ? '220px' : 'var(--rail-width)',
-          backgroundColor: 'var(--surface)',
-          borderRight: '1px solid var(--border)',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: isHoveredRail ? 'flex-start' : 'center',
-          padding: '16px 0',
-          transition: 'width var(--transition-normal)',
-          zIndex: 40,
-          flexShrink: 0,
-        }}
-        onFocus={() => setIsHoveredRail(true)}
-        onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setIsHoveredRail(false); }}
-        onMouseEnter={() => setIsHoveredRail(true)}
-        onMouseLeave={() => setIsHoveredRail(false)}
-      >
-        <div className="shell-brand" data-expanded={isHoveredRail} role="img" aria-label="NexoOS">
-          <Logo variant="compact" decorative className="shell-brand-compact" />
-          <Logo decorative className="shell-brand-expanded" />
-        </div>
-
-        {/* Itens de Navegação */}
-        <nav style={{ display: 'flex', flexDirection: 'column', width: '100%', gap: '4px', flex: 1, overflowY: 'auto' }}>
-          {navItems.map((item, index) => {
-            const isActive = currentTab === item.id;
-            const prevItem = navItems[index - 1];
-            const isCategoryBreak = prevItem && prevItem.category !== item.category;
-
+    <div className="deck" data-module={activeModule.id} data-ui>
+      <aside className="deck-sidebar">
+        <div className="deck-brand"><Logo /></div>
+        <nav className="deck-nav" aria-label="Módulos e telas">
+          {modules.map(module => {
+            const active = module.id === activeModule.id;
+            const ModuleIcon = module.icon;
             return (
-              <React.Fragment key={item.id}>
-                {isCategoryBreak && (
-                  <div
-                    style={{
-                      height: '1px',
-                      backgroundColor: 'var(--rule)',
-                      margin: '6px 14px',
-                      width: isHoveredRail ? 'calc(100% - 28px)' : '24px',
-                      alignSelf: isHoveredRail ? 'stretch' : 'center',
-                    }}
-                  />
-                )}
-                <button
-                  aria-label={item.label}
-                  aria-current={currentTab === item.id ? 'page' : undefined}
-                  onClick={() => onTabChange(item.id)}
-                  title={item.label}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '12px',
-                    width: isHoveredRail ? 'calc(100% - 16px)' : '42px',
-                    margin: isHoveredRail ? '0 8px' : '0 auto',
-                    padding: isHoveredRail ? '8px 12px' : '0',
-                    height: '38px',
-                    justifyContent: isHoveredRail ? 'flex-start' : 'center',
-                    borderRadius: 'var(--radius-sm)',
-                    backgroundColor: isActive ? 'var(--raised)' : 'transparent',
-                    color: isActive ? 'var(--accent-text)' : 'var(--text-muted)',
-                    border: 'none',
-                    cursor: 'pointer',
-                    position: 'relative',
-                    outline: 'none',
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isActive) e.currentTarget.style.color = 'var(--text)';
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isActive) e.currentTarget.style.color = 'var(--text-muted)';
-                  }}
-                >
-                  {/* Linha indicadora de seleção ativa (Data Terminal move) */}
-                  {isActive && (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        left: isHoveredRail ? '0' : '-9px',
-                        top: '8px',
-                        bottom: '8px',
-                        width: '2px',
-                        backgroundColor: 'var(--accent)',
-                        borderRadius: '2px',
-                      }}
-                    />
-                  )}
-                  <span style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>{item.icon}</span>
-                  {isHoveredRail && (
-                    <span
-                      style={{
-                        fontSize: 'var(--fs-sm)',
-                        fontWeight: isActive ? 600 : 400,
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}
-                    >
-                      {item.label}
-                    </span>
-                  )}
+              <div className="deck-module" data-active={active} key={module.id}>
+                <button type="button" className="deck-module-button" aria-current={active ? 'true' : undefined}
+                  onClick={() => onTabChange(module.views[0].id)}>
+                  <ModuleIcon size={18} aria-hidden="true" />
+                  <span>{module.label}</span>
                 </button>
-              </React.Fragment>
+                <ul className="deck-module-views" aria-label={module.label}>
+                  {module.views.map(({ id, label, icon: Icon }) => (
+                    <li key={id}>
+                      <button type="button" className="deck-view-button"
+                        aria-current={currentTab === id ? 'page' : undefined} onClick={() => onTabChange(id)}>
+                        <Icon size={15} aria-hidden="true" />
+                        <span>{label}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             );
           })}
         </nav>
-
-        {/* Rodapé do Menu com Perfil e Logout */}
-        <div
-          style={{
-            width: '100%',
-            padding: isHoveredRail ? '12px 14px' : '12px 0',
-            borderTop: '1px solid var(--rule)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: isHoveredRail ? 'space-between' : 'center',
-            boxSizing: 'border-box',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div
-              style={{
-                width: '28px',
-                height: '28px',
-                borderRadius: 'var(--radius-full)',
-                backgroundColor: 'var(--raised)',
-                border: '1px solid var(--border)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '11px',
-                fontWeight: 600,
-                color: 'var(--text-muted)',
-                flexShrink: 0,
-              }}
-            >
-              {user?.displayName ? user.displayName.substring(0, 2).toUpperCase() : 'US'}
-            </div>
-            {isHoveredRail && (
-              <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-                <span
-                  style={{
-                    fontSize: 'var(--fs-xs)',
-                    fontWeight: 600,
-                    color: 'var(--text)',
-                    whiteSpace: 'nowrap',
-                    textOverflow: 'ellipsis',
-                    overflow: 'hidden',
-                    maxWidth: '100px',
-                  }}
-                >
-                  {user?.displayName}
-                </span>
-                <span style={{ fontSize: '10px', color: 'var(--text-faint)' }}>Admin</span>
-              </div>
-            )}
-          </div>
+        <div className="deck-account">
+          <span className="deck-initials" aria-hidden="true">{user?.displayName?.slice(0, 2).toUpperCase() || 'US'}</span>
+          <span className="deck-account-name">{user?.displayName}</span>
           <Tooltip content="Encerrar sessão" side="right">
-            <button
-              aria-label="Encerrar sessão"
-              onClick={() => { void logout().catch(() => {}); }}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--text-muted)',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                padding: '4px',
-                borderRadius: 'var(--radius-xs)',
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--negative)')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
-            >
-              <LogOut size={16} />
+            <button type="button" className="deck-icon-button" aria-label="Encerrar sessão" onClick={endSession}>
+              <LogOut size={17} aria-hidden="true" />
             </button>
           </Tooltip>
         </div>
       </aside>
 
-      {/* Conteúdo Principal */}
-      <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0, overflow: 'hidden' }}>
-        {/* Barra Superior / Header */}
-        <header className="shell-header"
-          style={{
-            height: 'var(--header-height)',
-            backgroundColor: 'var(--surface)',
-            borderBottom: '1px solid var(--border)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '0 var(--space-6)',
-            flexShrink: 0,
-          }}
-        >
-          {/* Breadcrumb e Título */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-faint)' }}>NexoOS</span>
-            <ChevronRight size={14} color="var(--text-faint)" />
-            <h1 style={{ fontSize: 'var(--fs-base)', fontWeight: 600, margin: 0, color: 'var(--text)' }}>
-              {currentItem?.label || 'Visão Geral'}
-            </h1>
+      <div className="deck-frame">
+        <header className="deck-header">
+          <div className="deck-breadcrumb">
+            <span>{activeModule.label}</span>
+            <ChevronRight size={14} aria-hidden="true" />
+            <h1>{activeView.label}</h1>
           </div>
-
-          {/* Indicadores do Sistema e Atalho de Busca */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            {/* Tecla de Busca Global */}
-            <button
-              aria-label="Pesquisa global"
-              onClick={() => setIsSearchOpen(true)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                backgroundColor: 'var(--raised)',
-                border: '1px solid var(--border)',
-                borderRadius: 'var(--radius-sm)',
-                padding: '4px 10px',
-                color: 'var(--text-muted)',
-                fontSize: 'var(--fs-xs)',
-                cursor: 'pointer',
-              }}
-            >
-              <Search size={13} />
-              <span>Pesquisa global</span>
-              <Badge className="font-mono" variant="neutral" style={{ fontSize: '10px', padding: '1px 4px' }}>
-                Ctrl + K
-              </Badge>
-            </button>
-          </div>
+          <button type="button" className="deck-search-trigger" aria-label="Pesquisa global"
+            aria-haspopup="dialog" onClick={() => setIsSearchOpen(true)}>
+            <Search size={16} aria-hidden="true" />
+            <span>Buscar no NexoOS</span>
+            <kbd>Ctrl + K</kbd>
+          </button>
         </header>
-
-        {/* Área de Trabalho / Canvas */}
-        <main className="workspace"
-          style={{
-            flex: 1,
-            overflowY: 'auto',
-            padding: 'var(--space-6)',
-            backgroundColor: 'var(--ground)',
-          }}
-        >
-          <ConnectionNotice />
-          {children}
-        </main>
+        <div className="deck-workspace" ref={workspace}>
+          <div className="deck-spotlight" aria-hidden="true" />
+          <main className="workspace deck-content">
+            <ConnectionNotice />
+            {children}
+          </main>
+        </div>
       </div>
 
-      {/* Modal de Pesquisa Global (Command Palette Ctrl+K) */}
-      <GlobalSearchModal
-        isOpen={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-        onNavigate={onTabChange}
+      <GlobalSearchModal isOpen={isSearchOpen} onClose={closeSearch} onNavigate={onTabChange}
+        actions={[
+          { label: 'Recarregar tela', icon: RotateCw, run: () => window.dispatchEvent(new Event('nexoos:retry')) },
+          { label: 'Encerrar sessão', icon: LogOut, run: endSession },
+        ]}
       />
     </div>
   );
-};
+}
