@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { GlassModal } from '../glass/GlassModal';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import {
   ArrowRight, BookOpen, Bug, CheckSquare, Code2, FileText, Flame, FolderGit2,
   GraduationCap, Search, Target, Terminal, X, type LucideIcon,
@@ -17,7 +18,7 @@ interface Action {
 interface GlobalSearchModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onNavigate: (tab: NavigationTab, id?: number) => void;
+  onNavigate: (tab: NavigationTab, id?: number, event?: MouseEvent<HTMLElement>) => void;
   actions?: Action[];
 }
 
@@ -25,6 +26,7 @@ interface Command extends Action {
   key: string;
   context?: string;
   detail?: string;
+  run: (event?: MouseEvent<HTMLElement>) => void;
 }
 
 const recordTypes: Record<SearchResultType, { icon: LucideIcon; label: string }> = {
@@ -84,11 +86,16 @@ export function GlobalSearchModal({ isOpen, onClose, onNavigate, actions = [] }:
   if (!isOpen) return null;
 
   const matches = (text: string) => normalize(text).includes(normalize(term));
+  const go = (tab: NavigationTab, id?: number) => (event?: MouseEvent<HTMLElement>) => {
+    if (event?.detail) onNavigate(tab, id, event);
+    else if (id !== undefined) onNavigate(tab, id);
+    else onNavigate(tab);
+  };
   const groups: Array<{ label: string; commands: Command[] }> = [
     {
       label: 'Módulos',
       commands: modules.filter(module => matches(module.label)).map(module => ({
-        key: module.id, label: module.label, icon: module.icon, run: () => onNavigate(module.views[0].id),
+        key: module.id, label: module.label, icon: module.icon, run: go(module.views[0].id),
       })),
     },
     {
@@ -97,7 +104,7 @@ export function GlobalSearchModal({ isOpen, onClose, onNavigate, actions = [] }:
         .filter(view => matches(`${view.label} ${module.label}`))
         .map(view => ({
           key: view.id, label: view.label, context: module.label,
-          icon: view.icon, run: () => onNavigate(view.id),
+          icon: view.icon, run: go(view.id),
         }))) : [],
     },
     {
@@ -109,7 +116,7 @@ export function GlobalSearchModal({ isOpen, onClose, onNavigate, actions = [] }:
       commands: term && remote?.term === term ? remote.items.map(item => ({
         key: `${item.type}-${item.id}`, label: item.title, context: recordTypes[item.type]?.label ?? item.type,
         icon: recordTypes[item.type]?.icon ?? Search, detail: item.snippet,
-        run: () => onNavigate(item.targetTab, item.id),
+        run: go(item.targetTab, item.id),
       })) : [],
     },
   ];
@@ -118,9 +125,9 @@ export function GlobalSearchModal({ isOpen, onClose, onNavigate, actions = [] }:
   const selected = commands[index];
   const optionId = (command: Command) => `${listId}-${command.key.replace(/ /g, '-')}`;
 
-  const execute = (command: Command) => {
+  const execute = (command: Command, event?: MouseEvent<HTMLElement>) => {
     onClose();
-    command.run();
+    command.run(event);
   };
 
   const updateQuery = (value: string) => {
@@ -143,12 +150,11 @@ export function GlobalSearchModal({ isOpen, onClose, onNavigate, actions = [] }:
 
   const remotePending = Boolean(term && remote?.term !== term);
   return (
-    <div className="deck-overlay" onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-      <div className="deck-palette" ref={dialogRef} role="dialog" aria-modal="true"
-        aria-label="Pesquisa global" tabIndex={-1}>
+    <GlassModal className="deck-palette" ref={dialogRef} onClose={onClose}
+      aria-label="Pesquisa global" refraction={false}>
         <div className="deck-query">
           <Search size={20} aria-hidden="true" />
-          <input ref={inputRef} role="combobox" aria-label="Pesquisar" aria-controls={listId}
+          <input data-glass="soft" ref={inputRef} role="combobox" aria-label="Pesquisar" aria-controls={listId}
             aria-expanded="true" aria-autocomplete="list" aria-activedescendant={selected && optionId(selected)}
             maxLength={200} placeholder="Pesquisar em tarefas, notas, projetos e comandos"
             value={query} onChange={event => updateQuery(event.target.value)} onKeyDown={handleKeyDown} />
@@ -169,7 +175,7 @@ export function GlobalSearchModal({ isOpen, onClose, onNavigate, actions = [] }:
                 {group.commands.map(command => (
                   <div className="deck-command" role="option" id={optionId(command)} key={command.key}
                     aria-selected={command === selected} ref={command === selected ? activeOption : undefined}
-                    onClick={() => execute(command)}>
+                    onClick={event => execute(command, event)}>
                     <command.icon size={17} aria-hidden="true" />
                     <span className="deck-command-copy">
                       <strong>{command.label}</strong>
@@ -192,7 +198,6 @@ export function GlobalSearchModal({ isOpen, onClose, onNavigate, actions = [] }:
           <span><kbd>↑</kbd> <kbd>↓</kbd> Navegar</span>
           <span><kbd>Enter</kbd> Executar</span>
         </div>
-      </div>
-    </div>
+    </GlassModal>
   );
 }

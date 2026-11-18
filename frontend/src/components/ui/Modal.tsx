@@ -1,6 +1,8 @@
 import React, { useId } from 'react';
 import { useDialogFocus } from '../../lib/useDialogFocus';
 import { X } from 'lucide-react';
+import { GlassModal } from '../glass/GlassModal';
+import { SolidCard } from '../glass/SolidCard';
 
 interface ModalProps {
   isOpen: boolean;
@@ -25,38 +27,16 @@ export const Modal: React.FC<ModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div
+    <GlassModal onClose={onClose} ref={dialogRef} aria-labelledby={titleId}
       style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(10, 10, 12, 0.75)',
+        width: '100%',
+        maxWidth,
+        borderRadius: 'var(--radius-lg)',
         display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '16px',
-        zIndex: 100,
-        animation: 'fadeIn 0.15s ease-out',
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        flexDirection: 'column',
+        maxHeight: '90dvh',
       }}
     >
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}
-        style={{
-          width: '100%',
-          maxWidth,
-          backgroundColor: 'var(--surface)',
-          border: '1px solid var(--border)',
-          borderRadius: 'var(--radius-lg)',
-          boxShadow: '0 20px 40px rgba(0, 0, 0, 0.5)',
-          overflow: 'hidden',
-          display: 'flex',
-          flexDirection: 'column',
-          maxHeight: '90vh',
-          animation: 'slideUp 0.18s cubic-bezier(0.16, 1, 0.3, 1)',
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
         {/* Header */}
         <div
           style={{
@@ -117,17 +97,16 @@ export const Modal: React.FC<ModalProps> = ({
           </button>
         </div>
 
-        {/* Body */}
-        <div
+        <SolidCard
           style={{
-            padding: '22px',
+            margin: '8px',
+            padding: '14px',
             overflowY: 'auto',
             flex: 1,
           }}
         >
           {children}
-        </div>
-      </div>
-    </div>
+        </SolidCard>
+    </GlassModal>
   );
 };

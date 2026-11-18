@@ -21,6 +21,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && <label htmlFor={inputId}>{label}</label>}
         <input
           {...props}
+          data-glass={props.type === 'search' ? 'soft' : undefined}
           id={inputId}
           ref={ref}
           className={`nexoos-input ${className}`}
