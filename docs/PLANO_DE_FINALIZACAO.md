@@ -45,6 +45,7 @@ Multiusuário, nuvem e integrações externas permanecem fora do escopo. A prepa
 ## Design Command Deck
 
 - [x] Entregar a fundação visual do frontend com tema Oceano, fontes locais, componentes de base, marca orbital e `DESIGN.md`.
+- [x] Aplicar as superfícies compartilhadas Liquid Glass ao Shell, às 12 telas e aos overlays, com o tema Oceano e preferências de acessibilidade.
 
 ## Decisões de escopo
 Preservar Java/Spring, React/Vite e PostgreSQL. Busca textual pode permanecer baseada em LIKE se limites e comportamento forem documentados e testados; não prometer FTS inexistente. Snippets podem permanecer como código monoespaçado com cópia se a documentação deixar explícita a ausência de realce sintático.

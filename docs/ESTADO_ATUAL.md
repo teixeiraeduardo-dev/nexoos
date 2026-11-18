@@ -2,6 +2,16 @@
 
 Atualizado em 18/11/2026. Branch `dev/finalizacao`.
 
+## Liquid Glass no Command Deck
+
+- Materiais centralizados em `frontend/src/styles/glass.css` e `components/glass/`. As 12 telas herdam o fundo Oceano, o acento e as superfícies do Shell. Cards de leitura e formulários são opacos. O Dashboard usa vidro suave nas métricas, com vidro forte nos overlays. O cabeçalho e o título do Dashboard acompanham a abertura da sidebar.
+- Build TypeScript/Vite e 27 testes Vitest passaram. O lint visual da design-taste-frontend registrou 0 falhas e 24 avisos. O inspetor registrou 0 falhas e 2 avisos, sobre o espaço livre do Dashboard com poucos dados e painéis de alturas diferentes. As exceções do inspetor cobrem o degradê, o violeta, o vidro, os botões e a tipografia previstos no tema.
+- Edge validou as 12 telas a 1366 px e a entrada dos três módulos a 768 e 390 px. A conferência em `127.0.0.1:8080` usou o build de produção e uma API simulada na sessão de navegador, sem acesso ao banco do Docker. Capturas locais em `tmp/glass-after/`.
+- Contraste mínimo amostrado sobre vidro de 7,31:1 no LifeOS, 6,70:1 no Second Brain e 6,85:1 no DevPilot. O Edge confirmou a diferença visual da refração SVG, o blur dos menus e tooltips, o foco e Escape nos diálogos. Também foram verificados movimento reduzido e transparência reduzida emulada.
+- Medição isolada dos quadros a 1366 px, com 120 tarefas. O p95 ficou em 16,9 ms na troca de módulo, 17,0 ms na rolagem com sidebar recolhida e 17,1 ms com ela aberta. Antes da mudança, as mesmas amostras ficaram entre 16,9 e 17,1 ms.
+- Cinco cenários E2E Edge passaram em 24,9 s no JAR com PostgreSQL descartável. A execução encerrou o Java e removeu o cluster. Evidências locais em `tmp/e2e-evidence-6ca219f3f6344af0be90aee4735fbb26/`.
+- Refração ativada em Chromium no cabeçalho, na sidebar expandida e nos modais de criação e edição. Outros motores recebem blur onde disponível. Seletores sem suporte a `::picker(select)` exibem o menu nativo. Os fallbacks de Safari e Firefox foram implementados e seguem sem validação nesses navegadores.
+
 ## Fundação visual Command Deck
 
 - Tema Oceano com Geist e JetBrains Mono locais, componentes de base e marca orbital. O acento acompanha a navegação existente. As regras de uso estão em [DESIGN.md](../DESIGN.md).
