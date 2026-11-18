@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Card } from '../../components/ui/Card';
+import { Logo } from '../../components/ui/Logo';
 import { ApiError } from '../../types/auth';
 
 export const LoginView: React.FC = () => {
@@ -52,23 +53,7 @@ export const LoginView: React.FC = () => {
       <div style={{ maxWidth: '400px', width: '100%' }}>
         {/* Identidade */}
         <div style={{ textAlign: 'center', marginBottom: 'var(--space-6)' }}>
-          <div
-            style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: 'var(--radius-sm)',
-              backgroundColor: 'var(--accent)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--accent-ink)',
-              fontWeight: 800,
-              fontSize: '18px',
-              marginBottom: '14px',
-            }}
-          >
-            NX
-          </div>
+          <Logo variant="compact" width={44} height={44} decorative style={{ marginBottom: 'var(--space-3)' }} />
           <h1 style={{ fontSize: 'var(--fs-xl)', fontWeight: 700, marginBottom: '4px' }}>
             Acesso ao NexoOS
           </h1>

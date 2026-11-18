@@ -19,6 +19,8 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { Badge } from '../ui/Badge';
 import { ConnectionNotice } from '../ui/ConnectionNotice';
+import { Logo } from '../ui/Logo';
+import { Tooltip } from '../ui/Tooltip';
 import { GlobalSearchModal } from './GlobalSearchModal';
 
 export type NavigationTab =
@@ -85,7 +87,10 @@ export const Shell: React.FC<ShellProps> = ({ currentTab, onTabChange, children 
   const currentItem = navItems.find((item) => item.id === currentTab);
 
   return (
-    <div style={{ display: 'flex', height: '100vh', width: '100vw', overflow: 'hidden', backgroundColor: 'var(--ground)' }}>
+    <div
+      data-module={currentItem?.category ?? 'life'}
+      style={{ display: 'flex', height: '100dvh', width: '100%', overflow: 'hidden', backgroundColor: 'var(--ground)' }}
+    >
       {/* Icon Rail Lateral Esquerdo */}
       <aside className="shell-nav"
         style={{
@@ -105,47 +110,9 @@ export const Shell: React.FC<ShellProps> = ({ currentTab, onTabChange, children 
         onMouseEnter={() => setIsHoveredRail(true)}
         onMouseLeave={() => setIsHoveredRail(false)}
       >
-        {/* Marca / Logo NexoOS */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px',
-            padding: isHoveredRail ? '0 18px 20px 18px' : '0 0 20px 0',
-            width: '100%',
-            boxSizing: 'border-box',
-            borderBottom: '1px solid var(--rule)',
-            marginBottom: '12px',
-          }}
-        >
-          <div
-            style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: 'var(--radius-sm)',
-              backgroundColor: 'var(--accent)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--accent-ink)',
-              fontWeight: 800,
-              fontSize: '14px',
-              letterSpacing: '-0.05em',
-              flexShrink: 0,
-            }}
-          >
-            NX
-          </div>
-          {isHoveredRail && (
-            <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-              <span style={{ fontWeight: 700, fontSize: 'var(--fs-base)', color: 'var(--text)', whiteSpace: 'nowrap' }}>
-                NexoOS
-              </span>
-              <span style={{ fontSize: '10px', color: 'var(--text-faint)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Ambiente Pessoal
-              </span>
-            </div>
-          )}
+        <div className="shell-brand" data-expanded={isHoveredRail} role="img" aria-label="NexoOS">
+          <Logo variant="compact" decorative className="shell-brand-compact" />
+          <Logo decorative className="shell-brand-expanded" />
         </div>
 
         {/* Itens de Navegação */}
@@ -184,11 +151,10 @@ export const Shell: React.FC<ShellProps> = ({ currentTab, onTabChange, children 
                     justifyContent: isHoveredRail ? 'flex-start' : 'center',
                     borderRadius: 'var(--radius-sm)',
                     backgroundColor: isActive ? 'var(--raised)' : 'transparent',
-                    color: isActive ? 'var(--accent)' : 'var(--text-muted)',
+                    color: isActive ? 'var(--accent-text)' : 'var(--text-muted)',
                     border: 'none',
                     cursor: 'pointer',
                     position: 'relative',
-                    transition: 'all var(--transition-fast)',
                     outline: 'none',
                   }}
                   onMouseEnter={(e) => {
@@ -257,7 +223,7 @@ export const Shell: React.FC<ShellProps> = ({ currentTab, onTabChange, children 
                 justifyContent: 'center',
                 fontSize: '11px',
                 fontWeight: 600,
-                color: 'var(--accent)',
+                color: 'var(--text-muted)',
                 flexShrink: 0,
               }}
             >
@@ -282,11 +248,10 @@ export const Shell: React.FC<ShellProps> = ({ currentTab, onTabChange, children 
               </div>
             )}
           </div>
-          {(
+          <Tooltip content="Encerrar sessão" side="right">
             <button
               aria-label="Encerrar sessão"
               onClick={() => { void logout().catch(() => {}); }}
-              title="Encerrar Sessão"
               style={{
                 background: 'transparent',
                 border: 'none',
@@ -302,7 +267,7 @@ export const Shell: React.FC<ShellProps> = ({ currentTab, onTabChange, children 
             >
               <LogOut size={16} />
             </button>
-          )}
+          </Tooltip>
         </div>
       </aside>
 
@@ -351,7 +316,7 @@ export const Shell: React.FC<ShellProps> = ({ currentTab, onTabChange, children 
             >
               <Search size={13} />
               <span>Pesquisa global</span>
-              <Badge variant="neutral" style={{ fontSize: '10px', padding: '1px 4px' }}>
+              <Badge className="font-mono" variant="neutral" style={{ fontSize: '10px', padding: '1px 4px' }}>
                 Ctrl + K
               </Badge>
             </button>

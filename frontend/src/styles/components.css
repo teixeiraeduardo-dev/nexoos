@@ -1,0 +1,213 @@
+.nexoos-btn {
+  --button-background: transparent;
+  --button-hover: var(--surface-hover);
+  --button-text: var(--text);
+  --button-border: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-md);
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--button-border);
+  border-radius: var(--radius-sm);
+  background: var(--button-background);
+  color: var(--button-text);
+  font-size: var(--fs-base);
+  font-weight: 550;
+  text-align: center;
+  cursor: pointer;
+  transition: box-shadow var(--transition-fast);
+}
+
+.nexoos-btn[data-size="sm"] {
+  min-height: var(--control-sm);
+  padding-inline: var(--space-2);
+  font-size: var(--fs-xs);
+}
+
+.nexoos-btn[data-size="lg"] {
+  min-height: var(--control-lg);
+  padding-inline: var(--space-5);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-md);
+}
+
+.nexoos-btn[data-variant="primary"] {
+  --button-background: var(--accent);
+  --button-hover: var(--accent-hover);
+  --button-text: var(--accent-ink);
+  font-weight: 650;
+}
+
+.nexoos-btn[data-variant="secondary"] {
+  --button-background: var(--raised);
+  --button-hover: var(--raised-hover);
+  --button-border: var(--border-control);
+}
+
+.nexoos-btn[data-variant="outline"] {
+  --button-border: var(--border-control);
+}
+
+.nexoos-btn[data-variant="danger"] {
+  --button-background: var(--negative-dim);
+  --button-hover: var(--raised);
+  --button-border: var(--negative);
+  --button-text: var(--negative);
+}
+
+.nexoos-btn[data-variant="ghost"] {
+  --button-text: var(--text-muted);
+}
+
+@media (hover: hover) {
+  .nexoos-btn:hover:not(:disabled) {
+    background: var(--button-hover);
+  }
+}
+
+.nexoos-btn:active:not(:disabled) {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.nexoos-btn:disabled {
+  background: var(--nested);
+  border-color: var(--border);
+  color: var(--text-faint);
+  cursor: not-allowed;
+}
+
+.nexoos-btn-spinner {
+  flex: none;
+  animation: nexoos-spin var(--duration-spin) linear infinite;
+}
+
+@keyframes nexoos-spin {
+  to { transform: rotate(1turn); }
+}
+
+.nexoos-card {
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.nexoos-card[data-variant="raised"] {
+  background: var(--raised);
+  box-shadow: var(--shadow-raised);
+}
+
+.nexoos-card[data-variant="nested"] {
+  background: var(--nested);
+}
+
+.nexoos-card[data-no-padding] {
+  padding: 0;
+}
+
+.nexoos-field {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  min-width: 0;
+  color: var(--text-muted);
+}
+
+.nexoos-field label {
+  font-size: var(--fs-sm);
+  font-weight: 550;
+}
+
+.nexoos-input {
+  width: 100%;
+  min-height: var(--control-lg);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  background: var(--nested);
+  color: var(--text);
+  accent-color: var(--accent);
+}
+
+.nexoos-input::placeholder {
+  color: var(--text-faint);
+  opacity: 1;
+}
+
+.nexoos-input:focus {
+  border-color: var(--border-focus);
+}
+
+.nexoos-input[aria-invalid="true"] {
+  border-color: var(--negative);
+}
+
+.nexoos-input:disabled {
+  border-color: var(--border);
+  color: var(--text-faint);
+  cursor: not-allowed;
+}
+
+.nexoos-field > span {
+  color: var(--text-faint);
+  font-size: var(--fs-xs);
+}
+
+.nexoos-field > span[data-error="true"] {
+  color: var(--negative);
+}
+
+.nexoos-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.125rem var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--badge-background, var(--raised));
+  color: var(--badge-text, var(--text-muted));
+  font-size: var(--fs-xs);
+  font-weight: 550;
+  line-height: var(--line-tight);
+  overflow-wrap: anywhere;
+}
+
+.nexoos-badge[data-variant="positive"] { --badge-background: var(--positive-dim); --badge-text: var(--positive); }
+.nexoos-badge[data-variant="negative"] { --badge-background: var(--negative-dim); --badge-text: var(--negative); }
+.nexoos-badge[data-variant="warning"] { --badge-background: var(--warning-dim); --badge-text: var(--warning); }
+.nexoos-badge[data-variant="info"] { --badge-background: var(--info-dim); --badge-text: var(--info); }
+.nexoos-badge[data-variant="accent"] { --badge-background: var(--accent-dim); --badge-text: var(--accent-text); }
+
+.nexoos-tooltip {
+  z-index: var(--layer-tooltip);
+  max-width: min(28ch, var(--radix-tooltip-content-available-width, 100vw));
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+  color: var(--text);
+  box-shadow: var(--shadow-overlay);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.nexoos-logo {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+
+@supports (color: color-mix(in oklch, black, white)) {
+  [data-module] .nexoos-logo {
+    --logo-start: color-mix(in oklch, var(--module-life) 76%, var(--accent));
+    --logo-middle: color-mix(in oklch, var(--module-brain) 76%, var(--accent));
+    --logo-end: color-mix(in oklch, var(--module-dev) 76%, var(--accent));
+  }
+}
+
+@media (pointer: coarse) {
+  .nexoos-btn[data-size] {
+    min-height: var(--control-lg);
+  }
+}

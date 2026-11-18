@@ -201,7 +201,7 @@ export const DevProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId 
               width: '40px',
               height: '40px',
               borderRadius: 'var(--radius-sm)',
-              backgroundColor: 'rgba(217, 249, 157, 0.1)',
+              backgroundColor: 'var(--accent-dim)',
               color: 'var(--accent)',
               display: 'flex',
               alignItems: 'center',
@@ -283,8 +283,8 @@ export const DevProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId 
                   borderRadius: 'var(--radius-sm)',
                   border: '1px solid',
                   borderColor: statusFilter === st ? 'var(--accent)' : 'var(--border)',
-                  backgroundColor: statusFilter === st ? 'rgba(217, 249, 157, 0.08)' : 'var(--surface)',
-                  color: statusFilter === st ? 'var(--accent)' : 'var(--text-muted)',
+                  backgroundColor: statusFilter === st ? 'var(--accent-dim)' : 'var(--surface)',
+                  color: statusFilter === st ? 'var(--accent-text)' : 'var(--text-muted)',
                   fontSize: 'var(--fs-xs)',
                   cursor: 'pointer',
                   fontWeight: 600,
@@ -372,9 +372,9 @@ export const DevProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId 
                           backgroundColor: 'var(--ground)',
                           padding: '2px 8px',
                           borderRadius: 'var(--radius-sm)',
-                          color: 'var(--accent)',
+                          color: 'var(--accent-text)',
                           border: '1px solid var(--border)',
-                          fontFamily: 'monospace',
+                          fontFamily: 'var(--font-mono)',
                         }}
                       >
                         {l.trim()}
@@ -424,7 +424,7 @@ export const DevProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId 
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '5px',
-                        fontFamily: 'monospace',
+                        fontFamily: 'var(--font-mono)',
                         color: 'var(--text-muted)',
                       }}
                     >
@@ -432,7 +432,7 @@ export const DevProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId 
                     </span>
                   )}
                   {proj.projectName && (
-                    <span style={{ marginTop: '2px', color: 'var(--text-secondary)' }}>
+                    <span style={{ marginTop: '2px', color: 'var(--text-muted)' }}>
                       Vinculado a: <strong>{proj.projectName}</strong>
                     </span>
                   )}
@@ -490,8 +490,8 @@ export const DevProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId 
                 padding: '10px 14px',
                 borderRadius: 'var(--radius-sm)',
                 backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                border: '1px solid var(--danger)',
-                color: 'var(--danger)',
+                border: '1px solid var(--negative)',
+                color: 'var(--negative)',
                 fontSize: 'var(--fs-xs)',
                 display: 'flex',
                 alignItems: 'center',

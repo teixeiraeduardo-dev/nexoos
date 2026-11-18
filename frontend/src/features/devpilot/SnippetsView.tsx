@@ -233,8 +233,8 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
             borderRadius: 'var(--radius-sm)',
             border: '1px solid',
             borderColor: languageFilter === 'ALL' ? 'var(--accent)' : 'var(--border)',
-            backgroundColor: languageFilter === 'ALL' ? 'rgba(217, 249, 157, 0.08)' : 'var(--surface)',
-            color: languageFilter === 'ALL' ? 'var(--accent)' : 'var(--text-muted)',
+            backgroundColor: languageFilter === 'ALL' ? 'var(--accent-dim)' : 'var(--surface)',
+            color: languageFilter === 'ALL' ? 'var(--accent-text)' : 'var(--text-muted)',
             fontSize: '11px',
             cursor: 'pointer',
             fontWeight: 600,
@@ -251,8 +251,8 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
               borderRadius: 'var(--radius-sm)',
               border: '1px solid',
               borderColor: languageFilter === lang ? 'var(--accent)' : 'var(--border)',
-              backgroundColor: languageFilter === lang ? 'rgba(217, 249, 157, 0.08)' : 'var(--surface)',
-              color: languageFilter === lang ? 'var(--accent)' : 'var(--text-muted)',
+              backgroundColor: languageFilter === lang ? 'var(--accent-dim)' : 'var(--surface)',
+              color: languageFilter === lang ? 'var(--accent-text)' : 'var(--text-muted)',
               fontSize: '11px',
               cursor: 'pointer',
               fontWeight: 600,
@@ -310,7 +310,7 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                     </h4>
                     {snip.devProjectName && (
                       <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                        Projeto: <strong style={{ color: 'var(--text-secondary)' }}>{snip.devProjectName}</strong>
+                        Projeto: <strong style={{ color: 'var(--text-muted)' }}>{snip.devProjectName}</strong>
                       </span>
                     )}
                   </div>
@@ -323,8 +323,8 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                         borderRadius: 'var(--radius-sm)',
                         backgroundColor: 'var(--ground)',
                         border: '1px solid var(--border)',
-                        color: 'var(--accent)',
-                        fontFamily: 'monospace',
+                        color: 'var(--accent-text)',
+                        fontFamily: 'var(--font-mono)',
                         textTransform: 'uppercase',
                         fontWeight: 700,
                       }}
@@ -336,7 +336,7 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                       onClick={() => handleCopyCode(snip.id, snip.codeContent)}
                       style={{
                         padding: '4px 8px',
-                        backgroundColor: copiedId === snip.id ? 'var(--accent)' : 'var(--surface-elevated)',
+                        backgroundColor: copiedId === snip.id ? 'var(--accent)' : 'var(--raised)',
                         color: copiedId === snip.id ? 'var(--accent-ink)' : 'var(--text)',
                         border: '1px solid var(--border)',
                         borderRadius: 'var(--radius-sm)',
@@ -428,8 +428,8 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                 padding: '10px 14px',
                 borderRadius: 'var(--radius-sm)',
                 backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                border: '1px solid var(--danger)',
-                color: 'var(--danger)',
+                border: '1px solid var(--negative)',
+                color: 'var(--negative)',
                 fontSize: 'var(--fs-xs)',
                 display: 'flex',
                 alignItems: 'center',

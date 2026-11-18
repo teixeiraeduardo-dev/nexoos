@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Card } from '../../components/ui/Card';
+import { Logo } from '../../components/ui/Logo';
 import { ApiError } from '../../types/auth';
 
 export const SetupView: React.FC = () => {
@@ -75,23 +76,7 @@ export const SetupView: React.FC = () => {
       <div style={{ maxWidth: '460px', width: '100%' }}>
         {/* Cabeçalho do Setup */}
         <div style={{ textAlign: 'center', marginBottom: 'var(--space-6)' }}>
-          <div
-            style={{
-              width: '48px',
-              height: '48px',
-              borderRadius: 'var(--radius-sm)',
-              backgroundColor: 'var(--accent)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--accent-ink)',
-              fontWeight: 800,
-              fontSize: '20px',
-              marginBottom: '16px',
-            }}
-          >
-            NX
-          </div>
+          <Logo variant="compact" width={48} height={48} decorative style={{ marginBottom: 'var(--space-4)' }} />
           <h1 style={{ fontSize: 'var(--fs-2xl)', fontWeight: 700, marginBottom: '6px' }}>
             Inicialização do NexoOS
           </h1>

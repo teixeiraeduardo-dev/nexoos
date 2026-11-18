@@ -1,4 +1,4 @@
-import { InputHTMLAttributes, forwardRef } from 'react';
+import { InputHTMLAttributes, forwardRef, useId } from 'react';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -7,67 +7,27 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, helperText, id, className = '', style = {}, ...props }, ref) => {
-    const inputId = id || (label ? label.toLowerCase().replace(/\s+/g, '-') : undefined);
+  ({
+    label, error, helperText, id, className = '', 'aria-describedby': describedBy,
+    'aria-invalid': invalid, ...props
+  }, ref) => {
+    const generatedId = useId();
+    const inputId = id ?? generatedId;
+    const message = error || helperText;
+    const messageId = message ? `${inputId}-description` : undefined;
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', width: '100%' }}>
-        {label && (
-          <label
-            htmlFor={inputId}
-            style={{
-              fontSize: 'var(--fs-sm)',
-              fontWeight: 500,
-              color: 'var(--text-muted)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <span>{label}</span>
-          </label>
-        )}
+      <div className="nexoos-field">
+        {label && <label htmlFor={inputId}>{label}</label>}
         <input
+          {...props}
           id={inputId}
           ref={ref}
-          style={{
-            height: '38px',
-            padding: '0 12px',
-            backgroundColor: 'var(--surface)',
-            color: 'var(--text)',
-            border: error ? '1px solid var(--negative)' : '1px solid var(--border)',
-            borderRadius: 'var(--radius-sm)',
-            fontSize: 'var(--fs-base)',
-            fontFamily: 'var(--font-sans)',
-            outline: 'none',
-            transition: 'border-color var(--transition-fast)',
-            boxSizing: 'border-box',
-            width: '100%',
-            ...style,
-          }}
-          onFocus={(e) => {
-            if (!error) {
-              e.currentTarget.style.borderColor = 'var(--border-focus)';
-            }
-          }}
-          onBlur={(e) => {
-            if (!error) {
-              e.currentTarget.style.borderColor = 'var(--border)';
-            }
-          }}
           className={`nexoos-input ${className}`}
-          {...props}
+          aria-invalid={error ? true : invalid}
+          aria-describedby={[describedBy, messageId].filter(Boolean).join(' ') || undefined}
         />
-        {error && (
-          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--negative)', marginTop: '2px' }}>
-            {error}
-          </span>
-        )}
-        {!error && helperText && (
-          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-faint)', marginTop: '2px' }}>
-            {helperText}
-          </span>
-        )}
+        {message && <span id={messageId} data-error={Boolean(error)}>{message}</span>}
       </div>
     );
   }

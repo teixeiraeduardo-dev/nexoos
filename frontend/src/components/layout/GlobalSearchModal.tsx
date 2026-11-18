@@ -286,7 +286,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                             style={{
                               fontSize: 'var(--fs-sm)',
                               fontWeight: 600,
-                              color: isSelected ? 'var(--accent)' : 'var(--text)',
+                              color: isSelected ? 'var(--accent-text)' : 'var(--text)',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
                               whiteSpace: 'nowrap',

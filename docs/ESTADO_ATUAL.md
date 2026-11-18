@@ -1,6 +1,12 @@
 # Estado atual — finalização
 
-Atualizado em 06/11/2026. Branch: `dev/finalizacao`.
+Atualizado em 18/11/2026. Branch `dev/finalizacao`.
+
+## Fundação visual Command Deck
+
+- Tema Oceano com Geist e JetBrains Mono locais, componentes de base e marca orbital. O acento acompanha a navegação existente. As regras de uso estão em [DESIGN.md](../DESIGN.md).
+- Build de produção e 27 testes do frontend passaram. No Edge com API simulada, as seis trocas entre módulos interpolaram os canais OKLCH em 500 ms e chegaram às cores exatas. As combinações de texto verificadas durante as transições atingiram no mínimo 4,74:1.
+- O Edge também confirmou movimento reduzido, fontes locais, as duas versões da marca, tooltip por teclado e mouse, pesquisa global, rótulos de formulário e layout a 375 px. Capturas de conferência em `tmp/command-deck/`.
 
 ## Preparação de distribuição — após P14
 

@@ -271,8 +271,8 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                   borderRadius: 'var(--radius-sm)',
                   border: '1px solid',
                   borderColor: statusFilter === st ? 'var(--accent)' : 'var(--border)',
-                  backgroundColor: statusFilter === st ? 'rgba(217, 249, 157, 0.08)' : 'var(--surface)',
-                  color: statusFilter === st ? 'var(--accent)' : 'var(--text-muted)',
+                  backgroundColor: statusFilter === st ? 'var(--accent-dim)' : 'var(--surface)',
+                  color: statusFilter === st ? 'var(--accent-text)' : 'var(--text-muted)',
                   fontSize: 'var(--fs-xs)',
                   cursor: 'pointer',
                   fontWeight: 600,
@@ -383,7 +383,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                     <span style={{ color: 'var(--text-muted)' }}>
                       Progresso: <strong>{track.completedSteps}</strong> de <strong>{track.totalSteps}</strong> etapas concluídas
                     </span>
-                    <span style={{ color: 'var(--accent)', fontWeight: 700 }}>{track.progressPercentage}%</span>
+                    <span style={{ color: 'var(--accent-text)', fontWeight: 700 }}>{track.progressPercentage}%</span>
                   </div>
                   <div
                     style={{
@@ -504,7 +504,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                                     <span
                                       style={{
                                         fontSize: '11px',
-                                        color: 'var(--accent)',
+                                        color: 'var(--accent-text)',
                                         display: 'inline-flex',
                                         alignItems: 'center',
                                         gap: '4px',
@@ -551,8 +551,8 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                 padding: '10px 14px',
                 borderRadius: 'var(--radius-sm)',
                 backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                border: '1px solid var(--danger)',
-                color: 'var(--danger)',
+                border: '1px solid var(--negative)',
+                color: 'var(--negative)',
                 fontSize: 'var(--fs-xs)',
                 display: 'flex',
                 alignItems: 'center',
@@ -672,8 +672,8 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                 padding: '10px 14px',
                 borderRadius: 'var(--radius-sm)',
                 backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                border: '1px solid var(--danger)',
-                color: 'var(--danger)',
+                border: '1px solid var(--negative)',
+                color: 'var(--negative)',
                 fontSize: 'var(--fs-xs)',
                 display: 'flex',
                 alignItems: 'center',

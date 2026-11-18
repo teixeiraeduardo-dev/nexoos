@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './components.css';
 
 /* Reset e Estilos Globais */
 *, *::before, *::after {
@@ -13,22 +14,57 @@ html, body {
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: var(--line-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 #root {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
 
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: var(--accent-dim);
+  color: var(--text);
+}
+
 /* Foco Acessível Visível */
 :focus-visible {
-  outline: 2px solid var(--accent) !important;
+  outline: 2px solid var(--border-focus) !important;
   outline-offset: 2px;
 }
+
+.shell-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0 0 var(--space-4);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: var(--space-3);
+}
+
+.shell-brand[data-expanded="true"] {
+  justify-content: flex-start;
+  padding-inline: var(--space-4);
+}
+
+.shell-brand .nexoos-logo {
+  width: auto;
+  height: 2rem;
+}
+
+.shell-brand-expanded,
+.shell-brand[data-expanded="true"] .shell-brand-compact { display: none; }
+.shell-brand[data-expanded="true"] .shell-brand-expanded { display: inline-block; }
 
 .connection-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; margin-bottom: 16px; border: 1px solid var(--border); background: var(--surface); }
 .connection-screen { max-width: 600px; margin: 12vh auto; padding: 24px; }
@@ -47,6 +83,9 @@ pre { max-width: 100%; overflow: auto; }
   .filter-controls { flex-direction: column; align-items: stretch !important; min-width: 0 !important; }
   .filter-controls > div { width: 100%; max-width: none !important; flex-wrap: wrap; }
   .shell-nav { width: 52px !important; align-items: center !important; }
+  .shell-brand[data-expanded="true"] { justify-content: center; padding-inline: 0; }
+  .shell-brand[data-expanded="true"] .shell-brand-expanded { display: none; }
+  .shell-brand[data-expanded="true"] .shell-brand-compact { display: inline-block; }
   .shell-nav span:not(:has(svg)), .shell-nav nav > div { display: none !important; }
   .shell-nav button { min-height: 44px; justify-content: center !important; padding: 8px !important; }
   .shell-nav nav { overflow-y: auto; min-height: 0; }
@@ -98,11 +137,11 @@ a {
 }
 
 a:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* Elementos de Código e Números Tabulares */
-code, pre, .font-mono {
+code, pre, kbd, samp, .font-mono {
   font-family: var(--font-mono);
 }
 
@@ -133,7 +172,7 @@ code, pre, .font-mono {
 }
 
 .animate-fade-in {
-  animation: fadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn var(--transition-normal) forwards;
 }
 
 @keyframes pulse {
@@ -143,6 +182,14 @@ code, pre, .font-mono {
 
 .animate-pulse {
   animation: pulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Second Brain — Markdown Body Styling */
@@ -199,7 +246,7 @@ code, pre, .font-mono {
   background-color: var(--raised);
   padding: 2px 6px;
   border-radius: var(--radius-xs);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .nexoos-markdown-body pre code {

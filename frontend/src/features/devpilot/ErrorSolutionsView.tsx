@@ -213,8 +213,8 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
                   borderRadius: 'var(--radius-sm)',
                   border: '1px solid',
                   borderColor: verifiedFilter === f ? 'var(--accent)' : 'var(--border)',
-                  backgroundColor: verifiedFilter === f ? 'rgba(217, 249, 157, 0.08)' : 'var(--surface)',
-                  color: verifiedFilter === f ? 'var(--accent)' : 'var(--text-muted)',
+                  backgroundColor: verifiedFilter === f ? 'var(--accent-dim)' : 'var(--surface)',
+                  color: verifiedFilter === f ? 'var(--accent-text)' : 'var(--text-muted)',
                   fontSize: 'var(--fs-xs)',
                   cursor: 'pointer',
                   fontWeight: 600,
@@ -303,8 +303,8 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
                           gap: '4px',
                           padding: '2px 8px',
                           borderRadius: 'var(--radius-sm)',
-                          backgroundColor: errItem.isVerified ? 'rgba(217, 249, 157, 0.1)' : 'rgba(234, 179, 8, 0.1)',
-                          color: errItem.isVerified ? 'var(--accent)' : '#eab308',
+                          backgroundColor: errItem.isVerified ? 'var(--accent-dim)' : 'rgba(234, 179, 8, 0.1)',
+                          color: errItem.isVerified ? 'var(--accent-text)' : '#eab308',
                           border: '1px solid',
                           borderColor: errItem.isVerified ? 'var(--accent)' : '#eab308',
                           fontSize: '11px',
@@ -320,10 +320,10 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
 
                     <div style={{ display: 'flex', gap: '8px', alignItems: 'center', fontSize: '11px', color: 'var(--text-muted)' }}>
                       {errItem.technology && (
-                        <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>{errItem.technology}</span>
+                        <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>{errItem.technology}</span>
                       )}
                       {errItem.language && (
-                        <span style={{ fontFamily: 'monospace', color: 'var(--accent)' }}>[{errItem.language}]</span>
+                        <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--accent-text)' }}>[{errItem.language}]</span>
                       )}
                       {errItem.devProjectName && (
                         <span>
@@ -360,7 +360,7 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
                       borderRadius: 'var(--radius-sm)',
                       padding: '8px 12px',
                       fontSize: '12px',
-                      fontFamily: 'monospace',
+                      fontFamily: 'var(--font-mono)',
                       color: '#f87171',
                       overflowX: 'auto',
                     }}
@@ -380,8 +380,8 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
                     </div>
                   </div>
 
-                  <div style={{ backgroundColor: 'rgba(217, 249, 157, 0.04)', padding: '12px', borderRadius: 'var(--radius-sm)', border: '1px solid rgba(217, 249, 157, 0.2)' }}>
-                    <div style={{ fontSize: '11px', color: 'var(--accent)', fontWeight: 700, marginBottom: '6px', textTransform: 'uppercase' }}>
+                  <div style={{ backgroundColor: 'var(--nested)', padding: '12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
+                    <div style={{ fontSize: '11px', color: 'var(--accent-text)', fontWeight: 700, marginBottom: '6px', textTransform: 'uppercase' }}>
                       Solução Aplicada & Comprovada
                     </div>
                     <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text)', whiteSpace: 'pre-wrap', lineHeight: '1.45' }}>
@@ -403,7 +403,7 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
                         borderRadius: 'var(--radius-sm)',
                         padding: '12px',
                         fontSize: '11px',
-                        fontFamily: 'monospace',
+                        fontFamily: 'var(--font-mono)',
                         color: 'var(--text-muted)',
                         overflowX: 'auto',
                         maxHeight: '260px',
@@ -433,8 +433,8 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
                 padding: '10px 14px',
                 borderRadius: 'var(--radius-sm)',
                 backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                border: '1px solid var(--danger)',
-                color: 'var(--danger)',
+                border: '1px solid var(--negative)',
+                color: 'var(--negative)',
                 fontSize: 'var(--fs-xs)',
                 display: 'flex',
                 alignItems: 'center',
@@ -560,7 +560,7 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
                 padding: '8px 12px',
                 color: 'var(--text-muted)',
                 fontSize: '11px',
-                fontFamily: 'monospace',
+                fontFamily: 'var(--font-mono)',
                 resize: 'vertical',
               }}
             />

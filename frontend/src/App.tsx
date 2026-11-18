@@ -3,6 +3,8 @@ import { useAuth } from './context/AuthContext';
 import { SetupView } from './features/auth/SetupView';
 import { LoginView } from './features/auth/LoginView';
 import { Shell, NavigationTab } from './components/layout/Shell';
+import { Button } from './components/ui/Button';
+import { Logo } from './components/ui/Logo';
 import { DashboardView } from './features/dashboard/DashboardView';
 import { TasksView } from './features/tasks/TasksView';
 import { ProjectsView } from './features/projects/ProjectsView';
@@ -47,23 +49,7 @@ export const AppContent: React.FC = () => {
           gap: '16px',
         }}
       >
-        <div
-          style={{
-            width: '40px',
-            height: '40px',
-            borderRadius: 'var(--radius-sm)',
-            backgroundColor: 'var(--accent)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'var(--accent-ink)',
-            fontWeight: 800,
-            fontSize: '18px',
-            animation: 'pulse 1.5s ease-in-out infinite',
-          }}
-        >
-          NX
-        </div>
+        <Logo variant="compact" decorative />
         <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)' }}>
           Conectando ao NexoOS Local...
         </span>
@@ -71,7 +57,15 @@ export const AppContent: React.FC = () => {
     );
   }
 
-  if (connectionError) return <main className="connection-screen" role="alert"><h1>NexoOS</h1><p>{connectionError}</p><button onClick={refresh}>Tentar novamente</button></main>;
+  if (connectionError) {
+    return (
+      <main className="connection-screen" role="alert">
+        <h1>NexoOS</h1>
+        <p>{connectionError}</p>
+        <Button variant="secondary" onClick={refresh}>Tentar novamente</Button>
+      </main>
+    );
+  }
 
   // Primeiro acesso: sistema sem usuário configurado
   if (!isConfigured) {

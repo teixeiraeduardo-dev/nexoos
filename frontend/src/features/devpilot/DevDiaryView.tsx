@@ -160,7 +160,7 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
               width: '40px',
               height: '40px',
               borderRadius: 'var(--radius-sm)',
-              backgroundColor: 'rgba(217, 249, 157, 0.1)',
+              backgroundColor: 'var(--accent-dim)',
               color: 'var(--accent)',
               display: 'flex',
               alignItems: 'center',
@@ -320,8 +320,8 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                     style={{
                       fontSize: 'var(--fs-xs)',
                       fontWeight: 700,
-                      color: 'var(--accent)',
-                      backgroundColor: 'rgba(217, 249, 157, 0.1)',
+                      color: 'var(--accent-text)',
+                      backgroundColor: 'var(--accent-dim)',
                       padding: '3px 8px',
                       borderRadius: 'var(--radius-sm)',
                     }}
@@ -384,7 +384,7 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                       <AlertCircle size={15} style={{ color: '#f59e0b', flexShrink: 0, marginTop: '2px' }} />
                       <div>
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>Desafios Encontrados</div>
-                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)' }}>{s.challenges}</div>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>{s.challenges}</div>
                       </div>
                     </div>
                   )}
@@ -394,7 +394,7 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                       <ArrowRightCircle size={15} style={{ color: '#38bdf8', flexShrink: 0, marginTop: '2px' }} />
                       <div>
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>Próximos Passos</div>
-                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)' }}>{s.nextSteps}</div>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>{s.nextSteps}</div>
                       </div>
                     </div>
                   )}
@@ -418,8 +418,8 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                 padding: '10px 14px',
                 borderRadius: 'var(--radius-sm)',
                 backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                border: '1px solid var(--danger)',
-                color: 'var(--danger)',
+                border: '1px solid var(--negative)',
+                color: 'var(--negative)',
                 fontSize: 'var(--fs-xs)',
                 display: 'flex',
                 alignItems: 'center',
