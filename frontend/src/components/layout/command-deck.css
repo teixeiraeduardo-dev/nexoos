@@ -62,7 +62,7 @@
   background: var(--accent);
   pointer-events: none;
   transform: translateY(calc(var(--indicator-y, 19px) - 50%));
-  transition: transform 240ms var(--ease-accent);
+  transition: transform var(--deck-drawer-duration) var(--ease-accent);
 }
 
 .deck-module + .deck-module {
