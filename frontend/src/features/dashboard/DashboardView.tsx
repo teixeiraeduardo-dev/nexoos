@@ -1,29 +1,46 @@
+import { useEffect, useState } from 'react';
+import { AlertTriangle, ArrowRight, CheckCircle2, Circle, Clock, Flame, LoaderCircle, Plus } from 'lucide-react';
 import { localDate } from '../../lib/date';
-import React, { useEffect, useState } from 'react';
-import {
-  CheckSquare,
-  FolderGit2,
-  Target,
-  Flame,
-  AlertTriangle,
-  Clock,
-  Plus,
-  RefreshCw,
-  CheckCircle2,
-  Circle,
-  ExternalLink,
-} from 'lucide-react';
 import { dashboardApi, habitsApi, tasksApi } from '../../lib/api';
-import { DashboardData, Habit } from '../../types/lifeos';
-import { Card } from '../../components/ui/Card';
+import type { DashboardData, Habit } from '../../types/lifeos';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import './DashboardView.css';
 
 interface DashboardViewProps {
-  onNavigate: (tab: any) => void;
+  onNavigate: (tab: 'tasks' | 'projects' | 'weekly_review' | 'habits') => void;
 }
 
-export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
+interface TaskListProps {
+  tasks: DashboardData['upcomingTasks'];
+  overdue?: boolean;
+  onToggle: (id: number) => void;
+}
+
+function TaskList({ tasks, overdue, onToggle }: TaskListProps) {
+  return (
+    <ul className="life-dashboard-list">
+      {tasks.map(task => (
+        <li key={task.id} className="life-dashboard-row">
+          <Button type="button" variant="ghost" size="sm" className="life-dashboard-toggle"
+            aria-label={`Concluir tarefa: ${task.title}`} onClick={() => onToggle(task.id)}>
+            <Circle size={17} aria-hidden="true" className={overdue ? 'life-dashboard-overdue' : undefined} />
+          </Button>
+          <div className="life-dashboard-row-copy">
+            <strong>{task.title}</strong>
+            {task.projectName && <small>{task.projectName}</small>}
+          </div>
+          <Badge variant={overdue ? 'negative' : 'neutral'}>
+            {overdue ? 'Venceu em ' : ''}{task.dueDate}
+          </Badge>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function DashboardView({ onNavigate }: DashboardViewProps) {
   const [data, setData] = useState<DashboardData | null>(null);
   const [activeHabits, setActiveHabits] = useState<Habit[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -69,373 +86,149 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
     }
   };
 
-  if (isLoading) {
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '60px 0', gap: '16px' }}>
-        <RefreshCw size={24} className="spin" style={{ color: 'var(--accent)' }} />
-        <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)' }}>
-          Consolidando dados do seu LifeOS...
-        </span>
-      </div>
-    );
-  }
-
-  if (error || !data) {
-    return (
-      <Card style={{ textAlign: 'center', padding: '40px' }}>
-        <AlertTriangle size={32} color="var(--negative)" style={{ marginBottom: '12px' }} />
-        <h3 style={{ margin: '0 0 8px 0', color: 'var(--text)' }}>Erro ao carregar o painel</h3>
-        <p style={{ margin: '0 0 20px 0', color: 'var(--text-muted)', fontSize: 'var(--fs-sm)' }}>{error}</p>
-        <Button variant="secondary" onClick={fetchDashboard}>
-          Tentar novamente
-        </Button>
-      </Card>
-    );
-  }
-
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', maxWidth: '1400px', margin: '0 auto' }}>
-      {/* Top Banner / Boas-vindas com Ações Rápidas */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '16px',
-        }}
-      >
-        <div>
-          <h2 style={{ fontSize: 'var(--fs-xl)', fontWeight: 700, margin: '0 0 4px 0', color: 'var(--text)' }}>
-            Central de Produtividade
-          </h2>
-          <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)' }}>
-            Visão unificada das suas metas, tarefas ativas e rotina local.
-          </span>
-        </div>
+    <div className="life-dashboard">
+      <header className="life-dashboard-heading">
+        <h2>Central de Produtividade</h2>
+        {!isLoading && !error && data && (
+          <div className="life-dashboard-actions">
+            <Button type="button" variant="secondary" size="sm" onClick={() => onNavigate('tasks')}>
+              <Plus size={14} aria-hidden="true" /> Nova Tarefa
+            </Button>
+            <Button type="button" variant="secondary" size="sm" onClick={() => onNavigate('projects')}>
+              <Plus size={14} aria-hidden="true" /> Novo Projeto
+            </Button>
+            <Button type="button" size="sm" onClick={() => onNavigate('weekly_review')}>
+              Revisão da Semana <ArrowRight size={14} aria-hidden="true" />
+            </Button>
+          </div>
+        )}
+      </header>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-          <Button variant="secondary" size="sm" onClick={() => onNavigate('tasks')}>
-            <Plus size={14} style={{ marginRight: '6px' }} /> Nova Tarefa
-          </Button>
-          <Button variant="secondary" size="sm" onClick={() => onNavigate('projects')}>
-            <Plus size={14} style={{ marginRight: '6px' }} /> Novo Projeto
-          </Button>
-          <Button variant="primary" size="sm" onClick={() => onNavigate('weekly_review')}>
-            Revisão da Semana
-          </Button>
-        </div>
-      </div>
-
-      {/* Grid de KPIs Consolidados */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-          gap: 'var(--space-4)',
-        }}
-      >
-        {/* Card Tarefas */}
-        <Card variant="raised" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: 'var(--fs-xs)', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 600 }}>
-              Tarefas Pendentes
-            </span>
-            <CheckSquare size={16} color="var(--accent)" />
-          </div>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-            <span style={{ fontSize: 'var(--fs-3xl)', fontWeight: 800, color: 'var(--text)' }}>
-              {data.pendingTasks + data.inProgressTasks}
-            </span>
-            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
-              de {data.totalTasks} tarefas
-            </span>
-          </div>
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <Badge variant="positive">{data.completedTasks} concluídas</Badge>
-            {data.overdueTasks > 0 && <Badge variant="negative">{data.overdueTasks} atrasadas</Badge>}
-          </div>
-        </Card>
-
-        {/* Card Projetos */}
-        <Card variant="raised" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: 'var(--fs-xs)', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 600 }}>
-              Projetos Ativos
-            </span>
-            <FolderGit2 size={16} color="var(--info)" />
-          </div>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-            <span style={{ fontSize: 'var(--fs-3xl)', fontWeight: 800, color: 'var(--text)' }}>
-              {data.activeProjects}
-            </span>
-            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
-              de {data.totalProjects} cadastrados
-            </span>
-          </div>
-          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
-            Acompanhe entregas e marcos
-          </span>
-        </Card>
-
-        {/* Card Metas */}
-        <Card variant="raised" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: 'var(--fs-xs)', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 600 }}>
-              Metas em Andamento
-            </span>
-            <Target size={16} color="var(--warning)" />
-          </div>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-            <span style={{ fontSize: 'var(--fs-3xl)', fontWeight: 800, color: 'var(--text)' }}>
-              {data.inProgressGoals}
-            </span>
-            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
-              de {data.totalGoals} objetivos
-            </span>
-          </div>
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <Badge variant="accent">{data.achievedGoals} alcançadas</Badge>
-          </div>
-        </Card>
-
-        {/* Card Hábitos */}
-        <Card variant="raised" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: 'var(--fs-xs)', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 600 }}>
-              Consistência de Hábitos
-            </span>
-            <Flame size={16} color="var(--accent)" />
-          </div>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-            <span style={{ fontSize: 'var(--fs-3xl)', fontWeight: 800, color: 'var(--accent)' }}>
-              {data.habitWeeklyRate}%
-            </span>
-            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
-              taxa semanal
-            </span>
-          </div>
-          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
-            {data.activeHabits} hábitos monitorados diariamente
-          </span>
-        </Card>
-      </div>
-
-      {/* Grid Principal: Tarefas Prioritárias & Hábitos do Dia */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))',
-          gap: 'var(--space-6)',
-        }}
-      >
-        {/* Seção 1: Tarefas Urgentes e Próximas */}
-        <Card style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Clock size={16} color="var(--accent)" />
-              <h3 style={{ margin: 0, fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--text)' }}>
-                Tarefas com Prazo Próximo
-              </h3>
-            </div>
-            <button
-              onClick={() => onNavigate('tasks')}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--accent)',
-                fontSize: 'var(--fs-xs)',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px',
-              }}
-            >
-              Ver todas <ExternalLink size={12} />
-            </button>
-          </div>
-
-          {data.overdueTasksList.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--negative)', textTransform: 'uppercase' }}>
-                Atrasadas ({data.overdueTasksList.length})
-              </span>
-              {data.overdueTasksList.map((task) => (
-                <div
-                  key={task.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '10px 12px',
-                    backgroundColor: 'rgba(229, 86, 111, 0.08)',
-                    border: '1px solid rgba(229, 86, 111, 0.25)',
-                    borderRadius: 'var(--radius-sm)',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <button
-                      onClick={() => handleToggleTask(task.id)}
-                      style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 }}
-                    >
-                      <Circle size={16} color="var(--negative)" />
-                    </button>
-                    <div>
-                      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 500, color: 'var(--text)' }}>
-                        {task.title}
-                      </span>
-                      {task.projectName && (
-                        <span style={{ display: 'block', fontSize: '11px', color: 'var(--text-faint)' }}>
-                          {task.projectName}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <Badge variant="negative">Venceu em {task.dueDate}</Badge>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {data.upcomingTasks.length === 0 && data.overdueTasksList.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '24px 0', color: 'var(--text-muted)', fontSize: 'var(--fs-sm)' }}>
-                Nenhuma tarefa pendente com prazo próximo. Ótimo trabalho!
+      <div className="life-dashboard-body">
+        {isLoading ? (
+          <Card className="life-dashboard-state">
+            <div className="life-dashboard-status" role="status">
+              <LoaderCircle size={20} className="life-dashboard-loader" aria-hidden="true" />
+              <div>
+                <h3>Carregando o LifeOS</h3>
+                <p>Buscando tarefas, projetos, metas e hábitos.</p>
               </div>
-            ) : (
-              data.upcomingTasks.map((task) => (
-                <div
-                  key={task.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '10px 12px',
-                    backgroundColor: 'var(--raised)',
-                    border: '1px solid var(--border-subtle)',
-                    borderRadius: 'var(--radius-sm)',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <button
-                      onClick={() => handleToggleTask(task.id)}
-                      style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 }}
-                    >
-                      <Circle size={16} color="var(--text-muted)" />
-                    </button>
-                    <div>
-                      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 500, color: 'var(--text)' }}>
-                        {task.title}
-                      </span>
-                      {task.projectName && (
-                        <span style={{ display: 'block', fontSize: '11px', color: 'var(--text-faint)' }}>
-                          {task.projectName}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <Badge variant="neutral">{task.dueDate}</Badge>
+            </div>
+            <div className="life-dashboard-skeleton" aria-hidden="true">
+              <span /><span /><span /><span />
+            </div>
+          </Card>
+        ) : (error || !data) ? (
+          <Card className="life-dashboard-state life-dashboard-error">
+            <div className="life-dashboard-status" role="alert">
+              <AlertTriangle size={20} aria-hidden="true" />
+              <div>
+                <h3>Erro ao carregar o painel</h3>
+                <p>{error || 'Os dados do LifeOS estão indisponíveis.'}</p>
+              </div>
+            </div>
+            <Button type="button" variant="secondary" onClick={fetchDashboard}>Tentar novamente</Button>
+          </Card>
+        ) : (
+          <>
+            <Card noPadding className="life-dashboard-overview">
+              <dl className="life-dashboard-metrics" aria-label="Resumo do LifeOS">
+                <div>
+                  <dt>Tarefas pendentes</dt>
+                  <dd><strong>{data.pendingTasks + data.inProgressTasks}</strong> <span>de {data.totalTasks} tarefas</span></dd>
+                  <dd className="life-dashboard-badges">
+                    <Badge variant={data.completedTasks > 0 ? 'positive' : 'neutral'}>Concluídas: {data.completedTasks}</Badge>
+                    {data.overdueTasks > 0 && <Badge variant="negative">Atrasadas: {data.overdueTasks}</Badge>}
+                  </dd>
                 </div>
-              ))
-            )}
-          </div>
-        </Card>
+                <div>
+                  <dt>Projetos ativos</dt>
+                  <dd><strong>{data.activeProjects}</strong> <span>de {data.totalProjects} cadastrados</span></dd>
+                </div>
+                <div>
+                  <dt>Metas em andamento</dt>
+                  <dd><strong>{data.inProgressGoals}</strong> <span>de {data.totalGoals} objetivos</span></dd>
+                  <dd><Badge>Alcançadas: {data.achievedGoals}</Badge></dd>
+                </div>
+                <div>
+                  <dt>Consistência de hábitos</dt>
+                  <dd><strong className="life-dashboard-accent">{data.habitWeeklyRate}%</strong> <span>taxa semanal</span></dd>
+                  <dd>Hábitos monitorados diariamente: {data.activeHabits}</dd>
+                </div>
+              </dl>
+            </Card>
 
-        {/* Seção 2: Hábitos e Rotinas de Hoje */}
-        <Card style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Flame size={16} color="var(--accent)" />
-              <h3 style={{ margin: 0, fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--text)' }}>
-                Check-in de Hábitos de Hoje
-              </h3>
-            </div>
-            <button
-              onClick={() => onNavigate('habits')}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--accent)',
-                fontSize: 'var(--fs-xs)',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px',
-              }}
-            >
-              Histórico <ExternalLink size={12} />
-            </button>
-          </div>
-
-          {activeHabits.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '24px 0', color: 'var(--text-muted)', fontSize: 'var(--fs-sm)' }}>
-              Nenhum hábito cadastrado ainda. Comece definindo suas rotinas diárias!
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {activeHabits.map((habit) => {
-                return (
-                  <div
-                    key={habit.id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '10px 14px',
-                      backgroundColor: 'var(--raised)',
-                      border: '1px solid var(--border-subtle)',
-                      borderRadius: 'var(--radius-sm)',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                      <button
-                        onClick={() => handleToggleHabitToday(habit.id)}
-                        title="Alternar check-in de hoje"
-                        style={{
-                          background: 'transparent',
-                          border: 'none',
-                          cursor: 'pointer',
-                          padding: 0,
-                          display: 'flex',
-                          alignItems: 'center',
-                        }}
-                      >
-                        <CheckCircle2
-                          size={18}
-                          color={habit.currentStreak > 0 ? 'var(--accent)' : 'var(--text-muted)'}
-                        />
-                      </button>
-                      <div>
-                        <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 500, color: 'var(--text)' }}>
-                          {habit.name}
-                        </span>
-                        <span style={{ display: 'block', fontSize: '11px', color: 'var(--text-faint)' }}>
-                          {habit.targetDaysPerWeek}x por semana
-                        </span>
-                      </div>
+            <div className="life-dashboard-panels">
+              <Card noPadding>
+                <section aria-labelledby="life-dashboard-tasks">
+                  <header className="life-dashboard-panel-heading">
+                    <h3 id="life-dashboard-tasks"><Clock size={17} aria-hidden="true" /> Tarefas com prazo próximo</h3>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => onNavigate('tasks')}>
+                      Ver todas <ArrowRight size={14} aria-hidden="true" />
+                    </Button>
+                  </header>
+                  {data.overdueTasksList.length > 0 && (
+                    <div className="life-dashboard-group">
+                      <h4 className="life-dashboard-overdue">Atrasadas ({data.overdueTasksList.length})</h4>
+                      <TaskList tasks={data.overdueTasksList} overdue onToggle={handleToggleTask} />
                     </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span
-                        style={{
-                          fontSize: 'var(--fs-xs)',
-                          color: habit.currentStreak > 0 ? 'var(--accent)' : 'var(--text-muted)',
-                          fontWeight: 600,
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                        }}
-                      >
-                        <Flame size={13} /> {habit.currentStreak} dias seguidos
-                      </span>
+                  )}
+                  {data.upcomingTasks.length > 0 && (
+                    <div className="life-dashboard-group">
+                      <h4>Próximos prazos</h4>
+                      <TaskList tasks={data.upcomingTasks} onToggle={handleToggleTask} />
                     </div>
-                  </div>
-                );
-              })}
+                  )}
+                  {!data.overdueTasksList.length && !data.upcomingTasks.length && (
+                    <div className="life-dashboard-empty">
+                      <strong>Nenhum prazo próximo</strong>
+                      <p>Você não tem tarefas atrasadas nem vencimentos próximos.</p>
+                    </div>
+                  )}
+                </section>
+              </Card>
+
+              <Card noPadding>
+                <section aria-labelledby="life-dashboard-habits">
+                  <header className="life-dashboard-panel-heading">
+                    <h3 id="life-dashboard-habits"><Flame size={17} aria-hidden="true" /> Check-in de hoje</h3>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => onNavigate('habits')}>
+                      Histórico <ArrowRight size={14} aria-hidden="true" />
+                    </Button>
+                  </header>
+                  {activeHabits.length ? (
+                    <ul className="life-dashboard-list">
+                      {activeHabits.map(habit => (
+                        <li key={habit.id} className="life-dashboard-row">
+                          <Button type="button" variant="ghost" size="sm" className="life-dashboard-toggle"
+                            aria-label={`Alternar check-in de hoje: ${habit.name}`}
+                            onClick={() => handleToggleHabitToday(habit.id)}>
+                            <CheckCircle2 size={18} aria-hidden="true"
+                              className={habit.currentStreak > 0 ? 'life-dashboard-accent' : undefined} />
+                          </Button>
+                          <div className="life-dashboard-row-copy">
+                            <strong>{habit.name}</strong>
+                            <small>{habit.targetDaysPerWeek}x por semana</small>
+                          </div>
+                          <Badge variant={habit.currentStreak > 0 ? 'accent' : 'neutral'}>
+                            {habit.currentStreak === 1 ? '1 dia seguido' : `${habit.currentStreak} dias seguidos`}
+                          </Badge>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className="life-dashboard-empty">
+                      <strong>Nenhum hábito ativo</strong>
+                      <p>Cadastre um hábito para registrar seus check-ins aqui.</p>
+                    </div>
+                  )}
+                </section>
+              </Card>
             </div>
-          )}
-        </Card>
+          </>
+        )}
       </div>
     </div>
   );
-};
+}
