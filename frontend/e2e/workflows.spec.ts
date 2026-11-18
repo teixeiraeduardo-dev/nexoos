@@ -15,7 +15,7 @@ const names = {
 };
 
 async function navigate(name: string) {
-  await page.locator('.shell-nav').hover();
+  await page.getByRole('navigation', { name: 'Módulos e telas' }).hover();
   await page.getByRole('button', { name, exact: true }).click();
 }
 
@@ -65,10 +65,10 @@ test('setup inicial, bloqueio de segundo usuário, logout e login', async () => 
   await page.getByLabel('Senha Mestre', { exact: true }).fill(password);
   await page.getByLabel('Confirmar Senha', { exact: true }).fill(password);
   await writeFromUI('/api/auth/setup', () => page.getByRole('button', { name: 'Criar Conta e Acessar' }).click());
-  await expect(page.getByTitle('Encerrar Sessão')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Encerrar sessão' })).toBeVisible();
   expect(await read('/api/auth/status')).toMatchObject({ configured: true, authenticated: true });
-  await page.locator('.shell-nav').hover();
-  await writeFromUI('/api/auth/logout', () => page.getByTitle('Encerrar Sessão').click());
+  await page.getByRole('navigation', { name: 'Módulos e telas' }).hover();
+  await writeFromUI('/api/auth/logout', () => page.getByRole('button', { name: 'Encerrar sessão' }).click());
   await expect(page.getByRole('button', { name: 'Entrar no Sistema' })).toBeVisible();
   expect(await read('/api/auth/status')).toMatchObject({ configured: true, authenticated: false });
   expect((await page.request.get('/api/tasks')).status()).toBe(401);
@@ -85,9 +85,9 @@ test('setup inicial, bloqueio de segundo usuário, logout e login', async () => 
   await page.getByLabel('Usuário', { exact: true }).fill(username);
   await page.getByLabel('Senha', { exact: true }).fill(password);
   await writeFromUI('/api/auth/login', () => page.getByRole('button', { name: 'Entrar no Sistema' }).click());
-  await expect(page.getByTitle('Encerrar Sessão')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Encerrar sessão' })).toBeVisible();
   await page.reload();
-  await expect(page.getByTitle('Encerrar Sessão')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Encerrar sessão' })).toBeVisible();
 });
 
 test('LifeOS: tarefa, projeto com marco, objetivo, check-in e revisão semanal', async () => {
@@ -128,8 +128,8 @@ test('Second Brain: nota, tag, vínculo, favorito, Markdown e tarefa derivada', 
   await page.getByPlaceholder(/Escreva em Markdown/).fill('# Conhecimento\n\nAção com café e **Markdown**.');
   await page.getByPlaceholder('Adicionar tag (Enter)...').fill('e2e-tag');
   await page.getByPlaceholder('Adicionar tag (Enter)...').press('Enter');
-  await page.locator('select').filter({ has: page.locator('option[value="PROJECT"]') }).selectOption('PROJECT');
-  await page.locator('select').filter({ has: page.getByRole('option', { name: names.project, exact: true }) }).selectOption({ label: names.project });
+  await page.getByLabel('Tipo de vínculo').selectOption('PROJECT');
+  await page.getByLabel('Item para vincular').selectOption({ label: names.project });
   await page.getByRole('button', { name: 'Vincular', exact: true }).click();
   const note = await writeFromUI('/api/notes', () => page.getByRole('button', { name: 'Salvar Nota' }).click());
   await writeFromUI(`/api/notes/${note.id}/favorite`, () => page.getByTitle('Alternar Favorito').click(), 'PATCH');
@@ -193,10 +193,8 @@ test('pesquisa global com Ctrl+K abre o registro escolhido', async () => {
   ] as const) {
     await page.keyboard.press('Control+k');
     const search = page.getByRole('dialog', { name: 'Pesquisa global' });
-    await search.getByRole('textbox', { name: 'Pesquisar', exact: true }).fill(name);
-    // Antes do debounce, a mensagem sem resultados repete a consulta em <strong>.
-    // Apenas o título de um resultado real deve receber o clique.
-    await search.locator('span').and(search.getByText(name, { exact: true })).click();
+    await search.getByRole('combobox', { name: 'Pesquisar', exact: true }).fill(name);
+    await search.getByRole('option').filter({ has: page.getByText(name, { exact: true }) }).click();
     await expect(search).toBeHidden();
     if (name === names.note) await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
     else await expect(page.getByPlaceholder(placeholder)).toHaveValue(name);
