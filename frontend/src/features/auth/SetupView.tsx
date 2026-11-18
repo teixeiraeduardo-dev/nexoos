@@ -3,7 +3,7 @@ import { ShieldCheck, AlertCircle, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
-import { Card } from '../../components/ui/Card';
+import { SolidCard } from '../../components/glass/SolidCard';
 import { Logo } from '../../components/ui/Logo';
 import { ApiError } from '../../types/auth';
 
@@ -85,8 +85,8 @@ export const SetupView: React.FC = () => {
           </p>
         </div>
 
-        {/* Card do Formulário */}
-        <Card variant="surface" style={{ padding: 'var(--space-6)' }}>
+        {/* SolidCard do Formulário */}
+        <SolidCard variant="surface" style={{ padding: 'var(--space-6)' }}>
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {generalError && (
               <div
@@ -172,7 +172,7 @@ export const SetupView: React.FC = () => {
             <ShieldCheck size={14} color="var(--positive)" />
             <span>Execução 100% local em 127.0.0.1. Sem envio de dados à nuvem.</span>
           </div>
-        </Card>
+        </SolidCard>
       </div>
     </div>
   );

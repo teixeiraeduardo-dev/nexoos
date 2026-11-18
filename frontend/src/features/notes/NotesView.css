@@ -47,7 +47,7 @@
   padding: 0 var(--space-3) var(--space-2);
 }
 
-.second-brain .nexoos-btn[aria-pressed="true"] {
+.second-brain .nexoos-btn[aria-pressed="true"]:not([data-glass]) {
   background: var(--raised);
   color: var(--accent-text);
 }
@@ -140,7 +140,6 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
-  background: var(--positive-dim);
   color: var(--positive);
   font-size: var(--fs-sm);
 }

@@ -1,3 +1,4 @@
+import { GlassPanel } from '../../components/glass/GlassPanel';
 import { localDate } from '../../lib/date';
 import React, { useEffect, useState } from 'react';
 import {
@@ -11,7 +12,7 @@ import {
 } from 'lucide-react';
 import { weeklyReviewApi } from '../../lib/api';
 import { WeeklyReview, WeeklyReviewRequest } from '../../types/lifeos';
-import { Card } from '../../components/ui/Card';
+import { SolidCard } from '../../components/glass/SolidCard';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 
@@ -144,10 +145,9 @@ export const WeeklyReviewView: React.FC = () => {
       </div>
 
       {saveSuccess && (
-        <div
+        <GlassPanel className="glass-toast" role="status"
           style={{
             padding: '12px 18px',
-            backgroundColor: 'var(--positive-dim)',
             color: 'var(--positive)',
             borderRadius: 'var(--radius-sm)',
             fontSize: 'var(--fs-sm)',
@@ -157,7 +157,7 @@ export const WeeklyReviewView: React.FC = () => {
           }}
         >
           <CheckCircle2 size={18} /> Revisão semanal salva com sucesso!
-        </div>
+        </GlassPanel>
       )}
 
       {errorMessage && (
@@ -178,7 +178,7 @@ export const WeeklyReviewView: React.FC = () => {
       )}
 
       {/* Editor da Revisão da Semana */}
-      <Card variant="raised" style={{ padding: 'var(--space-6)' }}>
+      <SolidCard variant="raised" style={{ padding: 'var(--space-6)' }}>
         <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* 1. Resumo */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -296,7 +296,7 @@ export const WeeklyReviewView: React.FC = () => {
             </Button>
           </div>
         </form>
-      </Card>
+      </SolidCard>
 
       {/* Histórico de Revisões Anteriores */}
       {pastReviews.length > 0 && (
@@ -310,7 +310,7 @@ export const WeeklyReviewView: React.FC = () => {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {pastReviews.map((rev) => (
-              <Card key={rev.id} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <SolidCard key={rev.id} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--text)' }}>
                     Semana {rev.weekStartDate} até {rev.weekEndDate}
@@ -325,7 +325,7 @@ export const WeeklyReviewView: React.FC = () => {
                     <strong>Prioridades definidas:</strong> {rev.prioritiesNextWeek}
                   </div>
                 )}
-              </Card>
+              </SolidCard>
             ))}
           </div>
         </div>

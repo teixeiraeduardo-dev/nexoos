@@ -22,7 +22,7 @@ import {
   Project,
   Goal,
 } from '../../types/lifeos';
-import { Card } from '../../components/ui/Card';
+import { SolidCard } from '../../components/glass/SolidCard';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -214,16 +214,16 @@ export const TasksView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
       </div>
 
       {/* Barra de Filtros e Busca */}
-      <Card variant="raised" style={{ padding: '14px 18px' }}>
+      <SolidCard variant="raised" style={{ padding: '14px 18px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-          <form onSubmit={handleSearchSubmit} style={{ display: 'flex', gap: '8px', flex: 1, minWidth: '260px' }}>
-            <Input
+          <form onSubmit={handleSearchSubmit} style={{ display: 'flex', gap: '8px', flex: '1 1 260px', minWidth: 0 }}>
+            <Input type="search"
               placeholder="Buscar tarefa por título ou descrição..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{ flex: 1 }}
             />
-            <Button type="submit" variant="secondary" size="sm">
+            <Button glass type="submit" variant="secondary" size="sm">
               <Search size={14} />
             </Button>
           </form>
@@ -272,7 +272,7 @@ export const TasksView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
             </select>
           </div>
         </div>
-      </Card>
+      </SolidCard>
 
       {/* Lista de Tarefas */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -281,7 +281,7 @@ export const TasksView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
             Carregando tarefas...
           </div>
         ) : tasks.length === 0 ? (
-          <Card style={{ textAlign: 'center', padding: '50px 20px' }}>
+          <SolidCard style={{ textAlign: 'center', padding: '50px 20px' }}>
             <CheckSquare size={36} color="var(--accent)" style={{ marginBottom: '12px' }} />
             <h3 style={{ margin: '0 0 6px 0', color: 'var(--text)' }}>Nenhuma tarefa encontrada</h3>
             <p style={{ margin: '0 0 16px 0', color: 'var(--text-muted)', fontSize: 'var(--fs-sm)' }}>
@@ -290,7 +290,7 @@ export const TasksView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
             <Button variant="primary" size="sm" onClick={handleOpenCreateModal}>
               <Plus size={14} style={{ marginRight: '6px' }} /> Criar Tarefa
             </Button>
-          </Card>
+          </SolidCard>
         ) : (
           tasks.map((task) => {
             const isDone = task.status === 'COMPLETED';
@@ -300,18 +300,14 @@ export const TasksView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
               new Date(task.dueDate + 'T23:59:59') < new Date();
 
             return (
-              <div
+              <SolidCard
                 key={task.id}
+                variant={isDone ? 'surface' : 'raised'}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   padding: '14px 18px',
-                  backgroundColor: isDone ? 'var(--surface)' : 'var(--raised)',
-                  border: '1px solid var(--border)',
-                  borderRadius: 'var(--radius-md)',
-                  opacity: isDone ? 0.75 : 1,
-                  transition: 'all var(--transition-fast)',
                 }}
               >
                 {/* Lado Esquerdo: Checkbox + Título + Vínculos */}
@@ -454,7 +450,7 @@ export const TasksView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
                     </button>
                   </div>
                 </div>
-              </div>
+              </SolidCard>
             );
           })
         )}

@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { errorSolutionsApi, devProjectsApi } from '../../lib/api';
 import { ErrorSolution, ErrorSolutionRequest, DevProject } from '../../types/devpilot';
-import { Card } from '../../components/ui/Card';
+import { SolidCard } from '../../components/glass/SolidCard';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
@@ -188,6 +188,7 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
               size={16}
               style={{
                 position: 'absolute',
+                zIndex: 1,
                 left: '12px',
                 top: '50%',
                 transform: 'translateY(-50%)',
@@ -195,7 +196,7 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
               }}
             />
             <Input
-              type="text"
+              type="search"
               placeholder="Buscar em erros, mensagens, causas e soluções..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -205,24 +206,10 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
 
           <div style={{ display: 'flex', gap: '6px' }}>
             {['ALL', 'VERIFIED', 'UNVERIFIED'].map((f) => (
-              <button
-                key={f}
-                onClick={() => setVerifiedFilter(f)}
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: 'var(--radius-sm)',
-                  border: '1px solid',
-                  borderColor: verifiedFilter === f ? 'var(--accent)' : 'var(--border)',
-                  backgroundColor: verifiedFilter === f ? 'var(--accent-dim)' : 'var(--surface)',
-                  color: verifiedFilter === f ? 'var(--accent-text)' : 'var(--text-muted)',
-                  fontSize: 'var(--fs-xs)',
-                  cursor: 'pointer',
-                  fontWeight: 600,
-                  transition: 'all 0.15s ease',
-                }}
-              >
+              <Button glass type="button" variant="ghost" size="sm" key={f}
+                aria-pressed={verifiedFilter === f} onClick={() => setVerifiedFilter(f)}>
                 {f === 'ALL' ? 'Todos' : f === 'VERIFIED' ? 'Verificados' : 'Não Verificados'}
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -259,7 +246,7 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
           Carregando base de erros e soluções...
         </div>
       ) : errors.length === 0 ? (
-        <Card style={{ padding: '48px 24px', textAlign: 'center', backgroundColor: 'var(--surface)' }}>
+        <SolidCard style={{ padding: '48px 24px', textAlign: 'center' }}>
           <Bug size={40} style={{ color: 'var(--text-muted)', marginBottom: '12px' }} />
           <h3 style={{ color: 'var(--text)', fontSize: 'var(--fs-lg)', marginBottom: '8px' }}>
             Nenhum registro de erro documentado
@@ -270,21 +257,21 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
           <Button variant="primary" onClick={handleOpenCreateModal}>
             <Plus size={16} style={{ marginRight: '6px' }} /> Cadastrar Primeiro Erro
           </Button>
-        </Card>
+        </SolidCard>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {errors.map((errItem) => {
             const isExpanded = expandedId === errItem.id;
 
             return (
-              <Card
+              <SolidCard
                 key={errItem.id}
                 style={{
                   padding: '18px 20px',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '12px',
-                  borderLeft: errItem.isVerified ? '3px solid var(--accent)' : '3px solid #f59e0b',
+                  borderLeft: errItem.isVerified ? '3px solid var(--accent)' : '3px solid var(--warning)',
                 }}
               >
                 {/* Header */}
@@ -303,10 +290,10 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
                           gap: '4px',
                           padding: '2px 8px',
                           borderRadius: 'var(--radius-sm)',
-                          backgroundColor: errItem.isVerified ? 'var(--accent-dim)' : 'rgba(234, 179, 8, 0.1)',
-                          color: errItem.isVerified ? 'var(--accent-text)' : '#eab308',
+                          backgroundColor: errItem.isVerified ? 'var(--accent-dim)' : 'var(--warning-dim)',
+                          color: errItem.isVerified ? 'var(--accent-text)' : 'var(--warning)',
                           border: '1px solid',
-                          borderColor: errItem.isVerified ? 'var(--accent)' : '#eab308',
+                          borderColor: errItem.isVerified ? 'var(--accent)' : 'var(--warning)',
                           fontSize: '11px',
                           cursor: 'pointer',
                           fontWeight: 600,
@@ -355,13 +342,13 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
                 {errItem.errorMessage && (
                   <div
                     style={{
-                      backgroundColor: 'rgba(239, 68, 68, 0.05)',
-                      border: '1px solid rgba(239, 68, 68, 0.2)',
+                      backgroundColor: 'var(--negative-dim)',
+                      border: '1px solid var(--negative)',
                       borderRadius: 'var(--radius-sm)',
                       padding: '8px 12px',
                       fontSize: '12px',
                       fontFamily: 'var(--font-mono)',
-                      color: '#f87171',
+                      color: 'var(--negative)',
                       overflowX: 'auto',
                     }}
                   >
@@ -414,7 +401,7 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
                     </pre>
                   </div>
                 )}
-              </Card>
+              </SolidCard>
             );
           })}
         </div>
@@ -432,7 +419,7 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
               style={{
                 padding: '10px 14px',
                 borderRadius: 'var(--radius-sm)',
-                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                backgroundColor: 'var(--negative-dim)',
                 border: '1px solid var(--negative)',
                 color: 'var(--negative)',
                 fontSize: 'var(--fs-xs)',

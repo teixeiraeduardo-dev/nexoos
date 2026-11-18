@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { goalsApi } from '../../lib/api';
 import { Goal, GoalRequest, GoalHorizon, GoalStatus } from '../../types/lifeos';
-import { Card } from '../../components/ui/Card';
+import { SolidCard } from '../../components/glass/SolidCard';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -207,7 +207,7 @@ export const GoalsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
       </div>
 
       {/* Abas de Horizonte */}
-      <Card variant="raised" style={{ padding: '12px 18px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+      <SolidCard variant="raised" style={{ padding: '12px 18px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
         <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', fontWeight: 600 }}>Horizonte:</span>
         {[
           { id: 'ALL', label: 'Todos os Horizontes' },
@@ -215,24 +215,12 @@ export const GoalsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
           { id: 'MEDIUM_TERM', label: 'Médio Prazo (6-18m)' },
           { id: 'LONG_TERM', label: 'Longo Prazo (2a+)' },
         ].map((item) => (
-          <button
-            key={item.id}
-            onClick={() => setHorizonFilter(item.id)}
-            style={{
-              backgroundColor: horizonFilter === item.id ? 'var(--raised)' : 'transparent',
-              color: horizonFilter === item.id ? 'var(--accent)' : 'var(--text-muted)',
-              border: 'none',
-              borderRadius: 'var(--radius-sm)',
-              padding: '4px 10px',
-              fontSize: 'var(--fs-xs)',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
+          <Button glass type="button" variant="ghost" size="sm" key={item.id}
+            aria-pressed={horizonFilter === item.id} onClick={() => setHorizonFilter(item.id)}>
             {item.label}
-          </button>
+          </Button>
         ))}
-      </Card>
+      </SolidCard>
 
       {/* Grid de Objetivos */}
       {isLoading ? (
@@ -240,7 +228,7 @@ export const GoalsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
           Carregando objetivos...
         </div>
       ) : goals.length === 0 ? (
-        <Card style={{ textAlign: 'center', padding: '50px 20px' }}>
+        <SolidCard style={{ textAlign: 'center', padding: '50px 20px' }}>
           <Target size={36} color="var(--accent)" style={{ marginBottom: '12px' }} />
           <h3 style={{ margin: '0 0 6px 0', color: 'var(--text)' }}>Nenhum objetivo cadastrado</h3>
           <p style={{ margin: '0 0 16px 0', color: 'var(--text-muted)', fontSize: 'var(--fs-sm)' }}>
@@ -249,13 +237,13 @@ export const GoalsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
           <Button variant="primary" size="sm" onClick={handleOpenCreateModal}>
             <Plus size={14} style={{ marginRight: '6px' }} /> Criar Objetivo
           </Button>
-        </Card>
+        </SolidCard>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {goals.map((goal) => {
             const isExpanded = expandedGoalId === goal.id;
             return (
-              <Card key={goal.id} variant="raised" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <SolidCard key={goal.id} variant="raised" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '16px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -440,7 +428,7 @@ export const GoalsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
                     </div>
                   </div>
                 )}
-              </Card>
+              </SolidCard>
             );
           })}
         </div>

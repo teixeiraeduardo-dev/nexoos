@@ -15,7 +15,7 @@ import {
 import { devProjectsApi, projectsApi } from '../../lib/api';
 import { DevProject, DevProjectRequest, DevProjectStatus } from '../../types/devpilot';
 import { Project } from '../../types/lifeos';
-import { Card } from '../../components/ui/Card';
+import { SolidCard } from '../../components/glass/SolidCard';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -178,7 +178,7 @@ export const DevProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId 
   return (
     <div className="dev-projects">
       {!isLoading && !loadError && (
-        <Card noPadding className="dev-projects-summary">
+        <SolidCard noPadding className="dev-projects-summary">
           <dl aria-label="Resumo dos projetos exibidos">
             <div>
               <dt>Projetos Ativos</dt>
@@ -193,15 +193,15 @@ export const DevProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId 
               <dd>{totalSnippets}</dd>
             </div>
           </dl>
-        </Card>
+        </SolidCard>
       )}
 
-      <Card noPadding className="dev-projects-registry">
+      <SolidCard noPadding className="dev-projects-registry">
         <section aria-label="Lista de projetos de código">
           <div className="dev-projects-controls">
             <div className="dev-projects-filters" role="group" aria-label="Filtrar por status">
               {projectFilters.map(({ id, label }) => (
-                <Button type="button" variant="ghost" size="sm" key={id}
+                <Button glass type="button" variant="ghost" size="sm" key={id}
                   aria-pressed={statusFilter === id} onClick={() => setStatusFilter(id)}>
                   {label}
                 </Button>
@@ -300,7 +300,7 @@ export const DevProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId 
             </ul>
           )}
         </section>
-      </Card>
+      </SolidCard>
 
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}
         title={editingProject ? 'Editar Projeto de Código' : 'Novo Projeto de Código'}>

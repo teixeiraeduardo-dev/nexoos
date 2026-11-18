@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
+import { GlassPanel } from '../../components/glass/GlassPanel';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { AlertTriangle, ArrowRight, CheckCircle2, Circle, Clock, Flame, LoaderCircle, Plus } from 'lucide-react';
 import { localDate } from '../../lib/date';
 import { dashboardApi, habitsApi, tasksApi } from '../../lib/api';
 import type { DashboardData, Habit } from '../../types/lifeos';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
-import { Card } from '../../components/ui/Card';
+import { SolidCard } from '../../components/glass/SolidCard';
 import './DashboardView.css';
 
 interface DashboardViewProps {
@@ -16,6 +17,47 @@ interface TaskListProps {
   tasks: DashboardData['upcomingTasks'];
   overdue?: boolean;
   onToggle: (id: number) => void;
+}
+
+function MetricValue({ value, suffix = '', className }: { value: number; suffix?: string; className?: string }) {
+  const visual = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const node = visual.current;
+    const motion = window.matchMedia?.('(prefers-reduced-motion: no-preference)');
+    if (!node || !motion?.matches || !value) return;
+    const decimals = String(value).split('.')[1]?.length ?? 0;
+    let frame = 0;
+    const start = performance.now();
+    const finish = () => {
+      window.cancelAnimationFrame(frame);
+      node.dataset.value = `${value}${suffix}`;
+    };
+    const update = (time: number) => {
+      const progress = Math.min((time - start) / 480, 1);
+      if (progress >= 1) {
+        finish();
+        return;
+      }
+      node.dataset.value = `${(value * (1 - (1 - progress) ** 3)).toFixed(decimals)}${suffix}`;
+      frame = window.requestAnimationFrame(update);
+    };
+    motion.addEventListener('change', finish);
+    update(start);
+    return () => {
+      motion.removeEventListener('change', finish);
+      finish();
+    };
+  }, [value, suffix]);
+
+  return (
+    <strong className={className}>
+      <span className="life-dashboard-value">
+        <span>{value}{suffix}</span>
+        <span ref={visual} aria-hidden="true" data-value={`${value}${suffix}`} />
+      </span>
+    </strong>
+  );
 }
 
 function TaskList({ tasks, overdue, onToggle }: TaskListProps) {
@@ -92,10 +134,10 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
         <h2>Central de Produtividade</h2>
         {!isLoading && !error && data && (
           <div className="life-dashboard-actions">
-            <Button type="button" variant="secondary" size="sm" onClick={() => onNavigate('tasks')}>
+            <Button type="button" glass variant="secondary" size="sm" onClick={() => onNavigate('tasks')}>
               <Plus size={14} aria-hidden="true" /> Nova Tarefa
             </Button>
-            <Button type="button" variant="secondary" size="sm" onClick={() => onNavigate('projects')}>
+            <Button type="button" glass variant="secondary" size="sm" onClick={() => onNavigate('projects')}>
               <Plus size={14} aria-hidden="true" /> Novo Projeto
             </Button>
             <Button type="button" size="sm" onClick={() => onNavigate('weekly_review')}>
@@ -107,7 +149,7 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
 
       <div className="life-dashboard-body">
         {isLoading ? (
-          <Card className="life-dashboard-state">
+          <SolidCard className="life-dashboard-state">
             <div className="life-dashboard-status" role="status">
               <LoaderCircle size={20} className="life-dashboard-loader" aria-hidden="true" />
               <div>
@@ -118,9 +160,9 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
             <div className="life-dashboard-skeleton" aria-hidden="true">
               <span /><span /><span /><span />
             </div>
-          </Card>
+          </SolidCard>
         ) : (error || !data) ? (
-          <Card className="life-dashboard-state life-dashboard-error">
+          <SolidCard className="life-dashboard-state life-dashboard-error">
             <div className="life-dashboard-status" role="alert">
               <AlertTriangle size={20} aria-hidden="true" />
               <div>
@@ -129,14 +171,14 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
               </div>
             </div>
             <Button type="button" variant="secondary" onClick={fetchDashboard}>Tentar novamente</Button>
-          </Card>
+          </SolidCard>
         ) : (
           <>
-            <Card noPadding className="life-dashboard-overview">
+            <GlassPanel variant="soft" className="life-dashboard-overview">
               <dl className="life-dashboard-metrics" aria-label="Resumo do LifeOS">
                 <div>
                   <dt>Tarefas pendentes</dt>
-                  <dd><strong>{data.pendingTasks + data.inProgressTasks}</strong> <span>de {data.totalTasks} tarefas</span></dd>
+                  <dd><MetricValue value={data.pendingTasks + data.inProgressTasks} /> <span>de {data.totalTasks} tarefas</span></dd>
                   <dd className="life-dashboard-badges">
                     <Badge variant={data.completedTasks > 0 ? 'positive' : 'neutral'}>Concluídas: {data.completedTasks}</Badge>
                     {data.overdueTasks > 0 && <Badge variant="negative">Atrasadas: {data.overdueTasks}</Badge>}
@@ -144,23 +186,26 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
                 </div>
                 <div>
                   <dt>Projetos ativos</dt>
-                  <dd><strong>{data.activeProjects}</strong> <span>de {data.totalProjects} cadastrados</span></dd>
+                  <dd><MetricValue value={data.activeProjects} /> <span>de {data.totalProjects} cadastrados</span></dd>
                 </div>
                 <div>
                   <dt>Metas em andamento</dt>
-                  <dd><strong>{data.inProgressGoals}</strong> <span>de {data.totalGoals} objetivos</span></dd>
+                  <dd><MetricValue value={data.inProgressGoals} /> <span>de {data.totalGoals} objetivos</span></dd>
                   <dd><Badge>Alcançadas: {data.achievedGoals}</Badge></dd>
                 </div>
                 <div>
                   <dt>Consistência de hábitos</dt>
-                  <dd><strong className="life-dashboard-accent">{data.habitWeeklyRate}%</strong> <span>taxa semanal</span></dd>
+                  <dd><MetricValue value={data.habitWeeklyRate} suffix="%" className="life-dashboard-accent" /> <span>taxa semanal</span></dd>
+                  <dd className="life-dashboard-rate" aria-hidden="true">
+                    <span style={{ '--habit-rate': Math.max(0, Math.min(100, data.habitWeeklyRate)) / 100 } as CSSProperties} />
+                  </dd>
                   <dd>Hábitos monitorados diariamente: {data.activeHabits}</dd>
                 </div>
               </dl>
-            </Card>
+            </GlassPanel>
 
             <div className="life-dashboard-panels">
-              <Card noPadding>
+              <SolidCard noPadding>
                 <section aria-labelledby="life-dashboard-tasks">
                   <header className="life-dashboard-panel-heading">
                     <h3 id="life-dashboard-tasks"><Clock size={17} aria-hidden="true" /> Tarefas com prazo próximo</h3>
@@ -187,9 +232,9 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
                     </div>
                   )}
                 </section>
-              </Card>
+              </SolidCard>
 
-              <Card noPadding>
+              <SolidCard noPadding>
                 <section aria-labelledby="life-dashboard-habits">
                   <header className="life-dashboard-panel-heading">
                     <h3 id="life-dashboard-habits"><Flame size={17} aria-hidden="true" /> Check-in de hoje</h3>
@@ -224,7 +269,7 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
                     </div>
                   )}
                 </section>
-              </Card>
+              </SolidCard>
             </div>
           </>
         )}

@@ -3,7 +3,7 @@ import { AlertCircle, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
-import { Card } from '../../components/ui/Card';
+import { SolidCard } from '../../components/glass/SolidCard';
 import { Logo } from '../../components/ui/Logo';
 import { ApiError } from '../../types/auth';
 
@@ -62,8 +62,8 @@ export const LoginView: React.FC = () => {
           </p>
         </div>
 
-        {/* Card de Login */}
-        <Card variant="surface" style={{ padding: 'var(--space-6)' }}>
+        {/* SolidCard de Login */}
+        <SolidCard variant="surface" style={{ padding: 'var(--space-6)' }}>
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {errorMessage && (
               <div
@@ -122,7 +122,7 @@ export const LoginView: React.FC = () => {
           >
             Autenticação por Sessão Segura e Cookies HttpOnly
           </div>
-        </Card>
+        </SolidCard>
       </div>
     </div>
   );

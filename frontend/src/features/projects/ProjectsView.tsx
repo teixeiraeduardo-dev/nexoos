@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { projectsApi } from '../../lib/api';
 import { Project, ProjectRequest, ProjectStatus, Priority } from '../../types/lifeos';
-import { Card } from '../../components/ui/Card';
+import { SolidCard } from '../../components/glass/SolidCard';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -227,29 +227,17 @@ export const ProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
       </div>
 
       {/* Filtros */}
-      <Card variant="raised" style={{ padding: '12px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <SolidCard variant="raised" style={{ padding: '12px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
           <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', fontWeight: 600 }}>Status:</span>
           {['ALL', 'ACTIVE', 'PLANNING', 'ON_HOLD', 'COMPLETED'].map((st) => (
-            <button
-              key={st}
-              onClick={() => setStatusFilter(st)}
-              style={{
-                backgroundColor: statusFilter === st ? 'var(--raised)' : 'transparent',
-                color: statusFilter === st ? 'var(--accent)' : 'var(--text-muted)',
-                border: 'none',
-                borderRadius: 'var(--radius-sm)',
-                padding: '4px 10px',
-                fontSize: 'var(--fs-xs)',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
+            <Button glass type="button" variant="ghost" size="sm" key={st}
+              aria-pressed={statusFilter === st} onClick={() => setStatusFilter(st)}>
               {st === 'ALL' ? 'Todos' : st}
-            </button>
+            </Button>
           ))}
         </div>
-      </Card>
+      </SolidCard>
 
       {/* Grid de Projetos */}
       {isLoading ? (
@@ -257,7 +245,7 @@ export const ProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
           Carregando projetos...
         </div>
       ) : projects.length === 0 ? (
-        <Card style={{ textAlign: 'center', padding: '50px 20px' }}>
+        <SolidCard style={{ textAlign: 'center', padding: '50px 20px' }}>
           <FolderGit2 size={36} color="var(--accent)" style={{ marginBottom: '12px' }} />
           <h3 style={{ margin: '0 0 6px 0', color: 'var(--text)' }}>Nenhum projeto cadastrado</h3>
           <p style={{ margin: '0 0 16px 0', color: 'var(--text-muted)', fontSize: 'var(--fs-sm)' }}>
@@ -266,13 +254,13 @@ export const ProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
           <Button variant="primary" size="sm" onClick={handleOpenCreateModal}>
             <Plus size={14} style={{ marginRight: '6px' }} /> Criar Projeto
           </Button>
-        </Card>
+        </SolidCard>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {projects.map((proj) => {
             const isExpanded = expandedProjectId === proj.id;
             return (
-              <Card key={proj.id} variant="raised" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <SolidCard key={proj.id} variant="raised" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '16px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -486,7 +474,7 @@ export const ProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                     </div>
                   </div>
                 )}
-              </Card>
+              </SolidCard>
             );
           })}
         </div>

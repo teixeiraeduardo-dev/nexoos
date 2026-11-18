@@ -19,7 +19,7 @@ import {
 import { studyTracksApi, notesApi } from '../../lib/api';
 import { StudyTrack, StudyTrackRequest, StudyTrackStatus, StudyTrackStepRequest } from '../../types/devpilot';
 import { Note } from '../../types/notes';
-import { Card } from '../../components/ui/Card';
+import { SolidCard } from '../../components/glass/SolidCard';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -246,6 +246,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
               size={16}
               style={{
                 position: 'absolute',
+                zIndex: 1,
                 left: '12px',
                 top: '50%',
                 transform: 'translateY(-50%)',
@@ -253,7 +254,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
               }}
             />
             <Input
-              type="text"
+              type="search"
               placeholder="Buscar trilhas por nome, tecnologia, tópicos..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -263,24 +264,10 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
 
           <div style={{ display: 'flex', gap: '6px' }}>
             {['ALL', 'IN_PROGRESS', 'COMPLETED', 'PLANNED'].map((st) => (
-              <button
-                key={st}
-                onClick={() => setStatusFilter(st)}
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: 'var(--radius-sm)',
-                  border: '1px solid',
-                  borderColor: statusFilter === st ? 'var(--accent)' : 'var(--border)',
-                  backgroundColor: statusFilter === st ? 'var(--accent-dim)' : 'var(--surface)',
-                  color: statusFilter === st ? 'var(--accent-text)' : 'var(--text-muted)',
-                  fontSize: 'var(--fs-xs)',
-                  cursor: 'pointer',
-                  fontWeight: 600,
-                  transition: 'all 0.15s ease',
-                }}
-              >
+              <Button glass type="button" variant="ghost" size="sm" key={st}
+                aria-pressed={statusFilter === st} onClick={() => setStatusFilter(st)}>
                 {st === 'ALL' ? 'Todas' : st === 'IN_PROGRESS' ? 'Em Andamento' : st === 'COMPLETED' ? 'Concluídas' : 'Planejadas'}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -296,7 +283,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
           Carregando trilhas de estudo...
         </div>
       ) : tracks.length === 0 ? (
-        <Card style={{ padding: '48px 24px', textAlign: 'center', backgroundColor: 'var(--surface)' }}>
+        <SolidCard style={{ padding: '48px 24px', textAlign: 'center' }}>
           <GraduationCap size={40} style={{ color: 'var(--text-muted)', marginBottom: '12px' }} />
           <h3 style={{ color: 'var(--text)', fontSize: 'var(--fs-lg)', marginBottom: '8px' }}>
             Nenhuma trilha de estudo cadastrada
@@ -307,21 +294,21 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
           <Button variant="primary" onClick={handleOpenCreateTrack}>
             <Plus size={16} style={{ marginRight: '6px' }} /> Criar Primeira Trilha
           </Button>
-        </Card>
+        </SolidCard>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {tracks.map((track) => {
             const isExpanded = expandedTrackId === track.id;
 
             return (
-              <Card
+              <SolidCard
                 key={track.id}
                 style={{
                   padding: '20px',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '16px',
-                  borderLeft: track.status === 'COMPLETED' ? '3px solid #22c55e' : '3px solid var(--accent)',
+                  borderLeft: track.status === 'COMPLETED' ? '3px solid var(--positive)' : '3px solid var(--accent)',
                 }}
               >
                 {/* Track Header */}
@@ -398,7 +385,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                       style={{
                         height: '100%',
                         width: `${track.progressPercentage}%`,
-                        backgroundColor: track.status === 'COMPLETED' ? '#22c55e' : 'var(--accent)',
+                        backgroundColor: track.status === 'COMPLETED' ? 'var(--positive)' : 'var(--accent)',
                         borderRadius: 'var(--radius-full)',
                         transition: 'width 0.3s ease',
                       }}
@@ -442,9 +429,9 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                               gap: '12px',
                               padding: '10px 14px',
                               borderRadius: 'var(--radius-sm)',
-                              backgroundColor: st.completed ? 'rgba(34, 197, 94, 0.04)' : 'var(--ground)',
+                              backgroundColor: st.completed ? 'var(--positive-dim)' : 'var(--ground)',
                               border: '1px solid',
-                              borderColor: st.completed ? 'rgba(34, 197, 94, 0.2)' : 'var(--border)',
+                              borderColor: st.completed ? 'var(--positive)' : 'var(--border)',
                             }}
                           >
                             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', flex: 1 }}>
@@ -455,7 +442,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                                   border: 'none',
                                   cursor: 'pointer',
                                   padding: 0,
-                                  color: st.completed ? '#22c55e' : 'var(--text-muted)',
+                                  color: st.completed ? 'var(--positive)' : 'var(--text-muted)',
                                   marginTop: '2px',
                                 }}
                                 title="Alternar conclusão da etapa"
@@ -489,7 +476,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                                       rel="noreferrer"
                                       style={{
                                         fontSize: '11px',
-                                        color: '#38bdf8',
+                                        color: 'var(--info)',
                                         display: 'inline-flex',
                                         alignItems: 'center',
                                         gap: '4px',
@@ -532,7 +519,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                     )}
                   </div>
                 )}
-              </Card>
+              </SolidCard>
             );
           })}
         </div>
@@ -550,7 +537,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
               style={{
                 padding: '10px 14px',
                 borderRadius: 'var(--radius-sm)',
-                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                backgroundColor: 'var(--negative-dim)',
                 border: '1px solid var(--negative)',
                 color: 'var(--negative)',
                 fontSize: 'var(--fs-xs)',
@@ -671,7 +658,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
               style={{
                 padding: '10px 14px',
                 borderRadius: 'var(--radius-sm)',
-                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                backgroundColor: 'var(--negative-dim)',
                 border: '1px solid var(--negative)',
                 color: 'var(--negative)',
                 fontSize: 'var(--fs-xs)',

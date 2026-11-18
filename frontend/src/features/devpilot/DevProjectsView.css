@@ -50,14 +50,13 @@
 .dev-projects-controls { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border); }
 .dev-projects-filters { gap: var(--space-1); }
 .dev-projects-filters .nexoos-btn[aria-pressed="true"] {
-  background: var(--accent-dim);
   color: var(--accent-text);
-  box-shadow: inset 0 -2px var(--accent);
 }
 
 .dev-projects-search { position: relative; min-width: 0; }
 .dev-projects-search > svg {
   position: absolute;
+  z-index: 1;
   top: 50%;
   left: var(--space-3);
   transform: translateY(-50%);

@@ -17,6 +17,11 @@
   flex-wrap: wrap;
   justify-content: space-between;
   min-height: var(--control-lg);
+  transition: padding-inline-start var(--deck-drawer-duration, 0ms) var(--ease-accent);
+}
+
+.deck-sidebar[data-open="true"] ~ .deck-frame .life-dashboard-heading {
+  padding-inline-start: max(0px, calc(var(--deck-drawer) - var(--deck-rail)));
 }
 
 .life-dashboard-heading h2 {
@@ -26,8 +31,6 @@
 
 .life-dashboard-actions { flex-wrap: wrap; gap: var(--space-2); }
 .life-dashboard-body { display: grid; gap: var(--space-6); }
-
-.nexoos-card.life-dashboard-overview { border-top: 2px solid var(--accent); }
 
 .life-dashboard-metrics {
   display: grid;
@@ -61,6 +64,26 @@
 .life-dashboard-badges { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .life-dashboard-accent, .life-dashboard-metrics dd > .life-dashboard-accent { color: var(--accent-text); }
 .life-dashboard-overdue { color: var(--negative); }
+
+.life-dashboard-value {
+  display: inline-grid;
+}
+.life-dashboard-value > span { grid-area: 1 / 1; }
+.life-dashboard-value > span:first-child { opacity: 0; }
+.life-dashboard-value > [data-value]::after { content: attr(data-value); }
+.life-dashboard-rate {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--raised);
+}
+.life-dashboard-rate > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(var(--habit-rate));
+  transform-origin: left;
+}
 
 .life-dashboard-panels {
   display: grid;
@@ -156,6 +179,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .life-dashboard-rate > span { animation: life-dashboard-draw 480ms var(--ease-accent) both; }
+  @keyframes life-dashboard-draw { from { transform: scaleX(0); } }
   .life-dashboard-loader { animation: life-dashboard-spin var(--duration-spin) linear infinite; }
   @keyframes life-dashboard-spin { to { transform: rotate(1turn); } }
 }

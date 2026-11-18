@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { snippetsApi, devProjectsApi } from '../../lib/api';
 import { Snippet, SnippetRequest, DevProject } from '../../types/devpilot';
-import { Card } from '../../components/ui/Card';
+import { SolidCard } from '../../components/glass/SolidCard';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
@@ -181,6 +181,7 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
               size={16}
               style={{
                 position: 'absolute',
+                zIndex: 1,
                 left: '12px',
                 top: '50%',
                 transform: 'translateY(-50%)',
@@ -188,7 +189,7 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
               }}
             />
             <Input
-              type="text"
+              type="search"
               placeholder="Buscar em títulos, código, tags..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -226,40 +227,15 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
       {/* Language Filter Chips */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
         <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', marginRight: '6px' }}>Linguagem:</span>
-        <button
-          onClick={() => setLanguageFilter('ALL')}
-          style={{
-            padding: '4px 10px',
-            borderRadius: 'var(--radius-sm)',
-            border: '1px solid',
-            borderColor: languageFilter === 'ALL' ? 'var(--accent)' : 'var(--border)',
-            backgroundColor: languageFilter === 'ALL' ? 'var(--accent-dim)' : 'var(--surface)',
-            color: languageFilter === 'ALL' ? 'var(--accent-text)' : 'var(--text-muted)',
-            fontSize: '11px',
-            cursor: 'pointer',
-            fontWeight: 600,
-          }}
-        >
+        <Button glass type="button" variant="ghost" size="sm"
+          aria-pressed={languageFilter === 'ALL'} onClick={() => setLanguageFilter('ALL')}>
           Todas
-        </button>
+        </Button>
         {availableLanguages.map((lang) => (
-          <button
-            key={lang}
-            onClick={() => setLanguageFilter(lang)}
-            style={{
-              padding: '4px 10px',
-              borderRadius: 'var(--radius-sm)',
-              border: '1px solid',
-              borderColor: languageFilter === lang ? 'var(--accent)' : 'var(--border)',
-              backgroundColor: languageFilter === lang ? 'var(--accent-dim)' : 'var(--surface)',
-              color: languageFilter === lang ? 'var(--accent-text)' : 'var(--text-muted)',
-              fontSize: '11px',
-              cursor: 'pointer',
-              fontWeight: 600,
-            }}
-          >
+          <Button glass={availableLanguages.length <= 8 || languageFilter === lang} type="button" variant="ghost" size="sm" key={lang}
+            aria-pressed={languageFilter === lang} onClick={() => setLanguageFilter(lang)}>
             {lang}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -269,7 +245,7 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
           Carregando snippets...
         </div>
       ) : snippets.length === 0 ? (
-        <Card style={{ padding: '48px 24px', textAlign: 'center', backgroundColor: 'var(--surface)' }}>
+        <SolidCard style={{ padding: '48px 24px', textAlign: 'center' }}>
           <Code2 size={40} style={{ color: 'var(--text-muted)', marginBottom: '12px' }} />
           <h3 style={{ color: 'var(--text)', fontSize: 'var(--fs-lg)', marginBottom: '8px' }}>
             Nenhum snippet encontrado
@@ -280,7 +256,7 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
           <Button variant="primary" onClick={handleOpenCreateModal}>
             <Plus size={16} style={{ marginRight: '6px' }} /> Criar Primeiro Snippet
           </Button>
-        </Card>
+        </SolidCard>
       ) : (
         <div
           style={{
@@ -290,7 +266,7 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
           }}
         >
           {snippets.map((snip) => (
-            <Card
+            <SolidCard
               key={snip.id}
               style={{
                 display: 'flex',
@@ -369,11 +345,8 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                   </p>
                 )}
 
-                {/* Code Window */}
-                <div
+                <SolidCard as="pre" variant="nested"
                   style={{
-                    backgroundColor: 'var(--ground)',
-                    border: '1px solid var(--border)',
                     borderRadius: 'var(--radius-sm)',
                     padding: '12px',
                     fontFamily: 'Consolas, Monaco, monospace',
@@ -386,7 +359,7 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                   }}
                 >
                   <code>{snip.codeContent}</code>
-                </div>
+                </SolidCard>
               </div>
 
               {/* Tags Footer */}
@@ -410,7 +383,7 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                   ))}
                 </div>
               )}
-            </Card>
+            </SolidCard>
           ))}
         </div>
       )}
@@ -427,7 +400,7 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
               style={{
                 padding: '10px 14px',
                 borderRadius: 'var(--radius-sm)',
-                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                backgroundColor: 'var(--negative-dim)',
                 border: '1px solid var(--negative)',
                 color: 'var(--negative)',
                 fontSize: 'var(--fs-xs)',

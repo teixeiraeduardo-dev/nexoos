@@ -1,3 +1,4 @@
+import { GlassPanel } from '../../components/glass/GlassPanel';
 import { useOpenRecord } from '../../lib/useOpenRecord';
 import React, { useEffect, useState, useMemo } from 'react';
 import {
@@ -28,7 +29,7 @@ import { Task, Project, Goal } from '../../types/lifeos';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Badge } from '../../components/ui/Badge';
-import { Card } from '../../components/ui/Card';
+import { SolidCard } from '../../components/glass/SolidCard';
 import './NotesView.css';
 
 type ViewFilter = 'ALL' | 'FAVORITES' | 'ARCHIVED';
@@ -306,7 +307,7 @@ export const NotesView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
 
   return (
     <div className="second-brain">
-      <Card noPadding className="second-brain-library">
+      <SolidCard noPadding className="second-brain-library">
         <section aria-labelledby="second-brain-library" className="second-brain-library-content">
           <header className="second-brain-library-header">
             <h2 id="second-brain-library">Biblioteca</h2>
@@ -319,16 +320,16 @@ export const NotesView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
             event.preventDefault();
             fetchNotes();
           }}>
-            <Input aria-label="Buscar em títulos e notas" placeholder="Buscar em títulos e notas..."
+            <Input aria-label="Buscar em títulos e notas" type="search" placeholder="Buscar em títulos e notas..."
               value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} />
-            <Button type="submit" variant="secondary" size="sm" aria-label="Buscar notas">
+            <Button glass type="submit" variant="secondary" size="sm" aria-label="Buscar notas">
               <Search size={16} aria-hidden="true" />
             </Button>
           </form>
 
           <div className="second-brain-filters" role="group" aria-label="Filtrar notas">
             {noteFilters.map(({ id, label, icon: Icon }) => (
-              <Button type="button" variant="ghost" size="sm" key={id}
+              <Button glass type="button" variant="ghost" size="sm" key={id}
                 aria-label={id === 'ALL' ? 'Todas as Notas' : undefined}
                 aria-pressed={activeFilter === id && !selectedTag}
                 onClick={() => { setActiveFilter(id); setSelectedTag(null); }}>
@@ -344,7 +345,7 @@ export const NotesView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
             <div className="second-brain-chips">
               {availableTags.length === 0 && <p>Nenhuma tag cadastrada ainda.</p>}
               {availableTags.map(tag => (
-                <Button type="button" variant="ghost" size="sm" key={tag} aria-pressed={selectedTag === tag}
+                <Button glass={availableTags.length <= 8 || selectedTag === tag} type="button" variant="ghost" size="sm" key={tag} aria-pressed={selectedTag === tag}
                   onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}>
                   #{tag}
                 </Button>
@@ -402,9 +403,9 @@ export const NotesView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
             )}
           </div>
         </section>
-      </Card>
+      </SolidCard>
 
-      <Card noPadding className="second-brain-reader">
+      <SolidCard noPadding className="second-brain-reader">
         <section aria-label="Leitor e editor de notas" className="second-brain-reader-content">
           {(selectedNote || isEditing) && (
             <header className="second-brain-toolbar">
@@ -455,9 +456,9 @@ export const NotesView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
           )}
 
           {createdTaskNotice && (
-            <div className="second-brain-notice" role="status">
+            <GlassPanel className="glass-toast second-brain-notice" role="status">
               <CheckSquare size={15} aria-hidden="true" /> {createdTaskNotice}
-            </div>
+            </GlassPanel>
           )}
           {errorMessage && (
             <div className="second-brain-notice second-brain-notice-error" role="alert">
@@ -574,7 +575,7 @@ export const NotesView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
             </div>
           )}
         </section>
-      </Card>
+      </SolidCard>
     </div>
   );
 };
