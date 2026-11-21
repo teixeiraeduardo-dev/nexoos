@@ -85,7 +85,7 @@ export function Shell({ currentTab, onTabChange, children }: ShellProps) {
   return (
     <div className="deck" data-module={activeModule.id}>
       <div className="glass-depth" aria-hidden="true" />
-      <GlassPanel as="aside" className="deck-sidebar" ref={sidebar} data-open={expanded} refraction={expanded}
+      <GlassPanel as="aside" className="deck-sidebar" ref={sidebar} data-open={expanded}
         onFocus={event => setKeyboardExpanded(event.target.matches(':focus-visible'))}
         onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setKeyboardExpanded(false); }}
         onPointerEnter={event => scheduleSidebar(true, event)}
@@ -106,7 +106,7 @@ export function Shell({ currentTab, onTabChange, children }: ShellProps) {
             const ModuleIcon = module.icon;
             return (
               <div className="deck-module" data-active={active} key={module.id}>
-                <GlassButton glass={active && !expanded} variant="ghost" type="button" className="deck-module-button" aria-current={active ? 'true' : undefined}
+                <GlassButton glass={active} variant="ghost" type="button" className="deck-module-button" aria-current={active ? 'true' : undefined}
                   aria-label={module.label}
                   onClick={event => navigate(module.views[0].id, undefined, event)}>
                   <ModuleIcon size={18} aria-hidden="true" />
@@ -140,7 +140,7 @@ export function Shell({ currentTab, onTabChange, children }: ShellProps) {
       </GlassPanel>
 
       <div className="deck-frame">
-        <GlassPanel as="header" className="deck-header" refraction>
+        <GlassPanel as="header" className="deck-header">
           <div className="deck-breadcrumb">
             <span>{activeModule.label}</span>
             <ChevronRight size={14} aria-hidden="true" />

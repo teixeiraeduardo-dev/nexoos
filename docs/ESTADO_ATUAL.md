@@ -2,6 +2,10 @@
 
 Atualizado em 18/11/2026. Branch `dev/finalizacao`.
 
+## Revisão do vidro Oceano em 21/11/2026
+
+Filtro SVG único, material compartilhado e fundo Oceano. Build do frontend aprovado. Edge a 1366 × 768 com API simulada: contraste mínimo amostrado de 4,86:1 nos três módulos, 4.372 pixels diferentes no ensaio de refração e p95 de 16,8 a 17,0 ms na rolagem de 120 tarefas. Capturas locais em `tmp/lens-*.png`. O frontend não define script de lint. O Biome avulso apontou 12 erros já presentes nos arquivos examinados e nenhum novo.
+
 ## Liquid Glass no Command Deck
 
 - Materiais centralizados em `frontend/src/styles/glass.css` e `components/glass/`. As 12 telas herdam o fundo Oceano, o acento e as superfícies do Shell. Cards de leitura e formulários são opacos. O Dashboard usa vidro suave nas métricas, com vidro forte nos overlays. O cabeçalho e o título do Dashboard acompanham a abertura da sidebar.

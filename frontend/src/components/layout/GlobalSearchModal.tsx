@@ -151,10 +151,10 @@ export function GlobalSearchModal({ isOpen, onClose, onNavigate, actions = [] }:
   const remotePending = Boolean(term && remote?.term !== term);
   return (
     <GlassModal className="deck-palette" ref={dialogRef} onClose={onClose}
-      aria-label="Pesquisa global" refraction={false}>
+      aria-label="Pesquisa global">
         <div className="deck-query">
           <Search size={20} aria-hidden="true" />
-          <input data-glass="soft" ref={inputRef} role="combobox" aria-label="Pesquisar" aria-controls={listId}
+          <input className="lg lg--pill" data-glass="soft" ref={inputRef} role="combobox" aria-label="Pesquisar" aria-controls={listId}
             aria-expanded="true" aria-autocomplete="list" aria-activedescendant={selected && optionId(selected)}
             maxLength={200} placeholder="Pesquisar em tarefas, notas, projetos e comandos"
             value={query} onChange={event => updateQuery(event.target.value)} onKeyDown={handleKeyDown} />

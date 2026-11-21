@@ -5,5 +5,5 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 export function Badge({ variant = 'neutral', className = '', ...props }: BadgeProps) {
-  return <span {...props} className={`nexoos-badge ${className}`} data-variant={variant} />;
+  return <span {...props} className={`lg lg--pill nexoos-badge ${className}`} data-variant={variant} />;
 }

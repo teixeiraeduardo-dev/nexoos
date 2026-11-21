@@ -24,7 +24,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           data-glass={props.type === 'search' ? 'soft' : undefined}
           id={inputId}
           ref={ref}
-          className={`nexoos-input ${className}`}
+          className={`${props.type === 'search' ? 'lg lg--pill ' : ''}nexoos-input ${className}`}
           aria-invalid={error ? true : invalid}
           aria-describedby={[describedBy, messageId].filter(Boolean).join(' ') || undefined}
         />

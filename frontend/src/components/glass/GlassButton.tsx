@@ -13,7 +13,7 @@ export const GlassButton = forwardRef<HTMLButtonElement, GlassButtonProps>(
     <button
       {...props}
       ref={ref}
-      className={`nexoos-btn ${className}`}
+      className={`lg lg--pill nexoos-btn ${className}`}
       data-variant={variant}
       data-glass={glass ? 'soft' : undefined}
       data-size={size}

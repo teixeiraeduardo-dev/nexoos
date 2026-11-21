@@ -1,136 +1,125 @@
-/* Oceano materials. Opaque reading surfaces share the shell's accent and stay unfiltered. */
-.deck {
-  background: #11151b;
-  isolation: isolate;
-}
-
-.glass-depth {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: clip;
-  pointer-events: none;
-}
-
+/* Oceano: the colored folds sit behind the glass, never over its text. */
+.deck { isolation: isolate; background: var(--ground); }
+.glass-depth { position: absolute; inset: 0; z-index: -1; overflow: clip; pointer-events: none; }
 .glass-depth::before {
-  position: absolute;
-  inset: -5%;
-  background:
-    radial-gradient(ellipse 52% 65% at 19% 21%, color-mix(in srgb, var(--accent) 36%, transparent), transparent 75%), /* taste-skill-ignore: required Oceano backdrop. */
-    radial-gradient(ellipse 60% 55% at 86% 8%, color-mix(in srgb, var(--accent) 20%, var(--module-brain) 22%), transparent 73%), /* taste-skill-ignore: required Oceano backdrop. */
-    radial-gradient(ellipse 57% 66% at 64% 90%, color-mix(in srgb, var(--accent) 16%, var(--module-dev) 15%), transparent 75%); /* taste-skill-ignore: required Oceano backdrop. */
   content: '';
+  position: absolute;
+  inset: -7%;
+  background:
+    radial-gradient(ellipse 68% 100% at 10% -48%, transparent 72%, rgb(131 212 255 / 15%) 77%, transparent 80%),
+    radial-gradient(ellipse 64% 95% at 92% 130%, transparent 70%, rgb(113 143 238 / 12%) 75%, transparent 80%),
+    radial-gradient(ellipse 56% 72% at 7% 8%, color-mix(in srgb, var(--module-life) 36%, transparent), transparent 78%),
+    radial-gradient(ellipse 62% 65% at 63% -4%, color-mix(in srgb, var(--module-brain) 50%, transparent), transparent 82%),
+    radial-gradient(ellipse 57% 84% at 101% 78%, color-mix(in srgb, var(--module-dev) 36%, transparent), transparent 80%);
 }
-
 @media (prefers-reduced-motion: no-preference) {
-  .glass-depth::before { animation: glass-drift 28s ease-in-out infinite alternate; }
-  @keyframes glass-drift { to { transform: translate(3%, -2%) scale(1.04); } }
+  .deck:not(:has(.lg--dense:nth-child(n + 12))) .glass-depth::before { animation: glass-drift 84s ease-in-out infinite alternate; }
+  @keyframes glass-drift { to { transform: translate(2%, -2%); } }
 }
 
 :root {
-  --glass-scrim: rgb(5 7 12 / 44%);
-  --glass-strong-filter: blur(14px) saturate(1.35);
-  --glass-soft-filter: blur(6px) saturate(1.16);
-}
-
-/* Resolve accent-dependent colors where the module's --accent is in scope. */
-:where([data-glass], .nexoos-card, select) {
-  --glass-strong: rgb(20 25 34 / 86%);
-  --glass-soft: rgb(22 27 36 / 78%);
-  --surface-solid: var(--surface);
+  --glass-filter: blur(8px) saturate(1.65) brightness(1.05);
+  --glass-strong-filter: var(--glass-filter);
+  --glass-strong: rgb(23 33 49 / 95%);
   --glass-edge: var(--border-control);
-  --glass-rim: rgb(255 255 255 / 16%);
-  --glass-primary: var(--glass-soft);
+  --glass-rim: rgb(236 248 255 / 42%);
 }
+:root:has(.glass-filter-defs[data-lens]) { --glass-filter: url("#lg-refract") blur(8px) saturate(1.65) brightness(1.05); }
+.glass-filter-defs { position: absolute; overflow: hidden; pointer-events: none; }
 
-@supports (color: color-mix(in srgb, black, white)) {
-  :where([data-glass], .nexoos-card, select) {
-    --glass-strong: color-mix(in srgb, color-mix(in srgb, #151b24 94%, var(--accent)) 84%, transparent);
-    --glass-soft: color-mix(in srgb, color-mix(in srgb, #151b24 91%, var(--accent)) 71%, transparent);
-    --glass-primary: color-mix(in srgb, color-mix(in srgb, #151b24 79%, var(--accent)) 90%, transparent);
-    --surface-solid: color-mix(in srgb, var(--accent) 3%, var(--surface));
-    --glass-edge: color-mix(in srgb, var(--accent) 29%, rgb(193 207 228 / 36%));
-    --glass-rim: color-mix(in srgb, var(--accent) 18%, rgb(234 244 255 / 34%));
-  }
-}
-
-[data-glass="strong"] {
-  --glass-fill: var(--glass-strong);
-  --glass-blur: var(--glass-strong-filter);
-  --glass-shadow: 0 8px 26px rgb(4 8 16 / 28%);
-}
-
-[data-glass="soft"] {
-  --glass-fill: var(--glass-soft);
-  --glass-blur: var(--glass-soft-filter);
-}
-
-[data-glass="soft"][data-variant="primary"] { --glass-fill: var(--glass-primary); }
-
-[data-glass]:not(:disabled) {
+:where(.lg) { position: relative; }
+.lg:not(:disabled) {
+  --glass-base: rgb(10 20 36 / 36%);
+  --glass-light: rgb(242 251 255 / 12%);
+  --glass-edge: color-mix(in srgb, var(--accent) 16%, rgb(217 242 255 / 28%));
+  --glass-rim: color-mix(in srgb, var(--accent) 13%, rgb(246 253 255 / 78%));
+  background: linear-gradient(147deg, var(--glass-light), transparent 42%, rgb(210 239 255 / 4%)), var(--glass-base);
   border: 1px solid var(--glass-edge);
-  background: var(--glass-fill);
-  box-shadow: inset 0 1px var(--glass-rim), var(--glass-shadow, 0 0 transparent);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+  border-radius: var(--glass-radius, 22px);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 28%), inset 0 -2px 3px rgb(2 8 20 / 36%),
+    inset 0 0 16px rgb(224 247 255 / 4%), var(--glass-shadow, 0 8px 26px rgb(1 7 15 / 23%));
+  text-shadow: 0 1px 2px rgb(0 6 14 / 32%);
 }
-
-[data-glass]:not(:disabled)[data-variant="primary"] { color: var(--text); }
-
-button[data-glass]:is(:hover, [aria-pressed="true"]):not(:disabled) {
-  border-color: var(--accent-hover);
+.lg:not(:disabled)::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 40% 3px at 23% 0%, rgb(255 255 255 / 67%), transparent),
+    linear-gradient(142deg, var(--glass-rim), transparent 40%, rgb(215 238 255 / 24%) 72%, transparent 98%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.lg:not(:disabled) {
+  -webkit-backdrop-filter: blur(10px) saturate(1.65) brightness(1.05);
+  backdrop-filter: var(--glass-filter);
+}
+.lg.lg--pill { --glass-radius: var(--radius-full); --glass-shadow: 0 2px 6px rgb(0 6 16 / 20%); }
+.lg.lg--dense, .lg.glass-dialog, .lg.feedback-toast, .lg.nexoos-tooltip, .lg.glass-toast {
+  --glass-base: rgb(14 22 34 / 76%);
+}
+.lg.lg--dense { --glass-light: rgb(220 244 255 / 8%); --glass-radius: 18px; }
+.lg.glass-dialog { --glass-base: rgb(18 29 46 / 55%); }
+.lg:is(.feedback-toast, .nexoos-tooltip, .glass-toast) { --glass-radius: var(--radius-lg); }
+.lg.nexoos-badge { --glass-base: var(--badge-background, var(--raised)); --glass-light: rgb(255 255 255 / 5%); }
+.lg[data-variant="danger"] { --glass-base: var(--negative-dim); }
+.lg:is([data-variant="primary"], [aria-current], [aria-pressed="true"]) {
+  --glass-base: color-mix(in srgb, var(--accent) 20%, rgb(11 20 35 / 64%));
   color: var(--text);
 }
 
-.glass-panel { border-radius: var(--radius-md); }
+.lg.nexoos-btn:not(:disabled):not([data-variant="danger"]) { color: var(--text); }
+.lg:is(.deck-module-button,.deck-view-button):not([aria-current]) { background: transparent; border-color: transparent; box-shadow: none; }
+.lg:is(.deck-module-button,.deck-view-button):not([aria-current])::before { content: none; }
+.deck .lg.deck-sidebar { border-radius: 0 22px 22px 0; }
+.deck .lg.deck-header { border-radius: 20px; }
+.lg input::placeholder, input.lg::placeholder { color: var(--text-muted); }
 
-/* The isolated, clipped effect layer keeps refraction behind interactive content. */
-[data-glass][data-glass-lens] {
-  position: relative;
-  isolation: isolate;
-  background: transparent;
+/* Keep scrolling rows inexpensive; their parent carries the optical detail. */
+.lg--dense .lg--pill, .lg.nexoos-badge {
+  --glass-shadow: 0 0 transparent;
+  box-shadow: inset 0 1px rgb(238 247 255 / 12%);
+}
+.lg--dense .lg--pill::before, .lg.nexoos-badge::before { content: none; }
+.lg--dense ~ .lg--dense { --glass-shadow: 0 2px 8px rgb(0 7 17 / 18%); }
+.lg--dense ~ .lg--dense::before { content: none; }
+.lg.feedback-toast { border-inline-start: 3px solid var(--accent); }
+.lg.feedback-toast[data-kind="error"] { border-inline-start-color: var(--negative); }
+.lg.feedback-toast[data-kind="warning"] { border-inline-start-color: var(--warning); }
+.lg.feedback-toast[data-kind="success"] { border-inline-start-color: var(--positive); }
+/* Nested controls and repeated cards borrow the container's backdrop. */
+.lg .lg, .lg--dense, .lg.nexoos-badge {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+@media (hover: hover) {
+  .lg--pill:is(button, input):hover:not(:disabled) {
+    --glass-light: rgb(240 249 255 / 18%);
+    border-color: var(--glass-rim);
+    translate: 0 -1px;
+  }
+}
+button.lg--pill, input.lg--pill { transition: translate var(--transition-normal), border-color var(--transition-normal); }
+
+.glass-overlay {
+  position: fixed; inset: 0; z-index: 110;
+  display: grid; place-items: center; padding: var(--space-4);
+  background: rgb(4 9 18 / 46%);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+body:has(.glass-overlay) .deck :is(.lg, .lg[data-glass]):not(.glass-overlay *, .feedback-toast, .nexoos-tooltip) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-
-[data-glass-lens]::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  isolation: isolate;
-  border-radius: inherit;
-  pointer-events: none;
-  background: var(--glass-fill);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  content: '';
-}
-
-[data-glass-lens][data-refracting]::before {
-  backdrop-filter: var(--glass-refraction) var(--glass-blur);
-}
-
-.glass-filter-defs { position: absolute; overflow: hidden; pointer-events: none; }
-
-.glass-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 110;
-  display: grid;
-  place-items: center;
-  padding: var(--space-4);
-  background: var(--glass-scrim);
-}
-
 .glass-dialog { min-width: 0; overflow: hidden; }
-
 .glass-toast {
-  position: fixed;
-  inset: auto var(--space-4) var(--space-4) auto;
-  z-index: 25;
-  max-width: min(28rem, calc(100% - 6rem));
-  padding: var(--space-3) var(--space-4);
-  font-size: var(--fs-sm);
+  position: fixed; inset: auto var(--space-4) var(--space-4) auto; z-index: 25;
+  max-width: min(28rem, calc(100% - 6rem)); padding: var(--space-3) var(--space-4); font-size: var(--fs-sm);
 }
 
 @supports (appearance: base-select) and selector(::picker(select)) {
@@ -152,14 +141,10 @@ button[data-glass]:is(:hover, [aria-pressed="true"]):not(:disabled) {
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  :where([data-glass], select) {
-    --glass-strong: var(--surface);
-    --glass-soft: var(--raised);
-    --glass-primary: color-mix(in srgb, var(--accent) 16%, var(--surface));
-    --glass-strong-filter: none;
-    --glass-soft-filter: none;
-  }
-
-  [data-glass-lens][data-refracting]::before { backdrop-filter: none; }
+  .lg:not(:disabled) { background: var(--surface); --glass-strong-filter: none; }
+  .lg, .glass-overlay { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .glass-depth { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lg--pill:is(button, input):hover:not(:disabled) { translate: none; }
 }
