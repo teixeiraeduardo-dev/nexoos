@@ -1,5 +1,10 @@
+import { formatDay } from '../../lib/date';
+import { priorityLabel, statusLabel } from '../../lib/labels';
 import { useOpenRecord } from '../../lib/useOpenRecord';
 import React, { useEffect, useState } from 'react';
+import { useConfirm } from '../../components/feedback/ConfirmProvider';
+import { SkeletonList, useDelayedLoading } from '../../components/feedback/Skeleton';
+import { useToast } from '../../components/feedback/ToastProvider';
 import {
   CheckSquare,
   Plus,
@@ -29,10 +34,13 @@ import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 
 export const TasksView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
+  const confirm = useConfirm();
+  const toast = useToast();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [goals, setGoals] = useState<Goal[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const showSkeleton = useDelayedLoading(isLoading);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [priorityFilter, setPriorityFilter] = useState<string>('ALL');
@@ -133,8 +141,10 @@ export const TasksView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
 
       if (editingTask) {
         await tasksApi.update(editingTask.id, payload);
+        toast.success('Tarefa atualizada.');
       } else {
         await tasksApi.create(payload);
+        toast.success('Tarefa criada.');
       }
       setIsModalOpen(false);
       fetchTasks();
@@ -149,16 +159,18 @@ export const TasksView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
     try {
       await tasksApi.toggleComplete(id);
       fetchTasks();
+      toast.info('Tarefa atualizada.', { action: { label: 'Desfazer', onClick: () => { void tasksApi.toggleComplete(id).then(fetchTasks); } } });
     } catch (err: any) {
       console.error('Falha ao alternar tarefa:', err);
     }
   };
 
   const handleDeleteTask = async (id: number) => {
-    if (window.confirm('Tem certeza que deseja excluir esta tarefa?')) {
+    if (await confirm({ title: 'Tem certeza que deseja excluir esta tarefa?', variant: 'danger' })) {
       try {
         await tasksApi.delete(id);
         fetchTasks();
+        toast.success('Tarefa excluída.');
       } catch (err: any) {
         console.error('Falha ao excluir tarefa:', err);
       }
@@ -276,11 +288,9 @@ export const TasksView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
 
       {/* Lista de Tarefas */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-        {isLoading ? (
-          <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-            Carregando tarefas...
-          </div>
-        ) : tasks.length === 0 ? (
+        {isLoading ? showSkeleton ? (
+          <SkeletonList rows={6} />
+        ) : null : tasks.length === 0 ? (
           <SolidCard style={{ textAlign: 'center', padding: '50px 20px' }}>
             <CheckSquare size={36} color="var(--accent)" style={{ marginBottom: '12px' }} />
             <h3 style={{ margin: '0 0 6px 0', color: 'var(--text)' }}>Nenhuma tarefa encontrada</h3>
@@ -307,11 +317,13 @@ export const TasksView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  padding: '14px 18px',
+                  flexWrap: 'wrap',
+                  gap: '8px 16px',
+                  padding: '12px 14px 12px 18px',
                 }}
               >
                 {/* Lado Esquerdo: Checkbox + Título + Vínculos */}
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px', flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px', flex: '1 1 14rem', minWidth: 0 }}>
                   <button
                     onClick={() => handleToggleComplete(task.id)}
                     style={{
@@ -363,7 +375,7 @@ export const TasksView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
                       {task.projectName && (
                         <span
                           style={{
-                            fontSize: '11px',
+                            fontSize: 'var(--fs-xs)',
                             color: 'var(--info)',
                             backgroundColor: 'var(--info-dim)',
                             padding: '1px 6px',
@@ -380,7 +392,7 @@ export const TasksView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
                       {task.goalTitle && (
                         <span
                           style={{
-                            fontSize: '11px',
+                            fontSize: 'var(--fs-xs)',
                             color: 'var(--warning)',
                             backgroundColor: 'var(--warning-dim)',
                             padding: '1px 6px',
@@ -398,19 +410,19 @@ export const TasksView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
                 </div>
 
                 {/* Lado Direito: Badges + Ações */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0, marginLeft: '16px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginLeft: 'auto' }}>
                   <Badge variant={getPriorityBadgeVariant(task.priority)}>
-                    {task.priority}
+                    {priorityLabel(task.priority)}
                   </Badge>
 
                   <Badge variant={getStatusBadgeVariant(task.status)}>
-                    {task.status}
+                    {statusLabel(task.status)}
                   </Badge>
 
                   {task.dueDate && (
                     <Badge variant={isOverdue ? 'negative' : 'neutral'} style={{ display: 'flex', gap: '4px' }}>
                       <Clock size={11} />
-                      {task.dueDate}
+                      {formatDay(task.dueDate)}
                     </Badge>
                   )}
 
@@ -418,16 +430,7 @@ export const TasksView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
                     <button
                       onClick={() => handleOpenEditModal(task)}
                       title="Editar Tarefa"
-                      style={{
-                        background: 'transparent',
-                        border: 'none',
-                        color: 'var(--text-muted)',
-                        cursor: 'pointer',
-                        padding: '6px',
-                        borderRadius: 'var(--radius-xs)',
-                      }}
-                      onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--text)')}
-                      onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
+                      className="nexoos-icon-button"
                     >
                       <Edit2 size={15} />
                     </button>
@@ -435,16 +438,7 @@ export const TasksView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
                     <button
                       onClick={() => handleDeleteTask(task.id)}
                       title="Excluir Tarefa"
-                      style={{
-                        background: 'transparent',
-                        border: 'none',
-                        color: 'var(--text-muted)',
-                        cursor: 'pointer',
-                        padding: '6px',
-                        borderRadius: 'var(--radius-xs)',
-                      }}
-                      onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--negative)')}
-                      onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
+                      className="nexoos-icon-button" data-danger
                     >
                       <Trash2 size={15} />
                     </button>

@@ -1,5 +1,7 @@
 import { useOpenRecord } from '../../lib/useOpenRecord';
 import React, { useEffect, useState } from 'react';
+import { useConfirm } from '../../components/feedback/ConfirmProvider';
+import { useToast } from '../../components/feedback/ToastProvider';
 import {
   Terminal,
   Plus,
@@ -34,6 +36,8 @@ const projectStatuses: Record<DevProjectStatus, string> = {
 };
 
 export const DevProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
+  const confirm = useConfirm();
+  const toast = useToast();
   const [projects, setProjects] = useState<DevProject[]>([]);
   const [lifeOsProjects, setLifeOsProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -146,12 +150,13 @@ export const DevProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId 
   };
 
   const handleDelete = async (id: number) => {
-    if (window.confirm('Tem certeza de que deseja excluir este projeto de desenvolvimento? As sessões associadas serão removidas.')) {
+    if (await confirm({ title: 'Tem certeza de que deseja excluir este projeto de desenvolvimento? As sessões associadas serão removidas.', variant: 'danger' })) {
       try {
         await devProjectsApi.delete(id);
         fetchProjects();
+        toast.success('Projeto excluído.');
       } catch (err: any) {
-        alert(err.message || 'Falha ao excluir projeto.');
+        toast.error('Falha ao excluir projeto.');
       }
     }
   };

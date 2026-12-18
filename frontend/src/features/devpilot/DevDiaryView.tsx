@@ -1,6 +1,8 @@
 import { useOpenRecord } from '../../lib/useOpenRecord';
-import { localDate } from '../../lib/date';
+import { formatDay, localDate } from '../../lib/date';
 import React, { useEffect, useState } from 'react';
+import { useConfirm } from '../../components/feedback/ConfirmProvider';
+import { useToast } from '../../components/feedback/ToastProvider';
 import {
   BookOpen,
   Plus,
@@ -20,6 +22,8 @@ import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 
 export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
+  const confirm = useConfirm();
+  const toast = useToast();
   const [sessions, setSessions] = useState<DevSession[]>([]);
   const [projects, setProjects] = useState<DevProject[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -129,12 +133,13 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
   };
 
   const handleDelete = async (id: number) => {
-    if (window.confirm('Tem certeza de que deseja excluir esta sessão do diário?')) {
+    if (await confirm({ title: 'Tem certeza de que deseja excluir esta sessão do diário?', variant: 'danger' })) {
       try {
         await devSessionsApi.delete(id);
         fetchSessions();
+        toast.success('Sessão excluída.');
       } catch (err: any) {
-        alert(err.message || 'Falha ao excluir sessão.');
+        toast.error('Falha ao excluir sessão.');
       }
     }
   };
@@ -304,7 +309,6 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '12px',
-                borderLeft: '3px solid var(--accent)',
               }}
             >
               <div
@@ -338,7 +342,7 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                       gap: '4px',
                     }}
                   >
-                    <Calendar size={13} /> {s.sessionDate}
+                    <Calendar size={13} /> {formatDay(s.sessionDate)}
                   </span>
                   <span
                     style={{
@@ -384,7 +388,7 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                     <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
                       <AlertCircle size={15} style={{ color: 'var(--warning)', flexShrink: 0, marginTop: '2px' }} />
                       <div>
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>Desafios Encontrados</div>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', fontWeight: 600 }}>Desafios Encontrados</div>
                         <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>{s.challenges}</div>
                       </div>
                     </div>
@@ -394,7 +398,7 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                     <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
                       <ArrowRightCircle size={15} style={{ color: 'var(--info)', flexShrink: 0, marginTop: '2px' }} />
                       <div>
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>Próximos Passos</div>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', fontWeight: 600 }}>Próximos Passos</div>
                         <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>{s.nextSteps}</div>
                       </div>
                     </div>

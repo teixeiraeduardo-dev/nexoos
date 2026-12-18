@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
-import { ShieldCheck, AlertCircle, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
-import { SolidCard } from '../../components/glass/SolidCard';
-import { Logo } from '../../components/ui/Logo';
 import { ApiError } from '../../types/auth';
+import { AuthScreen, rememberProvider } from './AuthScreen';
+
+const emailPattern = /^[a-z0-9_.+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
 
 export const SetupView: React.FC = () => {
   const { setup } = useAuth();
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -23,17 +23,17 @@ export const SetupView: React.FC = () => {
     setFieldErrors({});
 
     const errors: Record<string, string> = {};
-    if (!username.trim() || username.length < 3) {
-      errors.username = 'O nome de usuário deve conter pelo menos 3 caracteres.';
+    if (!emailPattern.test(email.trim())) {
+      errors.username = 'Informe um e-mail válido, como nome@exemplo.com.';
     }
-    if (!displayName.trim() || displayName.length < 2) {
-      errors.displayName = 'O nome de exibição deve conter pelo menos 2 caracteres.';
+    if (displayName.trim().length < 2) {
+      errors.displayName = 'O nome deve ter pelo menos 2 caracteres.';
     }
-    if (!password || password.length < 8) {
-      errors.password = 'A senha deve conter no mínimo 8 caracteres.';
+    if (password.length < 8) {
+      errors.password = 'A senha deve ter no mínimo 8 caracteres.';
     }
     if (password !== confirmPassword) {
-      errors.confirmPassword = 'A confirmação de senha não confere.';
+      errors.confirmPassword = 'As senhas não são iguais.';
     }
 
     if (Object.keys(errors).length > 0) {
@@ -43,17 +43,16 @@ export const SetupView: React.FC = () => {
 
     setIsLoading(true);
     try {
-      await setup({
-        username: username.trim().toLowerCase(),
-        displayName: displayName.trim(),
-        password,
-      });
+      await setup({ username: email.trim().toLowerCase(), displayName: displayName.trim(), password });
+      rememberProvider('email');
     } catch (err: unknown) {
       const apiErr = err as ApiError;
       if (apiErr.validationErrors) {
+        const { username, displayName: name, password: secret, ...others } = apiErr.validationErrors;
         setFieldErrors(apiErr.validationErrors);
+        if (!username && !name && !secret) setGeneralError(Object.values(others)[0] ?? apiErr.message);
       } else {
-        setGeneralError(apiErr.message || 'Falha ao inicializar o usuário. Tente novamente.');
+        setGeneralError(apiErr.message || 'Não foi possível criar a conta. Tente novamente.');
       }
     } finally {
       setIsLoading(false);
@@ -61,119 +60,26 @@ export const SetupView: React.FC = () => {
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        width: '100vw',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: 'var(--ground)',
-        padding: 'var(--space-4)',
-        boxSizing: 'border-box',
-      }}
+    <AuthScreen
+      intro="Tarefas, notas e código no mesmo lugar."
+      title="Criar conta"
+      description="O NexoOS usa uma única conta, guardada neste computador. Não há recuperação de senha: anote a sua."
+      error={generalError}
+      onSubmit={handleSubmit}
+      onBack={() => { setGeneralError(null); setFieldErrors({}); setPassword(''); setConfirmPassword(''); }}
+      canRestore
     >
-      <div style={{ maxWidth: '460px', width: '100%' }}>
-        {/* Cabeçalho do Setup */}
-        <div style={{ textAlign: 'center', marginBottom: 'var(--space-6)' }}>
-          <Logo variant="compact" width={48} height={48} decorative style={{ marginBottom: 'var(--space-4)' }} />
-          <h1 style={{ fontSize: 'var(--fs-2xl)', fontWeight: 700, marginBottom: '6px' }}>
-            Inicialização do NexoOS
-          </h1>
-          <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)' }}>
-            Nenhum usuário padrão existe no sistema. Defina sua conta de administrador local para iniciar.
-          </p>
-        </div>
-
-        {/* SolidCard do Formulário */}
-        <SolidCard variant="surface" style={{ padding: 'var(--space-6)' }}>
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            {generalError && (
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  backgroundColor: 'var(--negative-dim)',
-                  border: '1px solid var(--negative)',
-                  color: 'var(--negative)',
-                  padding: '10px 12px',
-                  borderRadius: 'var(--radius-sm)',
-                  fontSize: 'var(--fs-sm)',
-                }}
-              >
-                <AlertCircle size={16} flex-shrink="0" />
-                <span>{generalError}</span>
-              </div>
-            )}
-
-            <Input
-              label="Nome de Usuário"
-              placeholder="ex: eduardo"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              error={fieldErrors.username}
-              helperText="Identificador único para login no notebook (somente letras, números e ponto)."
-              autoComplete="username"
-              autoFocus
-            />
-
-            <Input
-              label="Nome de Exibição"
-              placeholder="ex: Eduardo Silva"
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              error={fieldErrors.displayName}
-              helperText="Como você deseja ser chamado nas telas do sistema."
-            />
-
-            <Input
-              label="Senha Mestre"
-              type="password"
-              placeholder="••••••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              error={fieldErrors.password}
-              helperText="Mínimo de 8 caracteres. Será criptografada com BCrypt (custo 12)."
-              autoComplete="new-password"
-            />
-
-            <Input
-              label="Confirmar Senha"
-              type="password"
-              placeholder="••••••••••••"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              error={fieldErrors.confirmPassword}
-              autoComplete="new-password"
-            />
-
-            <div style={{ marginTop: '8px' }}>
-              <Button type="submit" variant="primary" size="lg" isLoading={isLoading} style={{ width: '100%' }}>
-                <span>Criar Conta e Acessar</span>
-                <ArrowRight size={16} />
-              </Button>
-            </div>
-          </form>
-
-          {/* Rodapé de Informação de Segurança */}
-          <div
-            style={{
-              marginTop: '20px',
-              paddingTop: '16px',
-              borderTop: '1px solid var(--rule)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              fontSize: 'var(--fs-xs)',
-              color: 'var(--text-faint)',
-            }}
-          >
-            <ShieldCheck size={14} color="var(--positive)" />
-            <span>Execução 100% local em 127.0.0.1. Sem envio de dados à nuvem.</span>
-          </div>
-        </SolidCard>
+      <Input label="Nome" value={displayName} onChange={(e) => setDisplayName(e.target.value)}
+        error={fieldErrors.displayName} autoComplete="name" autoFocus />
+      <Input label="E-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
+        error={fieldErrors.username} autoComplete="username" autoCapitalize="none" spellCheck={false} />
+      <div className="auth-fields">
+        <Input label="Senha" type="password" value={password} onChange={(e) => setPassword(e.target.value)}
+          error={fieldErrors.password} helperText="Mínimo de 8 caracteres." autoComplete="new-password" />
+        <Input label="Confirmar senha" type="password" value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)} error={fieldErrors.confirmPassword} autoComplete="new-password" />
       </div>
-    </div>
+      <Button type="submit" variant="primary" size="lg" isLoading={isLoading}>Criar conta</Button>
+    </AuthScreen>
   );
 };

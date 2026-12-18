@@ -1,5 +1,7 @@
 import { useOpenRecord } from '../../lib/useOpenRecord';
 import React, { useEffect, useState } from 'react';
+import { useConfirm } from '../../components/feedback/ConfirmProvider';
+import { useToast } from '../../components/feedback/ToastProvider';
 import {
   Code2,
   Plus,
@@ -19,6 +21,8 @@ import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 
 export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
+  const confirm = useConfirm();
+  const toast = useToast();
   const [snippets, setSnippets] = useState<Snippet[]>([]);
   const [projects, setProjects] = useState<DevProject[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -88,6 +92,7 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
     try {
       await navigator.clipboard.writeText(code);
       setCopiedId(id);
+      toast.success('Snippet copiado.');
       setTimeout(() => setCopiedId(null), 2000);
     } catch (err) {
       console.error('Falha ao copiar snippet:', err);
@@ -138,8 +143,10 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
       setFormError(null);
       if (editingSnippet) {
         await snippetsApi.update(editingSnippet.id, formData);
+        toast.success('Snippet atualizado.');
       } else {
         await snippetsApi.create(formData);
+        toast.success('Snippet criado.');
       }
       setIsModalOpen(false);
       fetchSnippets();
@@ -151,12 +158,13 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
   };
 
   const handleDelete = async (id: number) => {
-    if (window.confirm('Tem certeza de que deseja excluir este snippet?')) {
+    if (await confirm({ title: 'Tem certeza de que deseja excluir este snippet?', variant: 'danger' })) {
       try {
         await snippetsApi.delete(id);
         fetchSnippets();
+        toast.success('Snippet excluído.');
       } catch (err: any) {
-        alert(err.message || 'Falha ao excluir snippet.');
+        toast.error('Falha ao excluir snippet.');
       }
     }
   };
@@ -285,7 +293,7 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                       {snip.title}
                     </h4>
                     {snip.devProjectName && (
-                      <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                      <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
                         Projeto: <strong style={{ color: 'var(--text-muted)' }}>{snip.devProjectName}</strong>
                       </span>
                     )}
@@ -301,7 +309,6 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                         border: '1px solid var(--border)',
                         color: 'var(--accent-text)',
                         fontFamily: 'var(--font-mono)',
-                        textTransform: 'uppercase',
                         fontWeight: 700,
                       }}
                     >
@@ -317,7 +324,7 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                         border: '1px solid var(--border)',
                         borderRadius: 'var(--radius-sm)',
                         cursor: 'pointer',
-                        fontSize: '11px',
+                        fontSize: 'var(--fs-xs)',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '4px',

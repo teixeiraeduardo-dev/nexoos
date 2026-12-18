@@ -6,9 +6,10 @@ interface TooltipProps {
   children: ReactElement;
   content: string;
   side?: 'top' | 'right' | 'bottom' | 'left';
+  shortcut?: string;
 }
 
-export function Tooltip({ children, content, side = 'top' }: TooltipProps) {
+export function Tooltip({ children, content, side = 'top', shortcut }: TooltipProps) {
   const [portal, setPortal] = useState<HTMLElement>();
   useEffect(() => { setPortal(document.getElementById('deck-overlays') ?? undefined); }, []);
 
@@ -23,7 +24,7 @@ export function Tooltip({ children, content, side = 'top' }: TooltipProps) {
             sideOffset={6}
             collisionPadding={8}
           >
-            <GlassPanel className="nexoos-tooltip">{content}</GlassPanel>
+            <GlassPanel className="nexoos-tooltip">{content}{shortcut && <kbd className="nexoos-tooltip-shortcut">{shortcut}</kbd>}</GlassPanel>
           </TooltipPrimitive.Content>
         </TooltipPrimitive.Portal>
       </TooltipPrimitive.Root>

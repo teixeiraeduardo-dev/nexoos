@@ -1,12 +1,13 @@
-import { GlassPanel } from '../../components/glass/GlassPanel';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { AlertTriangle, ArrowRight, CheckCircle2, Circle, Clock, Flame, LoaderCircle, Plus } from 'lucide-react';
-import { localDate } from '../../lib/date';
+import { AlertTriangle, ArrowRight, CheckCircle2, Circle, Clock, Flame, Plus } from 'lucide-react';
+import { formatDay, localDate } from '../../lib/date';
 import { dashboardApi, habitsApi, tasksApi } from '../../lib/api';
 import type { DashboardData, Habit } from '../../types/lifeos';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { SolidCard } from '../../components/glass/SolidCard';
+import { SkeletonList, SkeletonStat, useDelayedLoading } from '../../components/feedback/Skeleton';
+import { Tooltip } from '../../components/ui/Tooltip';
 import './DashboardView.css';
 
 interface DashboardViewProps {
@@ -74,7 +75,7 @@ function TaskList({ tasks, overdue, onToggle }: TaskListProps) {
             {task.projectName && <small>{task.projectName}</small>}
           </div>
           <Badge variant={overdue ? 'negative' : 'neutral'}>
-            {overdue ? 'Venceu em ' : ''}{task.dueDate}
+            {overdue ? 'Venceu em ' : ''}{formatDay(task.dueDate)}
           </Badge>
         </li>
       ))}
@@ -87,6 +88,7 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
   const [activeHabits, setActiveHabits] = useState<Habit[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const showSkeleton = useDelayedLoading(isLoading);
 
   const fetchDashboard = async () => {
     try {
@@ -148,20 +150,12 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
       </header>
 
       <div className="life-dashboard-body">
-        {isLoading ? (
+        {isLoading ? showSkeleton ? (
           <SolidCard className="life-dashboard-state">
-            <div className="life-dashboard-status" role="status">
-              <LoaderCircle size={20} className="life-dashboard-loader" aria-hidden="true" />
-              <div>
-                <h3>Carregando o LifeOS</h3>
-                <p>Buscando tarefas, projetos, metas e hábitos.</p>
-              </div>
-            </div>
-            <div className="life-dashboard-skeleton" aria-hidden="true">
-              <span /><span /><span /><span />
-            </div>
+            <div className="life-dashboard-stat-skeletons"><SkeletonStat /><SkeletonStat /><SkeletonStat /><SkeletonStat /></div>
+            <div className="life-dashboard-panels"><SkeletonList rows={4} /><SkeletonList rows={3} /></div>
           </SolidCard>
-        ) : (error || !data) ? (
+        ) : null : (error || !data) ? (
           <SolidCard className="life-dashboard-state life-dashboard-error">
             <div className="life-dashboard-status" role="alert">
               <AlertTriangle size={20} aria-hidden="true" />
@@ -174,10 +168,9 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
           </SolidCard>
         ) : (
           <>
-            <GlassPanel variant="soft" className="life-dashboard-overview">
-              <dl className="life-dashboard-metrics" aria-label="Resumo do LifeOS">
+                          <dl className="life-dashboard-metrics" aria-label="Resumo do LifeOS">
                 <div>
-                  <dt>Tarefas pendentes</dt>
+                  <dt><Tooltip content="Tarefas abertas ou em andamento, comparadas ao total cadastrado."><span>Tarefas pendentes</span></Tooltip></dt>
                   <dd><MetricValue value={data.pendingTasks + data.inProgressTasks} /> <span>de {data.totalTasks} tarefas</span></dd>
                   <dd className="life-dashboard-badges">
                     <Badge variant={data.completedTasks > 0 ? 'positive' : 'neutral'}>Concluídas: {data.completedTasks}</Badge>
@@ -185,16 +178,16 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
                   </dd>
                 </div>
                 <div>
-                  <dt>Projetos ativos</dt>
+                  <dt><Tooltip content="Projetos que ainda estão em andamento."><span>Projetos ativos</span></Tooltip></dt>
                   <dd><MetricValue value={data.activeProjects} /> <span>de {data.totalProjects} cadastrados</span></dd>
                 </div>
                 <div>
-                  <dt>Metas em andamento</dt>
+                  <dt><Tooltip content="Objetivos cujo status atual é Em andamento."><span>Metas em andamento</span></Tooltip></dt>
                   <dd><MetricValue value={data.inProgressGoals} /> <span>de {data.totalGoals} objetivos</span></dd>
                   <dd><Badge>Alcançadas: {data.achievedGoals}</Badge></dd>
                 </div>
                 <div>
-                  <dt>Consistência de hábitos</dt>
+                  <dt><Tooltip content="Percentual dos check-ins previstos para esta semana que foram registrados."><span>Consistência de hábitos</span></Tooltip></dt>
                   <dd><MetricValue value={data.habitWeeklyRate} suffix="%" className="life-dashboard-accent" /> <span>taxa semanal</span></dd>
                   <dd className="life-dashboard-rate" aria-hidden="true">
                     <span style={{ '--habit-rate': Math.max(0, Math.min(100, data.habitWeeklyRate)) / 100 } as CSSProperties} />
@@ -202,7 +195,6 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
                   <dd>Hábitos monitorados diariamente: {data.activeHabits}</dd>
                 </div>
               </dl>
-            </GlassPanel>
 
             <div className="life-dashboard-panels">
               <SolidCard noPadding>

@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: minmax(17.5rem, 21rem) minmax(0, 1fr);
   gap: var(--space-4);
-  height: max(32rem, calc(100dvh - 7rem));
+  height: max(32rem, calc(100dvh - var(--titlebar) - 7.5rem));
 }
 
 .second-brain > .nexoos-card {
@@ -54,9 +54,7 @@
 
 .second-brain-tags {
   padding: var(--space-2) var(--space-4);
-  border-block: 1px solid var(--border);
-  font-size: var(--fs-xs);
-  background: var(--nested);
+  font-size: var(--fs-sm);
   color: var(--text-muted);
 }
 
@@ -90,7 +88,7 @@
 .second-brain-chips button:not(.nexoos-btn):hover { background: var(--surface-hover); }
 
 .second-brain-note-list, .second-brain-scroll { flex: 1; min-height: 0; overflow: auto; }
-.second-brain-note-list ul { list-style: none; }
+.second-brain-note-list ul { display: grid; gap: 2px; padding: var(--space-2); list-style: none; }
 
 .second-brain-note {
   display: grid;
@@ -98,8 +96,7 @@
   width: 100%;
   padding: var(--space-3) var(--space-4);
   border: 0;
-  border-inline-start: 2px solid transparent;
-  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--text);
   text-align: start;
@@ -107,7 +104,7 @@
 }
 
 .second-brain-note:hover { background: var(--surface-hover); }
-.second-brain-note[aria-current="true"] { border-inline-start-color: var(--accent); background: var(--raised); }
+.second-brain-note[aria-current="true"] { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
 .second-brain-note:focus-visible { outline-offset: -3px; }
 .second-brain-note-title { justify-content: space-between; }
 .second-brain-note-title strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-base); }
@@ -127,9 +124,7 @@
 
 .second-brain-toolbar {
   flex-wrap: wrap;
-  border-bottom: 1px solid var(--border);
-  background: var(--nested);
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  border-bottom: 1px solid var(--border-subtle);
 }
 .second-brain-note-actions { flex-wrap: wrap; gap: var(--space-1); }
 .second-brain-note-actions .nexoos-btn[aria-label] { min-width: 2rem; }
@@ -155,9 +150,7 @@
 .second-brain-document > header {
   display: grid;
   gap: var(--space-2);
-  margin-bottom: var(--space-5);
-  padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--space-6);
 }
 
 .second-brain-document h2 { overflow-wrap: anywhere; font-size: var(--fs-3xl); line-height: var(--line-tight); }

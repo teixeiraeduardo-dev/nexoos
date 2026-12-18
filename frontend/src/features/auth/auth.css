@@ -1,0 +1,116 @@
+.auth {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: 1;
+  align-items: end;
+  justify-items: center;
+  min-height: 100dvh;
+  padding: calc(var(--titlebar) + var(--space-6)) var(--space-4) clamp(2rem, 7vh, 4.5rem);
+  overflow: clip;
+  background: var(--ground);
+}
+.auth[data-step="email"] { align-items: center; padding-bottom: var(--space-6); }
+
+.auth-scene { position: absolute; z-index: -1; inset: 0; overflow: hidden; }
+.auth-scene img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 45% 0;
+  user-select: none;
+}
+.auth-scene::after {
+  position: absolute;
+  inset: 0;
+  background: var(--ground);
+  opacity: 0;
+  content: '';
+}
+.auth[data-step="email"] .auth-scene::after { opacity: .45; }
+
+.auth-panel { width: min(100%, 23.5rem); }
+.auth-brand { display: grid; justify-items: center; margin-bottom: var(--space-6); text-align: center; }
+.auth-brand h1 { margin-top: var(--space-2); font-size: 2rem; line-height: 1.2; letter-spacing: -0.03em; }
+.auth-brand p { color: var(--text); }
+.auth-brand .nexoos-logo { --module-life: #5fe5d3; --module-brain: #74a9ff; --module-dev: #b096ff; }
+
+.auth-providers { display: grid; gap: var(--space-3); }
+.nexoos-btn.auth-provider {
+  --button-background: rgb(190 222 230 / 16%);
+  --button-hover: rgb(190 222 230 / 25%);
+  display: grid;
+  grid-template-columns: 1.125rem 1fr auto;
+  gap: var(--space-3);
+  min-height: 3.25rem;
+  padding-inline: var(--space-5);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  text-align: start;
+}
+.nexoos-btn.auth-provider[data-available="true"] {
+  --button-background: #f1f6f7;
+  --button-hover: #ffffff;
+  --button-text: #0a1a23;
+  --button-border: transparent;
+}
+.auth-provider small { color: inherit; font-size: var(--fs-xs); font-weight: 500; opacity: .82; }
+
+.auth-note { min-height: 3em; margin-top: var(--space-4); color: var(--text-muted); font-size: var(--fs-sm); text-align: center; text-wrap: balance; }
+.auth-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  margin-inline: auto;
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 550;
+  cursor: pointer;
+}
+.auth-link:hover { color: var(--text); }
+.auth-back { margin: calc(var(--space-3) * -1) 0 var(--space-2) calc(var(--space-3) * -1); }
+
+.auth-form-panel {
+  width: min(100%, 27rem);
+  padding: var(--space-6) clamp(1.25rem, 5vw, 2rem) clamp(1.25rem, 5vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: var(--shadow-overlay);
+}
+.auth-form-panel h1 { font-size: var(--fs-2xl); letter-spacing: -0.02em; }
+.auth-form-panel header p { margin-top: var(--space-1); font-size: var(--fs-base); }
+.auth-form-panel form { display: grid; gap: var(--space-4); margin-top: var(--space-5); }
+.auth-form-panel .nexoos-btn { width: 100%; margin-top: var(--space-1); border-radius: var(--radius-md); }
+.auth-fields { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: var(--space-3); }
+.auth-error {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--negative-dim);
+  color: var(--negative);
+  font-size: var(--fs-sm);
+}
+.auth-error svg { flex: none; margin-top: 1px; }
+
+@media (max-width: 440px) { .auth-fields { grid-template-columns: 1fr; gap: var(--space-4); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-scene img { transition: scale 900ms var(--ease-accent); transform-origin: 50% 40%; }
+  .auth[data-step="email"] .auth-scene img { scale: 1.05; }
+  .auth-scene::after { transition: opacity 500ms ease-out; }
+  .auth-brand, .auth-provider, .auth-note, .auth-form-panel { animation: auth-rise 520ms var(--ease-accent) both; }
+  .auth-provider:nth-child(1) { animation-delay: 60ms; }
+  .auth-provider:nth-child(2) { animation-delay: 110ms; }
+  .auth-provider:nth-child(3) { animation-delay: 160ms; }
+  .auth-note { animation-delay: 210ms; }
+  .auth-form-panel { animation-duration: 420ms; }
+  @keyframes auth-rise { from { opacity: 0; transform: translateY(16px); } }
+}

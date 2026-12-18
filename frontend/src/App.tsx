@@ -37,22 +37,9 @@ export const AppContent: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div
-        style={{
-          height: '100vh',
-          width: '100vw',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: 'var(--ground)',
-          gap: '16px',
-        }}
-      >
-        <Logo variant="compact" decorative />
-        <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)' }}>
-          Conectando ao NexoOS Local...
-        </span>
+      <div className="connection-loading" role="status">
+        <Logo variant="compact" width={64} height={64} decorative />
+        <span>Abrindo o NexoOS</span>
       </div>
     );
   }
@@ -60,7 +47,8 @@ export const AppContent: React.FC = () => {
   if (connectionError) {
     return (
       <main className="connection-screen" role="alert">
-        <h1>NexoOS</h1>
+        <Logo variant="compact" width={56} height={56} decorative />
+        <h1>Sem conexão com o NexoOS</h1>
         <p>{connectionError}</p>
         <Button variant="secondary" onClick={refresh}>Tentar novamente</Button>
       </main>

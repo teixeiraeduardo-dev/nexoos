@@ -7,13 +7,17 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import { GlassRefraction } from './components/glass/GlassRefraction';
 import { AuthProvider } from './context/AuthContext';
+import { ToastProvider } from './components/feedback/ToastProvider';
+import { ConfirmProvider } from './components/feedback/ConfirmProvider';
 import './styles/index.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <GlassRefraction />
-    <AuthProvider>
-      <App />
-    </AuthProvider>
+    <ToastProvider>
+      <ConfirmProvider>
+        <AuthProvider><App /></AuthProvider>
+      </ConfirmProvider>
+    </ToastProvider>
   </React.StrictMode>
 );

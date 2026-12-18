@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 test.describe.configure({ mode: 'serial' });
 let page: Page;
 const password = randomUUID() + 'Aa1!';
-const username = 'e2e_user';
+const username = 'pessoa.e2e@exemplo.com';
 const errors: string[] = [];
 const names = {
   task: 'E2E tarefa persistida', project: 'E2E projeto pessoal', goal: 'E2E objetivo',
@@ -60,20 +60,24 @@ test.afterAll(async () => { await page?.context().close(); });
 
 test('setup inicial, bloqueio de segundo usuário, logout e login', async () => {
   await page.goto('/');
-  await page.getByLabel('Nome de Usuário', { exact: true }).fill(username);
-  await page.getByLabel('Nome de Exibição', { exact: true }).fill('Pessoa E2E');
-  await page.getByLabel('Senha Mestre', { exact: true }).fill(password);
-  await page.getByLabel('Confirmar Senha', { exact: true }).fill(password);
-  await writeFromUI('/api/auth/setup', () => page.getByRole('button', { name: 'Criar Conta e Acessar' }).click());
+  await page.getByRole('button', { name: 'Continuar com a Apple' }).click();
+  await expect(page.getByText(/a Apple não está configurado nesta instalação/)).toBeVisible();
+  await page.getByRole('button', { name: 'Continuar com e-mail' }).click();
+  await page.getByLabel('Nome', { exact: true }).fill('Pessoa E2E');
+  await page.getByLabel('E-mail', { exact: true }).fill(username);
+  await page.getByLabel('Senha', { exact: true }).fill(password);
+  await page.getByLabel('Confirmar senha', { exact: true }).fill(password);
+  await writeFromUI('/api/auth/setup', () => page.getByRole('button', { name: 'Criar conta' }).click());
   await expect(page.getByRole('button', { name: 'Encerrar sessão' })).toBeVisible();
   expect(await read('/api/auth/status')).toMatchObject({ configured: true, authenticated: true });
   await page.getByRole('navigation', { name: 'Módulos e telas' }).hover();
   await writeFromUI('/api/auth/logout', () => page.getByRole('button', { name: 'Encerrar sessão' }).click());
-  await expect(page.getByRole('button', { name: 'Entrar no Sistema' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Continuar com e-mail' })).toHaveAccessibleDescription('Último acesso');
   expect(await read('/api/auth/status')).toMatchObject({ configured: true, authenticated: false });
   expect((await page.request.get('/api/tasks')).status()).toBe(401);
   // A tela de setup desaparece; também verifica a rejeição no HTTP real com CSRF válido.
-  await expect(page.getByRole('button', { name: 'Criar Conta e Acessar' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Continuar com e-mail' }).click();
+  await expect(page.getByRole('button', { name: 'Criar conta' })).toHaveCount(0);
   const csrf = (await page.context().cookies()).find(cookie => cookie.name === 'XSRF-TOKEN');
   expect(csrf).toBeTruthy();
   const blocked = await page.request.post('/api/auth/setup', {
@@ -82,9 +86,9 @@ test('setup inicial, bloqueio de segundo usuário, logout e login', async () => 
   });
   expect(blocked.status()).toBe(400);
   expect((await blocked.json()).message).toContain('já foi configurado');
-  await page.getByLabel('Usuário', { exact: true }).fill(username);
+  await page.getByLabel('E-mail ou usuário', { exact: true }).fill(username);
   await page.getByLabel('Senha', { exact: true }).fill(password);
-  await writeFromUI('/api/auth/login', () => page.getByRole('button', { name: 'Entrar no Sistema' }).click());
+  await writeFromUI('/api/auth/login', () => page.getByRole('button', { name: 'Entrar', exact: true }).click());
   await expect(page.getByRole('button', { name: 'Encerrar sessão' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: 'Encerrar sessão' })).toBeVisible();

@@ -1,5 +1,9 @@
+import { formatDay } from '../../lib/date';
+import { statusLabel } from '../../lib/labels';
 import { useOpenRecord } from '../../lib/useOpenRecord';
 import React, { useEffect, useState } from 'react';
+import { useConfirm } from '../../components/feedback/ConfirmProvider';
+import { useToast } from '../../components/feedback/ToastProvider';
 import {
   Target,
   Plus,
@@ -22,6 +26,8 @@ import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 
 export const GoalsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
+  const confirm = useConfirm();
+  const toast = useToast();
   const [goals, setGoals] = useState<Goal[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [horizonFilter, setHorizonFilter] = useState<string>('ALL');
@@ -118,10 +124,11 @@ export const GoalsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
   };
 
   const handleDeleteGoal = async (id: number) => {
-    if (window.confirm('Tem certeza que deseja excluir este objetivo?')) {
+    if (await confirm({ title: 'Tem certeza que deseja excluir este objetivo?', variant: 'danger' })) {
       try {
         await goalsApi.delete(id);
         fetchGoals();
+        toast.success('Objetivo excluído.');
       } catch (err: any) {
         console.error('Falha ao excluir objetivo:', err);
       }
@@ -207,7 +214,7 @@ export const GoalsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
       </div>
 
       {/* Abas de Horizonte */}
-      <SolidCard variant="raised" style={{ padding: '12px 18px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+      <SolidCard variant="raised" style={{ padding: '12px 16px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
         <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', fontWeight: 600 }}>Horizonte:</span>
         {[
           { id: 'ALL', label: 'Todos os Horizontes' },
@@ -246,15 +253,15 @@ export const GoalsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
               <SolidCard key={goal.id} variant="raised" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '16px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: 1 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px 10px' }}>
                       <h3 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--text)' }}>
                         {goal.title}
                       </h3>
-                      <Badge variant={getStatusBadgeVariant(goal.status)}>{goal.status}</Badge>
+                      <Badge variant={getStatusBadgeVariant(goal.status)}>{statusLabel(goal.status)}</Badge>
                       <Badge variant="neutral">{getHorizonLabel(goal.horizon)}</Badge>
                       {goal.targetDate && (
                         <Badge variant="neutral" style={{ display: 'flex', gap: '4px' }}>
-                          <Calendar size={11} /> Meta: {goal.targetDate}
+                          <Calendar size={11} /> Meta: {formatDay(goal.targetDate)}
                         </Badge>
                       )}
                     </div>
@@ -271,18 +278,14 @@ export const GoalsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
                     <button
                       onClick={() => handleOpenEditModal(goal)}
                       title="Editar Objetivo"
-                      style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '6px' }}
-                      onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--text)')}
-                      onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
+                      className="nexoos-icon-button"
                     >
                       <Edit2 size={16} />
                     </button>
                     <button
                       onClick={() => handleDeleteGoal(goal.id)}
                       title="Excluir Objetivo"
-                      style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '6px' }}
-                      onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--negative)')}
-                      onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
+                      className="nexoos-icon-button" data-danger
                     >
                       <Trash2 size={16} />
                     </button>
@@ -321,7 +324,7 @@ export const GoalsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
                       }}
                     />
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-faint)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-xs)', color: 'var(--text-faint)' }}>
                     <span>{goal.completedMilestones} de {goal.totalMilestones} marcos alcançados</span>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                       <CheckSquare size={11} /> {goal.linkedTaskCount} tarefas vinculadas
@@ -340,7 +343,7 @@ export const GoalsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
                       gap: '12px',
                     }}
                   >
-                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--text-muted)' }}>
                       Etapas & Marcos do Objetivo
                     </span>
 
@@ -385,12 +388,10 @@ export const GoalsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
                             </div>
 
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                              {m.dueDate && <Badge variant="neutral">{m.dueDate}</Badge>}
+                              {m.dueDate && <Badge variant="neutral">{formatDay(m.dueDate)}</Badge>}
                               <button
                                 onClick={() => handleDeleteMilestone(goal.id, m.id)}
-                                style={{ background: 'transparent', border: 'none', color: 'var(--text-faint)', cursor: 'pointer', padding: '2px' }}
-                                onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--negative)')}
-                                onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-faint)')}
+                                className="nexoos-icon-button" data-danger
                               >
                                 <Trash2 size={13} />
                               </button>

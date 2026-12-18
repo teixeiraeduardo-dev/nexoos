@@ -1,5 +1,7 @@
 import { useOpenRecord } from '../../lib/useOpenRecord';
 import React, { useEffect, useState } from 'react';
+import { useConfirm } from '../../components/feedback/ConfirmProvider';
+import { useToast } from '../../components/feedback/ToastProvider';
 import {
   Bug,
   Plus,
@@ -20,6 +22,8 @@ import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 
 export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
+  const confirm = useConfirm();
+  const toast = useToast();
   const [errors, setErrors] = useState<ErrorSolution[]>([]);
   const [projects, setProjects] = useState<DevProject[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -158,12 +162,13 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
   };
 
   const handleDelete = async (id: number) => {
-    if (window.confirm('Tem certeza de que deseja excluir este registro de erro e solução?')) {
+    if (await confirm({ title: 'Tem certeza de que deseja excluir este registro de erro e solução?', variant: 'danger' })) {
       try {
         await errorSolutionsApi.delete(id);
         fetchErrors();
+        toast.success('Registro excluído.');
       } catch (err: any) {
-        alert(err.message || 'Falha ao excluir registro.');
+        toast.error('Falha ao excluir registro.');
       }
     }
   };
@@ -271,7 +276,6 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '12px',
-                  borderLeft: errItem.isVerified ? '3px solid var(--accent)' : '3px solid var(--warning)',
                 }}
               >
                 {/* Header */}
@@ -294,7 +298,7 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
                           color: errItem.isVerified ? 'var(--accent-text)' : 'var(--warning)',
                           border: '1px solid',
                           borderColor: errItem.isVerified ? 'var(--accent)' : 'var(--warning)',
-                          fontSize: '11px',
+                          fontSize: 'var(--fs-xs)',
                           cursor: 'pointer',
                           fontWeight: 600,
                         }}
@@ -305,7 +309,7 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
                       </button>
                     </div>
 
-                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center', fontSize: '11px', color: 'var(--text-muted)' }}>
+                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center', fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
                       {errItem.technology && (
                         <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>{errItem.technology}</span>
                       )}
@@ -359,7 +363,7 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
                 {/* Root Cause & Solution */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
                   <div style={{ backgroundColor: 'var(--surface)', padding: '12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, marginBottom: '6px', textTransform: 'uppercase' }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', fontWeight: 700, marginBottom: '6px', }}>
                       Causa Raiz Identificada
                     </div>
                     <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text)', whiteSpace: 'pre-wrap', lineHeight: '1.45' }}>
@@ -368,7 +372,7 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
                   </div>
 
                   <div style={{ backgroundColor: 'var(--nested)', padding: '12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
-                    <div style={{ fontSize: '11px', color: 'var(--accent-text)', fontWeight: 700, marginBottom: '6px', textTransform: 'uppercase' }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--accent-text)', fontWeight: 700, marginBottom: '6px', }}>
                       Solução Aplicada & Comprovada
                     </div>
                     <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text)', whiteSpace: 'pre-wrap', lineHeight: '1.45' }}>
@@ -380,7 +384,7 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
                 {/* Stack Trace (when expanded) */}
                 {isExpanded && errItem.stackTrace && (
                   <div style={{ marginTop: '6px' }}>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600, marginBottom: '4px' }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', fontWeight: 600, marginBottom: '4px' }}>
                       Stack Trace Completo:
                     </div>
                     <pre
@@ -389,7 +393,7 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
                         border: '1px solid var(--border)',
                         borderRadius: 'var(--radius-sm)',
                         padding: '12px',
-                        fontSize: '11px',
+                        fontSize: 'var(--fs-xs)',
                         fontFamily: 'var(--font-mono)',
                         color: 'var(--text-muted)',
                         overflowX: 'auto',
@@ -546,7 +550,7 @@ export const ErrorSolutionsView: React.FC<{ selectedId?: number }> = ({ selected
                 borderRadius: 'var(--radius-sm)',
                 padding: '8px 12px',
                 color: 'var(--text-muted)',
-                fontSize: '11px',
+                fontSize: 'var(--fs-xs)',
                 fontFamily: 'var(--font-mono)',
                 resize: 'vertical',
               }}

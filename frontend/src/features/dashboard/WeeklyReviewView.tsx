@@ -1,5 +1,5 @@
 import { GlassPanel } from '../../components/glass/GlassPanel';
-import { localDate } from '../../lib/date';
+import { formatDay, localDate } from '../../lib/date';
 import React, { useEffect, useState } from 'react';
 import {
   CalendarDays,
@@ -140,14 +140,14 @@ export const WeeklyReviewView: React.FC = () => {
         </div>
 
         <Badge variant="accent" style={{ fontSize: 'var(--fs-xs)', padding: '6px 12px' }}>
-          Semana de {weekStart} a {weekEnd}
+          Semana de {formatDay(weekStart)} a {formatDay(weekEnd)}
         </Badge>
       </div>
 
       {saveSuccess && (
         <GlassPanel className="glass-toast" role="status"
           style={{
-            padding: '12px 18px',
+            padding: '12px 16px',
             color: 'var(--positive)',
             borderRadius: 'var(--radius-sm)',
             fontSize: 'var(--fs-sm)',
@@ -163,7 +163,7 @@ export const WeeklyReviewView: React.FC = () => {
       {errorMessage && (
         <div
           style={{
-            padding: '12px 18px',
+            padding: '12px 16px',
             backgroundColor: 'var(--negative-dim)',
             color: 'var(--negative)',
             borderRadius: 'var(--radius-sm)',
@@ -313,7 +313,7 @@ export const WeeklyReviewView: React.FC = () => {
               <SolidCard key={rev.id} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--text)' }}>
-                    Semana {rev.weekStartDate} até {rev.weekEndDate}
+                    Semana {formatDay(rev.weekStartDate)} até {formatDay(rev.weekEndDate)}
                   </span>
                   <Badge variant="neutral">{new Date(rev.createdAt).toLocaleDateString('pt-BR')}</Badge>
                 </div>
@@ -321,7 +321,7 @@ export const WeeklyReviewView: React.FC = () => {
                   {rev.summary}
                 </p>
                 {rev.prioritiesNextWeek && (
-                  <div style={{ fontSize: '11px', color: 'var(--accent)', backgroundColor: 'var(--nested)', padding: '6px 10px', borderRadius: 'var(--radius-xs)' }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--accent)', backgroundColor: 'var(--nested)', padding: '6px 10px', borderRadius: 'var(--radius-xs)' }}>
                     <strong>Prioridades definidas:</strong> {rev.prioritiesNextWeek}
                   </div>
                 )}

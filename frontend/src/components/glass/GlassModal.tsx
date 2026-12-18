@@ -3,12 +3,13 @@ import { GlassPanel } from './GlassPanel';
 
 interface GlassModalProps extends HTMLAttributes<HTMLElement> {
   onClose: () => void;
+  closeOnOverlay?: boolean;
 }
 
 export const GlassModal = forwardRef<HTMLElement, GlassModalProps>(
-  ({ onClose, className = '', ...props }, ref) => (
+  ({ onClose, closeOnOverlay = true, className = '', ...props }, ref) => (
     <div className="glass-overlay" onClick={event => {
-      if (event.target === event.currentTarget) onClose();
+      if (closeOnOverlay && event.target === event.currentTarget) onClose();
     }}>
       <GlassPanel {...props} className={`glass-dialog ${className}`} ref={ref}
         role="dialog" aria-modal="true" tabIndex={-1} />

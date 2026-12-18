@@ -1,4 +1,7 @@
+import { formatDay } from '../../lib/date';
 import React, { useEffect, useState } from 'react';
+import { useConfirm } from '../../components/feedback/ConfirmProvider';
+import { useToast } from '../../components/feedback/ToastProvider';
 import { useOpenRecord } from '../../lib/useOpenRecord';
 import {
   GraduationCap,
@@ -26,6 +29,8 @@ import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 
 export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
+  const confirm = useConfirm();
+  const toast = useToast();
   const [tracks, setTracks] = useState<StudyTrack[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -102,12 +107,13 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
   };
 
   const handleDeleteStep = async (trackId: number, stepId: number) => {
-    if (window.confirm('Tem certeza de que deseja remover esta etapa da trilha?')) {
+    if (await confirm({ title: 'Tem certeza de que deseja remover esta etapa da trilha?', variant: 'danger' })) {
       try {
         const updated = await studyTracksApi.deleteStep(trackId, stepId);
         setTracks((prev) => prev.map((t) => (t.id === trackId ? updated : t)));
+        toast.success('Etapa removida.');
       } catch (err: any) {
-        alert(err.message || 'Falha ao remover etapa.');
+        toast.error('Falha ao remover etapa.');
       }
     }
   };
@@ -164,12 +170,13 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
   };
 
   const handleDeleteTrack = async (id: number) => {
-    if (window.confirm('Tem certeza de que deseja excluir esta trilha de estudo e todas as suas etapas?')) {
+    if (await confirm({ title: 'Tem certeza de que deseja excluir esta trilha de estudo e todas as suas etapas?', variant: 'danger' })) {
       try {
         await studyTracksApi.delete(id);
         fetchTracks();
+        toast.success('Trilha excluída.');
       } catch (err: any) {
-        alert(err.message || 'Falha ao excluir trilha.');
+        toast.error('Falha ao excluir trilha.');
       }
     }
   };
@@ -308,7 +315,6 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '16px',
-                  borderLeft: track.status === 'COMPLETED' ? '3px solid var(--positive)' : '3px solid var(--accent)',
                 }}
               >
                 {/* Track Header */}
@@ -321,7 +327,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                       {getStatusBadge(track.status)}
                       <span
                         style={{
-                          fontSize: '11px',
+                          fontSize: 'var(--fs-xs)',
                           backgroundColor: 'var(--ground)',
                           padding: '2px 8px',
                           borderRadius: 'var(--radius-sm)',
@@ -340,8 +346,8 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                     )}
 
                     {track.targetCompletionDate && (
-                      <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <Calendar size={12} /> Meta de Conclusão: {track.targetCompletionDate}
+                      <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <Calendar size={12} /> Meta de Conclusão: {formatDay(track.targetCompletionDate)}
                       </span>
                     )}
                   </div>
@@ -405,7 +411,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--text)', textTransform: 'uppercase' }}>
+                      <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--text)', }}>
                         Etapas de Estudo & Prática
                       </span>
                       <Button variant="ghost" size="sm" onClick={() => handleOpenAddStep(track.id)}>
@@ -463,7 +469,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                                 </span>
 
                                 {st.description && (
-                                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', lineHeight: '1.4' }}>
+                                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', lineHeight: '1.4' }}>
                                     {st.description}
                                   </span>
                                 )}
@@ -475,7 +481,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                                       target="_blank"
                                       rel="noreferrer"
                                       style={{
-                                        fontSize: '11px',
+                                        fontSize: 'var(--fs-xs)',
                                         color: 'var(--info)',
                                         display: 'inline-flex',
                                         alignItems: 'center',
@@ -490,7 +496,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                                   {st.noteTitle && (
                                     <span
                                       style={{
-                                        fontSize: '11px',
+                                        fontSize: 'var(--fs-xs)',
                                         color: 'var(--accent-text)',
                                         display: 'inline-flex',
                                         alignItems: 'center',

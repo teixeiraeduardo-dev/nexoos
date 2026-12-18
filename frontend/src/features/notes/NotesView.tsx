@@ -1,6 +1,9 @@
 import { GlassPanel } from '../../components/glass/GlassPanel';
 import { useOpenRecord } from '../../lib/useOpenRecord';
 import React, { useEffect, useState, useMemo } from 'react';
+import { useConfirm } from '../../components/feedback/ConfirmProvider';
+import { useToast } from '../../components/feedback/ToastProvider';
+import { SkeletonList, useDelayedLoading } from '../../components/feedback/Skeleton';
 import {
   FileText,
   Plus,
@@ -15,7 +18,6 @@ import {
   Link as LinkIcon,
   X,
   AlertCircle,
-  LoaderCircle,
   Save,
   CheckSquare,
   FolderGit2,
@@ -43,6 +45,8 @@ const noteFilters = [
 const relationIcons = { TASK: CheckSquare, PROJECT: FolderGit2, GOAL: Target };
 
 export const NotesView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
+  const confirm = useConfirm();
+  const toast = useToast();
   const [notes, setNotes] = useState<Note[]>([]);
   const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
@@ -50,6 +54,7 @@ export const NotesView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
   const [searchQuery, setSearchQuery] = useState('');
   const [availableTags, setAvailableTags] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const showSkeleton = useDelayedLoading(isLoading);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   // Editor / Mode state
@@ -231,6 +236,7 @@ export const NotesView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
 
       await fetchNotes();
       selectNote(saved);
+      toast.success('Nota salva.');
     } catch (err: any) {
       setErrorMessage(err?.message || 'Falha ao salvar nota.');
     } finally {
@@ -260,11 +266,12 @@ export const NotesView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
 
   const handleDeleteNote = async () => {
     if (!selectedNoteId) return;
-    if (window.confirm('Tem certeza que deseja excluir esta nota permanentemente?')) {
+    if (await confirm({ title: 'Tem certeza que deseja excluir esta nota permanentemente?', variant: 'danger' })) {
       try {
         await notesApi.delete(selectedNoteId);
         setSelectedNoteId(null);
         fetchNotes();
+        toast.success('Nota excluída.');
       } catch (err: any) {
         console.error('Falha ao excluir nota:', err);
       }
@@ -281,7 +288,7 @@ export const NotesView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
       setTimeout(() => setCreatedTaskNotice(null), 4000);
       await fetchNotes();
     } catch (err: any) {
-      alert(err.message || 'Falha ao criar tarefa a partir da nota.');
+      toast.error('Falha ao criar tarefa a partir da nota.');
     }
   };
 
@@ -354,13 +361,9 @@ export const NotesView: React.FC<{ selectedId?: number }> = ({ selectedId }) => 
           </details>
 
           <div className="second-brain-note-list">
-            {isLoading ? (
-              <div className="second-brain-list-state" role="status">
-                <LoaderCircle size={18} className="second-brain-loader" aria-hidden="true" />
-                <strong>Carregando notas...</strong>
-                <div className="second-brain-skeleton" aria-hidden="true"><span /><span /><span /></div>
-              </div>
-            ) : loadError ? (
+            {isLoading ? showSkeleton ? (
+              <SkeletonList rows={6} />
+            ) : null : loadError ? (
               <div className="second-brain-list-state">
                 <div className="second-brain-load-error" role="alert">
                   <AlertCircle size={18} aria-hidden="true" />

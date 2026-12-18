@@ -1,6 +1,10 @@
+import { priorityLabel, statusLabel } from '../../lib/labels';
 import { useOpenRecord } from '../../lib/useOpenRecord';
-import { localDate } from '../../lib/date';
+import { formatDay, localDate } from '../../lib/date';
 import React, { useEffect, useState } from 'react';
+import { useConfirm } from '../../components/feedback/ConfirmProvider';
+import { SkeletonCard, useDelayedLoading } from '../../components/feedback/Skeleton';
+import { useToast } from '../../components/feedback/ToastProvider';
 import {
   FolderGit2,
   Plus,
@@ -23,8 +27,11 @@ import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 
 export const ProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
+  const confirm = useConfirm();
+  const toast = useToast();
   const [projects, setProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const showSkeleton = useDelayedLoading(isLoading);
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [expandedProjectId, setExpandedProjectId] = useState<number | null>(null);
 
@@ -134,10 +141,11 @@ export const ProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
   };
 
   const handleDeleteProject = async (id: number) => {
-    if (window.confirm('Tem certeza que deseja excluir este projeto?')) {
+    if (await confirm({ title: 'Tem certeza que deseja excluir este projeto?', variant: 'danger' })) {
       try {
         await projectsApi.delete(id);
         fetchProjects();
+        toast.success('Projeto excluído.');
       } catch (err: any) {
         console.error('Falha ao excluir projeto:', err);
       }
@@ -227,24 +235,22 @@ export const ProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
       </div>
 
       {/* Filtros */}
-      <SolidCard variant="raised" style={{ padding: '12px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <SolidCard variant="raised" style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
           <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', fontWeight: 600 }}>Status:</span>
           {['ALL', 'ACTIVE', 'PLANNING', 'ON_HOLD', 'COMPLETED'].map((st) => (
             <Button glass type="button" variant="ghost" size="sm" key={st}
               aria-pressed={statusFilter === st} onClick={() => setStatusFilter(st)}>
-              {st === 'ALL' ? 'Todos' : st}
+              {st === 'ALL' ? 'Todos' : statusLabel(st)}
             </Button>
           ))}
         </div>
       </SolidCard>
 
       {/* Grid de Projetos */}
-      {isLoading ? (
-        <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-          Carregando projetos...
-        </div>
-      ) : projects.length === 0 ? (
+      {isLoading ? showSkeleton ? (
+        <div className="project-skeleton-grid"><SkeletonCard /><SkeletonCard /><SkeletonCard /></div>
+      ) : null : projects.length === 0 ? (
         <SolidCard style={{ textAlign: 'center', padding: '50px 20px' }}>
           <FolderGit2 size={36} color="var(--accent)" style={{ marginBottom: '12px' }} />
           <h3 style={{ margin: '0 0 6px 0', color: 'var(--text)' }}>Nenhum projeto cadastrado</h3>
@@ -263,12 +269,12 @@ export const ProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
               <SolidCard key={proj.id} variant="raised" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '16px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: 1 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px 10px' }}>
                       <h3 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--text)' }}>
                         {proj.name}
                       </h3>
-                      <Badge variant={getStatusBadgeVariant(proj.status)}>{proj.status}</Badge>
-                      <Badge variant={getPriorityBadgeVariant(proj.priority)}>{proj.priority}</Badge>
+                      <Badge variant={getStatusBadgeVariant(proj.status)}>{statusLabel(proj.status)}</Badge>
+                      <Badge variant={getPriorityBadgeVariant(proj.priority)}>{priorityLabel(proj.priority)}</Badge>
                       <Badge variant="neutral">{proj.category}</Badge>
                     </div>
 
@@ -281,12 +287,12 @@ export const ProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                     {/* Caminhos técnicos */}
                     <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginTop: '4px' }}>
                       {proj.repositoryUrl && (
-                        <span style={{ fontSize: '11px', color: 'var(--text-faint)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-faint)', display: 'flex', alignItems: 'center', gap: '4px' }}>
                           <GitBranch size={12} /> {proj.repositoryUrl}
                         </span>
                       )}
                       {proj.localPath && (
-                        <span style={{ fontSize: '11px', color: 'var(--text-faint)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-faint)', display: 'flex', alignItems: 'center', gap: '4px' }}>
                           <Terminal size={12} /> {proj.localPath}
                         </span>
                       )}
@@ -298,30 +304,14 @@ export const ProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                     <button
                       onClick={() => handleOpenEditModal(proj)}
                       title="Editar Projeto"
-                      style={{
-                        background: 'transparent',
-                        border: 'none',
-                        color: 'var(--text-muted)',
-                        cursor: 'pointer',
-                        padding: '6px',
-                      }}
-                      onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--text)')}
-                      onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
+                      className="nexoos-icon-button"
                     >
                       <Edit2 size={16} />
                     </button>
                     <button
                       onClick={() => handleDeleteProject(proj.id)}
                       title="Excluir Projeto"
-                      style={{
-                        background: 'transparent',
-                        border: 'none',
-                        color: 'var(--text-muted)',
-                        cursor: 'pointer',
-                        padding: '6px',
-                      }}
-                      onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--negative)')}
-                      onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
+                      className="nexoos-icon-button" data-danger
                     >
                       <Trash2 size={16} />
                     </button>
@@ -368,7 +358,7 @@ export const ProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                       }}
                     />
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-faint)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-xs)', color: 'var(--text-faint)' }}>
                     <span>{proj.completedMilestones} de {proj.totalMilestones} marcos concluídos</span>
                     <span>{proj.taskCount} tarefas associadas</span>
                   </div>
@@ -385,7 +375,7 @@ export const ProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                       gap: '12px',
                     }}
                   >
-                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--text-muted)' }}>
                       Marcos de Entrega
                     </span>
 
@@ -431,12 +421,10 @@ export const ProjectsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                             </div>
 
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                              {m.dueDate && <Badge variant="neutral">{m.dueDate}</Badge>}
+                              {m.dueDate && <Badge variant="neutral">{formatDay(m.dueDate)}</Badge>}
                               <button
                                 onClick={() => handleDeleteMilestone(proj.id, m.id)}
-                                style={{ background: 'transparent', border: 'none', color: 'var(--text-faint)', cursor: 'pointer', padding: '2px' }}
-                                onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--negative)')}
-                                onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-faint)')}
+                                className="nexoos-icon-button" data-danger
                               >
                                 <Trash2 size={13} />
                               </button>

@@ -10,50 +10,37 @@
   min-height: var(--control-md);
   padding: var(--space-1) var(--space-4);
   border: 1px solid var(--button-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
   background: var(--button-background);
   color: var(--button-text);
   font-size: var(--fs-base);
   font-weight: 550;
   text-align: center;
   cursor: pointer;
-  transition: box-shadow var(--transition-fast);
+  white-space: nowrap;
 }
 
 .nexoos-btn[data-size="sm"] {
   min-height: var(--control-sm);
-  padding-inline: var(--space-2);
-  font-size: var(--fs-xs);
+  padding-inline: var(--space-3);
+  font-size: var(--fs-sm);
 }
 
 .nexoos-btn[data-size="lg"] {
   min-height: var(--control-lg);
   padding-inline: var(--space-5);
-  border-radius: var(--radius-md);
   font-size: var(--fs-md);
 }
 
 .nexoos-btn[data-variant="primary"] {
-  --button-background: var(--accent);
-  --button-hover: var(--accent-hover);
   --button-text: var(--accent-ink);
   font-weight: 650;
 }
 
-.nexoos-btn[data-variant="secondary"] {
-  --button-background: var(--raised);
-  --button-hover: var(--raised-hover);
-  --button-border: var(--border-control);
-}
-
-.nexoos-btn[data-variant="outline"] {
-  --button-border: var(--border-control);
-}
-
 .nexoos-btn[data-variant="danger"] {
   --button-background: var(--negative-dim);
-  --button-hover: var(--raised);
-  --button-border: var(--negative);
+  --button-hover: rgb(255 155 170 / 22%);
+  --button-border: transparent;
   --button-text: var(--negative);
 }
 
@@ -67,16 +54,15 @@
   }
 }
 
-.nexoos-btn:active:not(:disabled) {
-  box-shadow: inset 0 0 0 1px currentColor;
-}
-
 .nexoos-btn:disabled {
   background: var(--nested);
   border-color: var(--border);
   color: var(--text-faint);
   cursor: not-allowed;
 }
+
+.nexoos-btn > svg { flex: none; }
+.nexoos-btn > svg:first-child { margin-inline-end: 0 !important; }
 
 .nexoos-btn-spinner {
   flex: none;
@@ -89,13 +75,13 @@
 
 .nexoos-card {
   padding: var(--space-5);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   background: var(--surface-solid, var(--surface));
 }
 
 .nexoos-card[data-variant="raised"] {
-  background: var(--raised);
+  background: var(--surface);
 }
 
 .nexoos-card[data-variant="nested"] {
@@ -158,11 +144,27 @@
   color: var(--negative);
 }
 
+.nexoos-icon-button {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+.nexoos-icon-button:hover { background: var(--surface-hover); color: var(--text); }
+.nexoos-icon-button[data-danger]:hover { background: var(--negative-dim); color: var(--negative); }
+
 .nexoos-badge {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: 0.125rem var(--space-2);
+  padding: 0.1875rem var(--space-2);
   border-radius: var(--radius-full);
   background: var(--badge-background, var(--raised));
   color: var(--badge-text, var(--text-muted));

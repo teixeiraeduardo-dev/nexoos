@@ -32,7 +32,7 @@
   justify-content: space-between;
   padding: var(--space-3) var(--space-4);
 }
-.dev-projects-summary dl > div + div { border-inline-start: 1px solid var(--border); }
+.dev-projects-summary dl > div + div { border-inline-start: 1px solid var(--border-subtle); }
 
 .dev-projects-summary dt, .dev-projects-activity dt {
   color: var(--text-muted);
@@ -47,7 +47,7 @@
 .dev-projects-summary dd { font-size: var(--fs-2xl); }
 .dev-projects-summary dl > div:first-child dd { color: var(--accent-text); }
 
-.dev-projects-controls { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border); }
+.dev-projects-controls { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-subtle); }
 .dev-projects-filters { gap: var(--space-1); }
 .dev-projects-filters .nexoos-btn[aria-pressed="true"] {
   color: var(--accent-text);
@@ -66,7 +66,7 @@
 .dev-projects-search input.nexoos-input { padding-inline-start: var(--space-8); font-size: var(--fs-sm); }
 
 .dev-projects-list { list-style: none; }
-.dev-projects-list > li + li { border-top: 1px solid var(--border); }
+.dev-projects-list > li + li { border-top: 1px solid var(--border-subtle); }
 
 .dev-projects-row {
   display: grid;
