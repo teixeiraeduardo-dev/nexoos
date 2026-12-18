@@ -1,4 +1,7 @@
+import { formatDay } from '../../lib/date';
 import React, { useEffect, useState } from 'react';
+import { useConfirm } from '../../components/feedback/ConfirmProvider';
+import { useToast } from '../../components/feedback/ToastProvider';
 import { useOpenRecord } from '../../lib/useOpenRecord';
 import {
   GraduationCap,
@@ -19,13 +22,15 @@ import {
 import { studyTracksApi, notesApi } from '../../lib/api';
 import { StudyTrack, StudyTrackRequest, StudyTrackStatus, StudyTrackStepRequest } from '../../types/devpilot';
 import { Note } from '../../types/notes';
-import { Card } from '../../components/ui/Card';
+import { SolidCard } from '../../components/glass/SolidCard';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 
 export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
+  const confirm = useConfirm();
+  const toast = useToast();
   const [tracks, setTracks] = useState<StudyTrack[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -102,12 +107,13 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
   };
 
   const handleDeleteStep = async (trackId: number, stepId: number) => {
-    if (window.confirm('Tem certeza de que deseja remover esta etapa da trilha?')) {
+    if (await confirm({ title: 'Tem certeza de que deseja remover esta etapa da trilha?', variant: 'danger' })) {
       try {
         const updated = await studyTracksApi.deleteStep(trackId, stepId);
         setTracks((prev) => prev.map((t) => (t.id === trackId ? updated : t)));
+        toast.success('Etapa removida.');
       } catch (err: any) {
-        alert(err.message || 'Falha ao remover etapa.');
+        toast.error('Falha ao remover etapa.');
       }
     }
   };
@@ -164,12 +170,13 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
   };
 
   const handleDeleteTrack = async (id: number) => {
-    if (window.confirm('Tem certeza de que deseja excluir esta trilha de estudo e todas as suas etapas?')) {
+    if (await confirm({ title: 'Tem certeza de que deseja excluir esta trilha de estudo e todas as suas etapas?', variant: 'danger' })) {
       try {
         await studyTracksApi.delete(id);
         fetchTracks();
+        toast.success('Trilha excluída.');
       } catch (err: any) {
-        alert(err.message || 'Falha ao excluir trilha.');
+        toast.error('Falha ao excluir trilha.');
       }
     }
   };
@@ -246,6 +253,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
               size={16}
               style={{
                 position: 'absolute',
+                zIndex: 1,
                 left: '12px',
                 top: '50%',
                 transform: 'translateY(-50%)',
@@ -253,7 +261,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
               }}
             />
             <Input
-              type="text"
+              type="search"
               placeholder="Buscar trilhas por nome, tecnologia, tópicos..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -263,24 +271,10 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
 
           <div style={{ display: 'flex', gap: '6px' }}>
             {['ALL', 'IN_PROGRESS', 'COMPLETED', 'PLANNED'].map((st) => (
-              <button
-                key={st}
-                onClick={() => setStatusFilter(st)}
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: 'var(--radius-sm)',
-                  border: '1px solid',
-                  borderColor: statusFilter === st ? 'var(--accent)' : 'var(--border)',
-                  backgroundColor: statusFilter === st ? 'rgba(217, 249, 157, 0.08)' : 'var(--surface)',
-                  color: statusFilter === st ? 'var(--accent)' : 'var(--text-muted)',
-                  fontSize: 'var(--fs-xs)',
-                  cursor: 'pointer',
-                  fontWeight: 600,
-                  transition: 'all 0.15s ease',
-                }}
-              >
+              <Button glass type="button" variant="ghost" size="sm" key={st}
+                aria-pressed={statusFilter === st} onClick={() => setStatusFilter(st)}>
                 {st === 'ALL' ? 'Todas' : st === 'IN_PROGRESS' ? 'Em Andamento' : st === 'COMPLETED' ? 'Concluídas' : 'Planejadas'}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -296,7 +290,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
           Carregando trilhas de estudo...
         </div>
       ) : tracks.length === 0 ? (
-        <Card style={{ padding: '48px 24px', textAlign: 'center', backgroundColor: 'var(--surface)' }}>
+        <SolidCard style={{ padding: '48px 24px', textAlign: 'center' }}>
           <GraduationCap size={40} style={{ color: 'var(--text-muted)', marginBottom: '12px' }} />
           <h3 style={{ color: 'var(--text)', fontSize: 'var(--fs-lg)', marginBottom: '8px' }}>
             Nenhuma trilha de estudo cadastrada
@@ -307,21 +301,20 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
           <Button variant="primary" onClick={handleOpenCreateTrack}>
             <Plus size={16} style={{ marginRight: '6px' }} /> Criar Primeira Trilha
           </Button>
-        </Card>
+        </SolidCard>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {tracks.map((track) => {
             const isExpanded = expandedTrackId === track.id;
 
             return (
-              <Card
+              <SolidCard
                 key={track.id}
                 style={{
                   padding: '20px',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '16px',
-                  borderLeft: track.status === 'COMPLETED' ? '3px solid #22c55e' : '3px solid var(--accent)',
                 }}
               >
                 {/* Track Header */}
@@ -334,7 +327,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                       {getStatusBadge(track.status)}
                       <span
                         style={{
-                          fontSize: '11px',
+                          fontSize: 'var(--fs-xs)',
                           backgroundColor: 'var(--ground)',
                           padding: '2px 8px',
                           borderRadius: 'var(--radius-sm)',
@@ -353,8 +346,8 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                     )}
 
                     {track.targetCompletionDate && (
-                      <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <Calendar size={12} /> Meta de Conclusão: {track.targetCompletionDate}
+                      <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <Calendar size={12} /> Meta de Conclusão: {formatDay(track.targetCompletionDate)}
                       </span>
                     )}
                   </div>
@@ -383,7 +376,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                     <span style={{ color: 'var(--text-muted)' }}>
                       Progresso: <strong>{track.completedSteps}</strong> de <strong>{track.totalSteps}</strong> etapas concluídas
                     </span>
-                    <span style={{ color: 'var(--accent)', fontWeight: 700 }}>{track.progressPercentage}%</span>
+                    <span style={{ color: 'var(--accent-text)', fontWeight: 700 }}>{track.progressPercentage}%</span>
                   </div>
                   <div
                     style={{
@@ -398,7 +391,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                       style={{
                         height: '100%',
                         width: `${track.progressPercentage}%`,
-                        backgroundColor: track.status === 'COMPLETED' ? '#22c55e' : 'var(--accent)',
+                        backgroundColor: track.status === 'COMPLETED' ? 'var(--positive)' : 'var(--accent)',
                         borderRadius: 'var(--radius-full)',
                         transition: 'width 0.3s ease',
                       }}
@@ -418,7 +411,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--text)', textTransform: 'uppercase' }}>
+                      <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--text)', }}>
                         Etapas de Estudo & Prática
                       </span>
                       <Button variant="ghost" size="sm" onClick={() => handleOpenAddStep(track.id)}>
@@ -442,9 +435,9 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                               gap: '12px',
                               padding: '10px 14px',
                               borderRadius: 'var(--radius-sm)',
-                              backgroundColor: st.completed ? 'rgba(34, 197, 94, 0.04)' : 'var(--ground)',
+                              backgroundColor: st.completed ? 'var(--positive-dim)' : 'var(--ground)',
                               border: '1px solid',
-                              borderColor: st.completed ? 'rgba(34, 197, 94, 0.2)' : 'var(--border)',
+                              borderColor: st.completed ? 'var(--positive)' : 'var(--border)',
                             }}
                           >
                             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', flex: 1 }}>
@@ -455,7 +448,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                                   border: 'none',
                                   cursor: 'pointer',
                                   padding: 0,
-                                  color: st.completed ? '#22c55e' : 'var(--text-muted)',
+                                  color: st.completed ? 'var(--positive)' : 'var(--text-muted)',
                                   marginTop: '2px',
                                 }}
                                 title="Alternar conclusão da etapa"
@@ -476,7 +469,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                                 </span>
 
                                 {st.description && (
-                                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', lineHeight: '1.4' }}>
+                                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', lineHeight: '1.4' }}>
                                     {st.description}
                                   </span>
                                 )}
@@ -488,8 +481,8 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                                       target="_blank"
                                       rel="noreferrer"
                                       style={{
-                                        fontSize: '11px',
-                                        color: '#38bdf8',
+                                        fontSize: 'var(--fs-xs)',
+                                        color: 'var(--info)',
                                         display: 'inline-flex',
                                         alignItems: 'center',
                                         gap: '4px',
@@ -503,8 +496,8 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                                   {st.noteTitle && (
                                     <span
                                       style={{
-                                        fontSize: '11px',
-                                        color: 'var(--accent)',
+                                        fontSize: 'var(--fs-xs)',
+                                        color: 'var(--accent-text)',
                                         display: 'inline-flex',
                                         alignItems: 'center',
                                         gap: '4px',
@@ -532,7 +525,7 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
                     )}
                   </div>
                 )}
-              </Card>
+              </SolidCard>
             );
           })}
         </div>
@@ -550,9 +543,9 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
               style={{
                 padding: '10px 14px',
                 borderRadius: 'var(--radius-sm)',
-                backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                border: '1px solid var(--danger)',
-                color: 'var(--danger)',
+                backgroundColor: 'var(--negative-dim)',
+                border: '1px solid var(--negative)',
+                color: 'var(--negative)',
                 fontSize: 'var(--fs-xs)',
                 display: 'flex',
                 alignItems: 'center',
@@ -671,9 +664,9 @@ export const StudyTracksView: React.FC<{ selectedId?: number }> = ({ selectedId 
               style={{
                 padding: '10px 14px',
                 borderRadius: 'var(--radius-sm)',
-                backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                border: '1px solid var(--danger)',
-                color: 'var(--danger)',
+                backgroundColor: 'var(--negative-dim)',
+                border: '1px solid var(--negative)',
+                color: 'var(--negative)',
                 fontSize: 'var(--fs-xs)',
                 display: 'flex',
                 alignItems: 'center',

@@ -1,358 +1,203 @@
-import React, { useEffect, useState, useRef } from 'react';
+import { GlassModal } from '../glass/GlassModal';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import {
-  Search,
-  CheckSquare,
-  FolderGit2,
-  Target,
-  Flame,
-  FileText,
-  Terminal,
-  Code2,
-  Bug,
-  GraduationCap,
-  ArrowRight,
-  X,
+  ArrowRight, BookOpen, Bug, CheckSquare, Code2, FileText, Flame, FolderGit2,
+  GraduationCap, Search, Target, Terminal, X, type LucideIcon,
 } from 'lucide-react';
 import { useDialogFocus } from '../../lib/useDialogFocus';
 import { searchApi } from '../../lib/api';
-import { GlobalSearchResponse, SearchResultItem, SearchResultType } from '../../types/search';
-import { NavigationTab } from './Shell';
+import type { SearchResultItem, SearchResultType } from '../../types/search';
+import { modules, type NavigationTab } from './navigation';
+
+interface Action {
+  label: string;
+  icon: LucideIcon;
+  run: () => void;
+}
 
 interface GlobalSearchModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onNavigate: (tab: NavigationTab, id?: number) => void;
+  onNavigate: (tab: NavigationTab, id?: number, event?: MouseEvent<HTMLElement>) => void;
+  actions?: Action[];
 }
 
-export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
-  isOpen,
-  onClose,
-  onNavigate,
-}) => {
+interface Command extends Action {
+  key: string;
+  context?: string;
+  detail?: string;
+  run: (event?: MouseEvent<HTMLElement>) => void;
+}
+
+const recordTypes: Record<SearchResultType, { icon: LucideIcon; label: string }> = {
+  TASK: { icon: CheckSquare, label: 'Tarefas' },
+  PROJECT: { icon: FolderGit2, label: 'Projetos' },
+  GOAL: { icon: Target, label: 'Objetivos' },
+  HABIT: { icon: Flame, label: 'Hábitos' },
+  NOTE: { icon: FileText, label: 'Notas & Conhecimento' },
+  DEV_SESSION: { icon: BookOpen, label: 'Diário de Desenvolvimento' },
+  DEV_PROJECT: { icon: Terminal, label: 'Projetos de Código' },
+  SNIPPET: { icon: Code2, label: 'Snippets' },
+  ERROR_SOLUTION: { icon: Bug, label: 'Erros & Soluções' },
+  STUDY_TRACK: { icon: GraduationCap, label: 'Trilhas de Estudo' },
+};
+
+const normalize = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+export function GlobalSearchModal({ isOpen, onClose, onNavigate, actions = [] }: GlobalSearchModalProps) {
   const dialogRef = useDialogFocus(isOpen, onClose);
-  const [query, setQuery] = useState('');
-  const [results, setResults] = useState<GlobalSearchResponse | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const activeOption = useRef<HTMLDivElement>(null);
+  const [query, setQuery] = useState('');
+  const [remote, setRemote] = useState<{ term: string; items: SearchResultItem[]; failed?: boolean }>();
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const term = query.trim();
 
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 50);
-      setSelectedIndex(0);
-    } else {
+    if (!isOpen) {
       setQuery('');
-      setResults(null);
+      setRemote(undefined);
+      setSelectedIndex(0);
     }
   }, [isOpen]);
 
   useEffect(() => {
-    if (!query.trim()) {
-      setResults(null);
-      setIsLoading(false);
-      return;
-    }
-
+    if (!isOpen || !term) return;
     let cancelled = false;
-    setResults(null);
-    const timer = setTimeout(async () => {
+    const timer = window.setTimeout(async () => {
       try {
-        setIsLoading(true);
-        const data = await searchApi.global(query.trim());
-        if (!cancelled) {
-          setResults(data);
-          setSelectedIndex(0);
-        }
-      } catch (err) {
-        console.error('Falha na pesquisa global:', err);
-      } finally {
-        if (!cancelled) setIsLoading(false);
+        const data = await searchApi.global(term);
+        if (!cancelled) setRemote({ term, items: data.allResults });
+      } catch {
+        if (!cancelled) setRemote({ term, items: [], failed: true });
       }
     }, 180);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [term, isOpen]);
 
-    return () => { cancelled = true; clearTimeout(timer); };
-  }, [query]);
-
-  // Handle keyboard navigation
-  const allItems = results?.allResults || [];
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') {
-      onClose();
-    } else if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setSelectedIndex((prev) => (allItems.length > 0 ? (prev + 1) % allItems.length : 0));
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setSelectedIndex((prev) => (allItems.length > 0 ? (prev - 1 + allItems.length) % allItems.length : 0));
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      if (allItems[selectedIndex]) {
-        handleSelectItem(allItems[selectedIndex]);
-      }
-    }
-  };
-
-  const handleSelectItem = (item: SearchResultItem) => {
-    onNavigate(item.targetTab, item.id);
-    onClose();
-  };
-
-  const getTypeIcon = (type: SearchResultType) => {
-    switch (type) {
-      case 'TASK':
-        return <CheckSquare size={15} style={{ color: 'var(--accent)' }} />;
-      case 'PROJECT':
-        return <FolderGit2 size={15} style={{ color: '#38bdf8' }} />;
-      case 'GOAL':
-        return <Target size={15} style={{ color: '#f59e0b' }} />;
-      case 'HABIT':
-        return <Flame size={15} style={{ color: '#ef4444' }} />;
-      case 'NOTE':
-        return <FileText size={15} style={{ color: '#a855f7' }} />;
-      case 'DEV_SESSION':
-      case 'DEV_PROJECT':
-        return <Terminal size={15} style={{ color: '#10b981' }} />;
-      case 'SNIPPET':
-        return <Code2 size={15} style={{ color: '#ec4899' }} />;
-      case 'ERROR_SOLUTION':
-        return <Bug size={15} style={{ color: '#f97316' }} />;
-      case 'STUDY_TRACK':
-        return <GraduationCap size={15} style={{ color: '#eab308' }} />;
-      default:
-        return <Search size={15} />;
-    }
-  };
-
-  const getTypeLabel = (type: SearchResultType) => {
-    switch (type) {
-      case 'TASK':
-        return 'Tarefas';
-      case 'PROJECT':
-        return 'Projetos';
-      case 'GOAL':
-        return 'Objetivos';
-      case 'HABIT':
-        return 'Hábitos';
-      case 'NOTE':
-        return 'Notas & Conhecimento';
-      case 'DEV_SESSION':
-        return 'Diário de Desenvolvimento';
-      case 'DEV_PROJECT':
-        return 'Projetos de Código';
-      case 'SNIPPET':
-        return 'Snippets';
-      case 'ERROR_SOLUTION':
-        return 'Erros & Soluções';
-      case 'STUDY_TRACK':
-        return 'Trilhas de Estudo';
-      default:
-        return type;
-    }
-  };
+  useEffect(() => {
+    activeOption.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [selectedIndex]);
 
   if (!isOpen) return null;
 
+  const matches = (text: string) => normalize(text).includes(normalize(term));
+  const go = (tab: NavigationTab, id?: number) => (event?: MouseEvent<HTMLElement>) => {
+    if (event?.detail) onNavigate(tab, id, event);
+    else if (id !== undefined) onNavigate(tab, id);
+    else onNavigate(tab);
+  };
+  const groups: Array<{ label: string; commands: Command[] }> = [
+    {
+      label: 'Módulos',
+      commands: modules.filter(module => matches(module.label)).map(module => ({
+        key: module.id, label: module.label, icon: module.icon, run: go(module.views[0].id),
+      })),
+    },
+    {
+      label: 'Telas',
+      commands: term ? modules.flatMap(module => module.views
+        .filter(view => matches(`${view.label} ${module.label}`))
+        .map(view => ({
+          key: view.id, label: view.label, context: module.label,
+          icon: view.icon, run: go(view.id),
+        }))) : [],
+    },
+    {
+      label: 'Ações',
+      commands: actions.filter(action => matches(action.label)).map(action => ({ ...action, key: action.label })),
+    },
+    {
+      label: 'Itens',
+      commands: term && remote?.term === term ? remote.items.map(item => ({
+        key: `${item.type}-${item.id}`, label: item.title, context: recordTypes[item.type]?.label ?? item.type,
+        icon: recordTypes[item.type]?.icon ?? Search, detail: item.snippet,
+        run: go(item.targetTab, item.id),
+      })) : [],
+    },
+  ];
+  const commands = groups.flatMap(group => group.commands);
+  const index = Math.min(selectedIndex, commands.length - 1);
+  const selected = commands[index];
+  const optionId = (command: Command) => `${listId}-${command.key.replace(/ /g, '-')}`;
+
+  const execute = (command: Command, event?: MouseEvent<HTMLElement>) => {
+    onClose();
+    command.run(event);
+  };
+
+  const updateQuery = (value: string) => {
+    if (value.trim() !== term) setRemote(undefined);
+    setQuery(value);
+    setSelectedIndex(0);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.nativeEvent.isComposing || !commands.length) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      setSelectedIndex((index + step + commands.length) % commands.length);
+    } else if (event.key === 'Enter' && selected) {
+      event.preventDefault();
+      execute(selected);
+    }
+  };
+
+  const remotePending = Boolean(term && remote?.term !== term);
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.75)',
-        zIndex: 100,
-        display: 'flex',
-        alignItems: 'flex-start',
-        justifyContent: 'center',
-        paddingTop: '12vh',
-      }}
-      onClick={onClose}
-    >
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Pesquisa global" tabIndex={-1}
-        style={{
-          width: '90%',
-          maxWidth: '640px',
-          backgroundColor: 'var(--surface)',
-          border: '1px solid var(--border)',
-          borderRadius: 'var(--radius-md)',
-          boxShadow: '0 20px 40px rgba(0, 0, 0, 0.5)',
-          overflow: 'hidden',
-          display: 'flex',
-          flexDirection: 'column',
-          maxHeight: '75vh',
-        }}
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={handleKeyDown}
-      >
-        {/* Search Input Bar */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px',
-            padding: '16px 20px',
-            borderBottom: '1px solid var(--border)',
-            backgroundColor: 'var(--ground)',
-          }}
-        >
-          <Search size={18} style={{ color: 'var(--accent)', flexShrink: 0 }} />
-          <input aria-label="Pesquisar" maxLength={200}
-            ref={inputRef}
-            type="text"
-            placeholder="Pesquisar em tarefas, notas, projetos, snippets, erros... (↑↓ Enter)"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            style={{
-              flex: 1,
-              backgroundColor: 'transparent',
-              border: 'none',
-              outline: 'none',
-              color: 'var(--text)',
-              fontSize: 'var(--fs-base)',
-              fontFamily: 'inherit',
-            }}
-          />
+    <GlassModal className="deck-palette" ref={dialogRef} onClose={onClose}
+      aria-label="Pesquisa global">
+        <div className="deck-query">
+          <Search size={20} aria-hidden="true" />
+          <input className="lg lg--pill" data-glass="soft" ref={inputRef} role="combobox" aria-label="Pesquisar" aria-controls={listId}
+            aria-expanded="true" aria-autocomplete="list" aria-activedescendant={selected && optionId(selected)}
+            maxLength={200} placeholder="Pesquisar em tarefas, notas, projetos e comandos"
+            value={query} onChange={event => updateQuery(event.target.value)} onKeyDown={handleKeyDown} />
           {query && (
-            <button
-              onClick={() => setQuery('')}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: 'var(--text-muted)',
-                cursor: 'pointer',
-                padding: '4px',
-              }}
-            >
-              <X size={16} />
+            <button type="button" className="deck-icon-button" aria-label="Limpar pesquisa"
+              onClick={() => { updateQuery(''); inputRef.current?.focus(); }}>
+              <X size={16} aria-hidden="true" />
             </button>
           )}
+          <button type="button" className="deck-escape" aria-label="Fechar pesquisa" onClick={onClose}>Esc</button>
         </div>
 
-        {/* Results Area */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '12px' }}>
-          {isLoading ? (
-            <div style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)', fontSize: 'var(--fs-xs)' }}>
-              Consultando dados locais...
-            </div>
-          ) : query.trim() && allItems.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)', fontSize: 'var(--fs-sm)' }}>
-              Nenhum resultado encontrado para "<strong>{query}</strong>"
-            </div>
-          ) : !query.trim() ? (
-            <div style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)', fontSize: 'var(--fs-xs)' }}>
-              Digite uma palavra-chave para buscar em todo o NexoOS (Tarefas, Notas, Projetos, Snippets, Erros, Trilhas).
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {allItems.map((item, idx) => {
-                const isSelected = selectedIndex === idx;
-
-                return (
-                  <div
-                    key={`${item.type}-${item.id}`}
-                    onClick={() => handleSelectItem(item)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '10px 14px',
-                      borderRadius: 'var(--radius-sm)',
-                      backgroundColor: isSelected ? 'var(--raised)' : 'transparent',
-                      border: '1px solid',
-                      borderColor: isSelected ? 'var(--accent)' : 'transparent',
-                      cursor: 'pointer',
-                      transition: 'all 0.1s ease',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: 1, minWidth: 0 }}>
-                      <div
-                        style={{
-                          width: '28px',
-                          height: '28px',
-                          borderRadius: 'var(--radius-sm)',
-                          backgroundColor: 'var(--ground)',
-                          border: '1px solid var(--border)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                        }}
-                      >
-                        {getTypeIcon(item.type)}
-                      </div>
-
-                      <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span
-                            style={{
-                              fontSize: 'var(--fs-sm)',
-                              fontWeight: 600,
-                              color: isSelected ? 'var(--accent)' : 'var(--text)',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {item.title}
-                          </span>
-                          <span
-                            style={{
-                              fontSize: '10px',
-                              padding: '1px 6px',
-                              borderRadius: 'var(--radius-sm)',
-                              backgroundColor: 'var(--ground)',
-                              color: 'var(--text-muted)',
-                              border: '1px solid var(--border)',
-                            }}
-                          >
-                            {getTypeLabel(item.type)}
-                          </span>
-                        </div>
-
-                        {item.snippet && (
-                          <span
-                            style={{
-                              fontSize: '11px',
-                              color: 'var(--text-muted)',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                              marginTop: '2px',
-                            }}
-                          >
-                            {item.snippet}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-muted)', fontSize: '11px' }}>
-                      <ArrowRight size={13} style={{ color: isSelected ? 'var(--accent)' : 'var(--text-muted)' }} />
-                    </div>
+        <div className="deck-palette-body">
+          <div id={listId} role="listbox" aria-label="Resultados">
+            {groups.filter(group => group.commands.length > 0).map(group => (
+              <div className="deck-command-group" key={group.label} role="group" aria-label={group.label}>
+                <p aria-hidden="true">{group.label}</p>
+                {group.commands.map(command => (
+                  <div className="deck-command" role="option" id={optionId(command)} key={command.key}
+                    aria-selected={command === selected} ref={command === selected ? activeOption : undefined}
+                    onClick={event => execute(command, event)}>
+                    <command.icon size={17} aria-hidden="true" />
+                    <span className="deck-command-copy">
+                      <strong>{command.label}</strong>
+                      {command.detail && <small>{command.detail}</small>}
+                    </span>
+                    {command.context && <small className="deck-command-context">{command.context}</small>}
+                    <ArrowRight size={14} className="deck-command-arrow" aria-hidden="true" />
                   </div>
-                );
-              })}
-            </div>
+                ))}
+              </div>
+            ))}
+          </div>
+          {remotePending && <p className="deck-search-status" role="status">Buscando itens locais...</p>}
+          {term && remote?.failed && <p className="deck-search-status" role="status">Não foi possível buscar itens locais.</p>}
+          {term && !remotePending && !remote?.failed && !commands.length && (
+            <p className="deck-search-status" role="status">Nenhum resultado para “{term}”.</p>
           )}
         </div>
-
-        {/* Footer shortcuts */}
-        <div
-          style={{
-            padding: '10px 16px',
-            backgroundColor: 'var(--ground)',
-            borderTop: '1px solid var(--border)',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            fontSize: '11px',
-            color: 'var(--text-muted)',
-          }}
-        >
-          <span>Use <strong>↑</strong> <strong>↓</strong> para navegar, <strong>Enter</strong> para ir ao item</span>
-          <span><strong>ESC</strong> para fechar</span>
+        <div className="deck-palette-footer">
+          <span><kbd>↑</kbd> <kbd>↓</kbd> Navegar</span>
+          <span><kbd>Enter</kbd> Executar</span>
         </div>
-      </div>
-    </div>
+    </GlassModal>
   );
-};
-
+}

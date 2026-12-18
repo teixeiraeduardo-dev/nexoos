@@ -1,4 +1,5 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
+import { renderView } from '../../test/render';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { DashboardView } from '../dashboard/DashboardView';
 import { TasksView } from '../tasks/TasksView';
@@ -148,7 +149,7 @@ describe('LifeOS Views Integration', () => {
 
   it('DashboardView: deve renderizar KPIs reais e lista de hábitos e tarefas', async () => {
     const onNavigate = vi.fn();
-    render(<DashboardView onNavigate={onNavigate} />);
+    renderView(<DashboardView onNavigate={onNavigate} />);
 
     await waitFor(() => {
       expect(screen.getByText(/central de produtividade/i)).toBeInTheDocument();
@@ -169,7 +170,7 @@ describe('LifeOS Views Integration', () => {
   });
 
   it('TasksView: deve listar tarefas e abrir modal para criação', async () => {
-    render(<TasksView />);
+    renderView(<TasksView />);
 
     await waitFor(() => {
       expect(screen.getByText('Implementar Persistência do LifeOS')).toBeInTheDocument();
@@ -183,7 +184,7 @@ describe('LifeOS Views Integration', () => {
   });
 
   it('ProjectsView: deve listar projetos com barra de progresso percentual', async () => {
-    render(<ProjectsView />);
+    renderView(<ProjectsView />);
 
     await waitFor(() => {
       expect(screen.getByText('NexoOS Core')).toBeInTheDocument();
@@ -194,7 +195,7 @@ describe('LifeOS Views Integration', () => {
   });
 
   it('GoalsView: deve listar metas estratégicas com horizontes', async () => {
-    render(<GoalsView />);
+    renderView(<GoalsView />);
 
     await waitFor(() => {
       expect(screen.getByText('Dominar Arquitetura Limpa e Java 27')).toBeInTheDocument();
@@ -205,7 +206,7 @@ describe('LifeOS Views Integration', () => {
   });
 
   it('HabitsView: deve renderizar tabela com os últimos 7 dias de check-in', async () => {
-    render(<HabitsView />);
+    renderView(<HabitsView />);
 
     await waitFor(() => {
       expect(screen.getByText('Leitura Técnica')).toBeInTheDocument();
@@ -216,7 +217,7 @@ describe('LifeOS Views Integration', () => {
   });
 
   it('WeeklyReviewView: deve carregar a revisão semanal corrente e permitir edição', async () => {
-    render(<WeeklyReviewView />);
+    renderView(<WeeklyReviewView />);
 
     await waitFor(() => {
       expect(screen.getByDisplayValue(/semana produtiva com entrega do lifeos/i)).toBeInTheDocument();

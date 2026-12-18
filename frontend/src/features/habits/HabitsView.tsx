@@ -1,6 +1,8 @@
 import { useOpenRecord } from '../../lib/useOpenRecord';
 import { localDate } from '../../lib/date';
 import React, { useEffect, useState } from 'react';
+import { useConfirm } from '../../components/feedback/ConfirmProvider';
+import { useToast } from '../../components/feedback/ToastProvider';
 import {
   Flame,
   Plus,
@@ -12,12 +14,14 @@ import {
 } from 'lucide-react';
 import { habitsApi } from '../../lib/api';
 import { Habit, HabitRequest, HabitFrequency } from '../../types/lifeos';
-import { Card } from '../../components/ui/Card';
+import { SolidCard } from '../../components/glass/SolidCard';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 
 export const HabitsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
+  const confirm = useConfirm();
+  const toast = useToast();
   const [habits, setHabits] = useState<Habit[]>([]);
   const [habitLogs, setHabitLogs] = useState<Record<number, Record<string, boolean>>>({});
   const [isLoading, setIsLoading] = useState(true);
@@ -176,10 +180,11 @@ export const HabitsView: React.FC<{ selectedId?: number }> = ({ selectedId }) =>
   };
 
   const handleDeleteHabit = async (id: number) => {
-    if (window.confirm('Tem certeza que deseja excluir este hábito permanentemente? Todo o histórico será apagado.')) {
+    if (await confirm({ title: 'Tem certeza que deseja excluir este hábito permanentemente? Todo o histórico será apagado.', variant: 'danger' })) {
       try {
         await habitsApi.delete(id);
         fetchHabitsAndLogs();
+        toast.success('Hábito excluído.');
       } catch (err: any) {
         console.error('Falha ao excluir hábito:', err);
       }
@@ -221,7 +226,7 @@ export const HabitsView: React.FC<{ selectedId?: number }> = ({ selectedId }) =>
           Carregando hábitos e histórico semanal...
         </div>
       ) : habits.length === 0 ? (
-        <Card style={{ textAlign: 'center', padding: '50px 20px' }}>
+        <SolidCard style={{ textAlign: 'center', padding: '50px 20px' }}>
           <Flame size={36} color="var(--accent)" style={{ marginBottom: '12px' }} />
           <h3 style={{ margin: '0 0 6px 0', color: 'var(--text)' }}>Nenhum hábito cadastrado</h3>
           <p style={{ margin: '0 0 16px 0', color: 'var(--text-muted)', fontSize: 'var(--fs-sm)' }}>
@@ -230,9 +235,9 @@ export const HabitsView: React.FC<{ selectedId?: number }> = ({ selectedId }) =>
           <Button variant="primary" size="sm" onClick={handleOpenCreateModal}>
             <Plus size={14} style={{ marginRight: '6px' }} /> Criar Hábito
           </Button>
-        </Card>
+        </SolidCard>
       ) : (
-        <Card variant="raised" style={{ padding: '0', overflowX: 'auto' }}>
+        <SolidCard variant="raised" style={{ padding: '0', overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border)', backgroundColor: 'var(--surface)' }}>
@@ -253,7 +258,7 @@ export const HabitsView: React.FC<{ selectedId?: number }> = ({ selectedId }) =>
                       key={d.date}
                       style={{
                         padding: '10px 8px',
-                        fontSize: '11px',
+                        fontSize: 'var(--fs-xs)',
                         color: isToday ? 'var(--accent)' : 'var(--text-muted)',
                         fontWeight: isToday ? 700 : 500,
                         textAlign: 'center',
@@ -297,7 +302,7 @@ export const HabitsView: React.FC<{ selectedId?: number }> = ({ selectedId }) =>
                           <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--text)', display: 'block' }}>
                             {habit.name}
                           </span>
-                          <span style={{ fontSize: '11px', color: 'var(--text-faint)' }}>
+                          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-faint)' }}>
                             Meta: {habit.targetDaysPerWeek}x / sem {habit.archived ? '(Arquivado)' : ''}
                           </span>
                         </div>
@@ -368,27 +373,21 @@ export const HabitsView: React.FC<{ selectedId?: number }> = ({ selectedId }) =>
                         <button
                           onClick={() => handleOpenEditModal(habit)}
                           title="Editar Hábito"
-                          style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '4px' }}
-                          onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--text)')}
-                          onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
+                          className="nexoos-icon-button"
                         >
                           <Edit2 size={15} />
                         </button>
                         <button
                           onClick={() => handleToggleArchive(habit.id)}
                           title={habit.archived ? 'Desarquivar Hábito' : 'Arquivar Hábito'}
-                          style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '4px' }}
-                          onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--text)')}
-                          onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
+                          className="nexoos-icon-button"
                         >
                           <Archive size={15} />
                         </button>
                         <button
                           onClick={() => handleDeleteHabit(habit.id)}
                           title="Excluir Permanentemente"
-                          style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '4px' }}
-                          onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--negative)')}
-                          onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
+                          className="nexoos-icon-button" data-danger
                         >
                           <Trash2 size={15} />
                         </button>
@@ -399,7 +398,7 @@ export const HabitsView: React.FC<{ selectedId?: number }> = ({ selectedId }) =>
               })}
             </tbody>
           </table>
-        </Card>
+        </SolidCard>
       )}
 
       {/* Modal Criar/Editar Hábito */}

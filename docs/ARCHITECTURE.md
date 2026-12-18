@@ -47,10 +47,16 @@ CI de push/PR usa runner Ubuntu, testa frontend, PostgreSQL descartável e E2E C
 
 No desenvolvimento, Vite em 127.0.0.1:5173 encaminha /api ao backend; NEXO_API_TARGET altera o destino. Na distribuição há uma origem. Swagger/OpenAPI: /api/swagger-ui.html e /api/v3/api-docs.
 
+## Aplicativo Windows
+
+`desktop/` contém um processo Electron que inicia o mesmo JAR e um PostgreSQL próprio, ambos em 127.0.0.1, e abre a interface em uma janela. Backend, API e frontend não foram duplicados. `scripts/build-desktop.ps1` gera o JAR, um runtime Java reduzido com `jlink`, o subconjunto do PostgreSQL e o instalador NSIS.
+
+`services.js` cria o cluster, inicia e encerra os processos, recupera o banco após queda e executa backup e restauração. A restauração grava em um banco novo e mantém o anterior. A porta preferida é 48620, para preservar sessão e preferências entre aberturas. A página acessa apenas as ações expostas em `preload.js`.
+
 ## Decisões, validação e limites
 
 LIKE atende ao uso pessoal atual; limite de 25 por categoria é aplicado em memória, sem full-text ou paginação da consulta global no banco. Snippets têm fonte monoespaçada e cópia, sem realce/execução. Markdown usa Marked e DOMPurify; sanitização não bloqueia necessariamente recursos externos.
 
-38 testes backend, 27 frontend e cinco cenários E2E. `scripts/verify.ps1` valida PostgreSQL vazio, Flyway/Hibernate, build, restore isolado e navegador contra JAR. H2 desabilita Flyway e não comprova compatibilidade PostgreSQL. [Cobertura E2E](E2E.md).
+39 testes backend, 29 frontend e cinco cenários E2E. `scripts/verify.ps1` valida PostgreSQL vazio, Flyway/Hibernate, build, restore isolado e navegador contra JAR. H2 desabilita Flyway e não comprova compatibilidade PostgreSQL. [Cobertura E2E](E2E.md).
 
 Múltiplas contas, sincronização/nuvem e integração de repositórios não estão implementadas. URLs GitHub/caminhos locais são referências armazenadas.

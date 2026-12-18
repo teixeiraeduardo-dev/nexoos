@@ -1,4 +1,5 @@
-import { localDate } from '../../lib/date';
+import { GlassPanel } from '../../components/glass/GlassPanel';
+import { formatDay, localDate } from '../../lib/date';
 import React, { useEffect, useState } from 'react';
 import {
   CalendarDays,
@@ -11,7 +12,7 @@ import {
 } from 'lucide-react';
 import { weeklyReviewApi } from '../../lib/api';
 import { WeeklyReview, WeeklyReviewRequest } from '../../types/lifeos';
-import { Card } from '../../components/ui/Card';
+import { SolidCard } from '../../components/glass/SolidCard';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 
@@ -139,15 +140,14 @@ export const WeeklyReviewView: React.FC = () => {
         </div>
 
         <Badge variant="accent" style={{ fontSize: 'var(--fs-xs)', padding: '6px 12px' }}>
-          Semana de {weekStart} a {weekEnd}
+          Semana de {formatDay(weekStart)} a {formatDay(weekEnd)}
         </Badge>
       </div>
 
       {saveSuccess && (
-        <div
+        <GlassPanel className="glass-toast" role="status"
           style={{
-            padding: '12px 18px',
-            backgroundColor: 'var(--positive-dim)',
+            padding: '12px 16px',
             color: 'var(--positive)',
             borderRadius: 'var(--radius-sm)',
             fontSize: 'var(--fs-sm)',
@@ -157,13 +157,13 @@ export const WeeklyReviewView: React.FC = () => {
           }}
         >
           <CheckCircle2 size={18} /> Revisão semanal salva com sucesso!
-        </div>
+        </GlassPanel>
       )}
 
       {errorMessage && (
         <div
           style={{
-            padding: '12px 18px',
+            padding: '12px 16px',
             backgroundColor: 'var(--negative-dim)',
             color: 'var(--negative)',
             borderRadius: 'var(--radius-sm)',
@@ -178,7 +178,7 @@ export const WeeklyReviewView: React.FC = () => {
       )}
 
       {/* Editor da Revisão da Semana */}
-      <Card variant="raised" style={{ padding: 'var(--space-6)' }}>
+      <SolidCard variant="raised" style={{ padding: 'var(--space-6)' }}>
         <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* 1. Resumo */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -296,7 +296,7 @@ export const WeeklyReviewView: React.FC = () => {
             </Button>
           </div>
         </form>
-      </Card>
+      </SolidCard>
 
       {/* Histórico de Revisões Anteriores */}
       {pastReviews.length > 0 && (
@@ -310,10 +310,10 @@ export const WeeklyReviewView: React.FC = () => {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {pastReviews.map((rev) => (
-              <Card key={rev.id} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <SolidCard key={rev.id} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--text)' }}>
-                    Semana {rev.weekStartDate} até {rev.weekEndDate}
+                    Semana {formatDay(rev.weekStartDate)} até {formatDay(rev.weekEndDate)}
                   </span>
                   <Badge variant="neutral">{new Date(rev.createdAt).toLocaleDateString('pt-BR')}</Badge>
                 </div>
@@ -321,11 +321,11 @@ export const WeeklyReviewView: React.FC = () => {
                   {rev.summary}
                 </p>
                 {rev.prioritiesNextWeek && (
-                  <div style={{ fontSize: '11px', color: 'var(--accent)', backgroundColor: 'var(--nested)', padding: '6px 10px', borderRadius: 'var(--radius-xs)' }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--accent)', backgroundColor: 'var(--nested)', padding: '6px 10px', borderRadius: 'var(--radius-xs)' }}>
                     <strong>Prioridades definidas:</strong> {rev.prioritiesNextWeek}
                   </div>
                 )}
-              </Card>
+              </SolidCard>
             ))}
           </div>
         </div>

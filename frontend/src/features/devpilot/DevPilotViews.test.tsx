@@ -1,4 +1,5 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
+import { renderView } from '../../test/render';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { DevProjectsView } from './DevProjectsView';
 import { DevDiaryView } from './DevDiaryView';
@@ -148,7 +149,7 @@ describe('DevPilot Views', () => {
   });
 
   it('DevProjectsView: deve renderizar cards de projetos de código com stack e contadores', async () => {
-    render(<DevProjectsView />);
+    renderView(<DevProjectsView />);
 
     await waitFor(() => {
       expect(screen.getByText('NexoOS Core')).toBeInTheDocument();
@@ -158,7 +159,7 @@ describe('DevPilot Views', () => {
   });
 
   it('DevDiaryView: deve renderizar sessões de desenvolvimento com duração e resumo', async () => {
-    render(<DevDiaryView />);
+    renderView(<DevDiaryView />);
 
     await waitFor(() => {
       expect(screen.getByText('Construção da arquitetura e das views do DevPilot')).toBeInTheDocument();
@@ -168,7 +169,7 @@ describe('DevPilot Views', () => {
   });
 
   it('SnippetsView: deve renderizar código, badge de linguagem e botão de cópia', async () => {
-    render(<SnippetsView />);
+    renderView(<SnippetsView />);
 
     await waitFor(() => {
       expect(screen.getByText('Spring Security Session Config')).toBeInTheDocument();
@@ -178,7 +179,7 @@ describe('DevPilot Views', () => {
   });
 
   it('ErrorSolutionsView: deve exibir erros documentados com causa raiz e solução verificada', async () => {
-    render(<ErrorSolutionsView />);
+    renderView(<ErrorSolutionsView />);
 
     await waitFor(() => {
       expect(screen.getByText('PSQLException: relation does not exist')).toBeInTheDocument();
@@ -188,7 +189,7 @@ describe('DevPilot Views', () => {
   });
 
   it('StudyTracksView: deve exibir trilha técnica, barra de progresso e passos interativos', async () => {
-    render(<StudyTracksView />);
+    renderView(<StudyTracksView />);
 
     await waitFor(() => {
       expect(screen.getByText('Trilha Rust para Ferramentas de Linha de Comando')).toBeInTheDocument();

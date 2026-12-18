@@ -1,4 +1,7 @@
 @import './tokens.css';
+@import './components.css';
+@import './glass.css';
+@import './motion.css';
 
 /* Reset e Estilos Globais */
 *, *::before, *::after {
@@ -13,30 +16,55 @@ html, body {
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: var(--line-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 #root {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
 
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: var(--accent-dim);
+  color: var(--text);
+}
+
 /* Foco Acessível Visível */
 :focus-visible {
-  outline: 2px solid var(--accent) !important;
+  outline: 2px solid var(--border-focus) !important;
   outline-offset: 2px;
 }
 
-.connection-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; margin-bottom: 16px; border: 1px solid var(--border); background: var(--surface); }
-.connection-screen { max-width: 600px; margin: 12vh auto; padding: 24px; }
-.connection-screen button { margin-top: 16px; padding: 12px 20px; }
+.connection-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.connection-screen, .connection-loading {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: calc(var(--titlebar) + var(--space-6)) var(--space-6) var(--space-6);
+  color: var(--text-muted);
+  text-align: center;
+}
+.connection-screen p { max-width: 48ch; }
+.connection-loading { animation: fadeIn 300ms 250ms ease-out both; }
 .workspace { min-width: 0; }
 .workspace > * { max-width: 100%; }
 input, select, textarea { min-width: 0; }
+input::placeholder, textarea::placeholder { color: var(--text-faint); opacity: 1; }
 pre { max-width: 100%; overflow: auto; }
+
+.filter-controls { flex-wrap: wrap; }
+.filter-controls > div { flex-wrap: wrap; }
 
 @media (max-width: 1100px) {
   .notes-workspace { flex-direction: column; height: auto !important; overflow: visible !important; }
@@ -44,18 +72,8 @@ pre { max-width: 100%; overflow: auto; }
   .notes-workspace > main { min-height: 440px; }
 }
 @media (max-width: 640px) {
-  .filter-controls { flex-direction: column; align-items: stretch !important; min-width: 0 !important; }
+  .filter-controls { flex: 1 1 100% !important; flex-direction: column; align-items: stretch !important; min-width: 0 !important; }
   .filter-controls > div { width: 100%; max-width: none !important; flex-wrap: wrap; }
-  .shell-nav { width: 52px !important; align-items: center !important; }
-  .shell-nav span:not(:has(svg)), .shell-nav nav > div { display: none !important; }
-  .shell-nav button { min-height: 44px; justify-content: center !important; padding: 8px !important; }
-  .shell-nav nav { overflow-y: auto; min-height: 0; }
-  .shell-nav > div:last-child { flex-wrap: wrap; gap: 8px; justify-content: center !important; padding: 8px 0 !important; }
-  .shell-header { padding: 0 12px !important; gap: 8px; }
-  .shell-header > div:first-child > span, .shell-header > div:first-child > svg { display: none; }
-  .shell-header button span { display: none; }
-  .shell-header button { min-width: 44px; min-height: 44px; justify-content: center; }
-  .workspace { padding: 12px !important; }
   [role="dialog"] [style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
   .workspace table { min-width: 540px; }
   .workspace [style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
@@ -98,11 +116,11 @@ a {
 }
 
 a:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* Elementos de Código e Números Tabulares */
-code, pre, .font-mono {
+code, pre, kbd, samp, .font-mono {
   font-family: var(--font-mono);
 }
 
@@ -133,7 +151,7 @@ code, pre, .font-mono {
 }
 
 .animate-fade-in {
-  animation: fadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn var(--transition-normal) forwards;
 }
 
 @keyframes pulse {
@@ -143,6 +161,14 @@ code, pre, .font-mono {
 
 .animate-pulse {
   animation: pulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Second Brain — Markdown Body Styling */
@@ -199,7 +225,7 @@ code, pre, .font-mono {
   background-color: var(--raised);
   padding: 2px 6px;
   border-radius: var(--radius-xs);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .nexoos-markdown-body pre code {

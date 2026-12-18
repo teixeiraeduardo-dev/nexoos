@@ -3,6 +3,8 @@ import { useAuth } from './context/AuthContext';
 import { SetupView } from './features/auth/SetupView';
 import { LoginView } from './features/auth/LoginView';
 import { Shell, NavigationTab } from './components/layout/Shell';
+import { Button } from './components/ui/Button';
+import { Logo } from './components/ui/Logo';
 import { DashboardView } from './features/dashboard/DashboardView';
 import { TasksView } from './features/tasks/TasksView';
 import { ProjectsView } from './features/projects/ProjectsView';
@@ -35,43 +37,23 @@ export const AppContent: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div
-        style={{
-          height: '100vh',
-          width: '100vw',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: 'var(--ground)',
-          gap: '16px',
-        }}
-      >
-        <div
-          style={{
-            width: '40px',
-            height: '40px',
-            borderRadius: 'var(--radius-sm)',
-            backgroundColor: 'var(--accent)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'var(--accent-ink)',
-            fontWeight: 800,
-            fontSize: '18px',
-            animation: 'pulse 1.5s ease-in-out infinite',
-          }}
-        >
-          NX
-        </div>
-        <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)' }}>
-          Conectando ao NexoOS Local...
-        </span>
+      <div className="connection-loading" role="status">
+        <Logo variant="compact" width={64} height={64} decorative />
+        <span>Abrindo o NexoOS</span>
       </div>
     );
   }
 
-  if (connectionError) return <main className="connection-screen" role="alert"><h1>NexoOS</h1><p>{connectionError}</p><button onClick={refresh}>Tentar novamente</button></main>;
+  if (connectionError) {
+    return (
+      <main className="connection-screen" role="alert">
+        <Logo variant="compact" width={56} height={56} decorative />
+        <h1>Sem conexão com o NexoOS</h1>
+        <p>{connectionError}</p>
+        <Button variant="secondary" onClick={refresh}>Tentar novamente</Button>
+      </main>
+    );
+  }
 
   // Primeiro acesso: sistema sem usuário configurado
   if (!isConfigured) {

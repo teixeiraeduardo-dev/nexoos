@@ -1,6 +1,36 @@
 # Estado atual — finalização
 
-Atualizado em 06/11/2026. Branch: `dev/finalizacao`.
+Atualizado em 18/12/2026. Branch `dev/finalizacao`.
+
+## Redesenho e aplicativo Windows em 18/12/2026
+
+- Interface redesenhada com paleta petróleo, navegação com rótulos e vidro restrito a barras e botões. Entrada nova com e-mail; Apple e Google aparecem como indisponíveis. O cadastro passou a aceitar e-mail como identificador, sem migração de banco.
+- `scripts/verify.ps1` passou: 39 testes backend em PostgreSQL isolado, 29 frontend, backup/restore com 19 tabelas, testes de configuração e cinco E2E no Edge.
+- `scripts/build-desktop.ps1` gerou `NexoOS-Setup-1.0.0.exe` (210 MB, sem assinatura). Os quatro testes de `desktop` passaram, incluindo recuperação após queda.
+- Instalador executado em modo silencioso neste Windows 11, com dados isolados. No `.exe` instalado: cadastro, criação de tarefa, backup e restauração pela interface, fechamento sem processos restantes, reabertura com login e tarefa presentes. A primeira abertura levou de 15 a 29 s e a seguinte 11 s. A desinstalação removeu programa e atalhos e preservou os dados.
+- Conferência visual no Edge com dados de demonstração: 12 telas a 1366 px e amostras a 920 e 390 px. Movimento reduzido sem animações ativas.
+- **Não verificado:** assistente do instalador em modo visual, Windows 10, outro computador, atualização sobre versão anterior e assinatura digital.
+- Commits: `15037dc` (e-mail no cadastro), `b66a776` (interface e entrada), `38895ff` (aplicativo Windows) e `228ab1c` (documentação). O `b66a776` inclui também alterações anteriores do frontend que ainda não estavam registradas, como `components/feedback/`. Cópia local do frontend anterior ao redesenho em `tmp/antes-redesign/`, ignorada pelo Git. Sem push, tag ou merge.
+
+## Revisão do vidro Oceano em 21/11/2026
+
+Filtro SVG único, material compartilhado e fundo Oceano. Build do frontend aprovado. Edge a 1366 × 768 com API simulada: contraste mínimo amostrado de 4,86:1 nos três módulos, 4.372 pixels diferentes no ensaio de refração e p95 de 16,8 a 17,0 ms na rolagem de 120 tarefas. Capturas locais em `tmp/lens-*.png`. O frontend não define script de lint. O Biome avulso apontou 12 erros já presentes nos arquivos examinados e nenhum novo.
+
+## Liquid Glass no Command Deck
+
+- Materiais centralizados em `frontend/src/styles/glass.css` e `components/glass/`. As 12 telas herdam o fundo Oceano, o acento e as superfícies do Shell. Cards de leitura e formulários são opacos. O Dashboard usa vidro suave nas métricas, com vidro forte nos overlays. O cabeçalho e o título do Dashboard acompanham a abertura da sidebar.
+- Build TypeScript/Vite e 27 testes Vitest passaram. O lint visual da design-taste-frontend registrou 0 falhas e 24 avisos. O inspetor registrou 0 falhas e 2 avisos, sobre o espaço livre do Dashboard com poucos dados e painéis de alturas diferentes. As exceções do inspetor cobrem o degradê, o violeta, o vidro, os botões e a tipografia previstos no tema.
+- Edge validou as 12 telas a 1366 px e a entrada dos três módulos a 768 e 390 px. A conferência em `127.0.0.1:8080` usou o build de produção e uma API simulada na sessão de navegador, sem acesso ao banco do Docker. Capturas locais em `tmp/glass-after/`.
+- Contraste mínimo amostrado sobre vidro de 7,31:1 no LifeOS, 6,70:1 no Second Brain e 6,85:1 no DevPilot. O Edge confirmou a diferença visual da refração SVG, o blur dos menus e tooltips, o foco e Escape nos diálogos. Também foram verificados movimento reduzido e transparência reduzida emulada.
+- Medição isolada dos quadros a 1366 px, com 120 tarefas. O p95 ficou em 16,9 ms na troca de módulo, 17,0 ms na rolagem com sidebar recolhida e 17,1 ms com ela aberta. Antes da mudança, as mesmas amostras ficaram entre 16,9 e 17,1 ms.
+- Cinco cenários E2E Edge passaram em 24,9 s no JAR com PostgreSQL descartável. A execução encerrou o Java e removeu o cluster. Evidências locais em `tmp/e2e-evidence-6ca219f3f6344af0be90aee4735fbb26/`.
+- Refração ativada em Chromium no cabeçalho, na sidebar expandida e nos modais de criação e edição. Outros motores recebem blur onde disponível. Seletores sem suporte a `::picker(select)` exibem o menu nativo. Os fallbacks de Safari e Firefox foram implementados e seguem sem validação nesses navegadores.
+
+## Fundação visual Command Deck
+
+- Tema Oceano com Geist e JetBrains Mono locais, componentes de base e marca orbital. O acento acompanha a navegação existente. As regras de uso estão em [DESIGN.md](../DESIGN.md).
+- Build de produção e 27 testes do frontend passaram. No Edge com API simulada, as seis trocas entre módulos interpolaram os canais OKLCH em 500 ms e chegaram às cores exatas. As combinações de texto verificadas durante as transições atingiram no mínimo 4,74:1.
+- O Edge também confirmou movimento reduzido, fontes locais, as duas versões da marca, tooltip por teclado e mouse, pesquisa global, rótulos de formulário e layout a 375 px. Capturas de conferência em `tmp/command-deck/`.
 
 ## Preparação de distribuição — após P14
 

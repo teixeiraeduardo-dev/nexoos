@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMin slice">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#235163"/><stop offset=".45" stop-color="#6f9a98"/><stop offset=".78" stop-color="#e3c493"/><stop offset="1" stop-color="#f4d9a4"/></linearGradient>
+    <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#d9bd8d"/><stop offset=".12" stop-color="#7fa19a"/><stop offset=".45" stop-color="#2a5867"/><stop offset="1" stop-color="#0f2733"/></linearGradient>
+    <linearGradient id="far" x2="1" y2="1"><stop stop-color="#c9b585"/><stop offset=".5" stop-color="#5f8d90"/><stop offset="1" stop-color="#3f7480"/></linearGradient>
+    <linearGradient id="mid" x1="1" x2="0" y2=".8"><stop stop-color="#a3a27a"/><stop offset=".35" stop-color="#3b7079"/><stop offset="1" stop-color="#1e4c5c"/></linearGradient>
+    <linearGradient id="cape" x1=".9" x2=".2" y2="1"><stop stop-color="#5d7c62"/><stop offset=".35" stop-color="#275158"/><stop offset="1" stop-color="#123440"/></linearGradient>
+    <linearGradient id="tower"><stop stop-color="#b9cfcd"/><stop offset=".45" stop-color="#f4f1e4"/><stop offset="1" stop-color="#ffe9bd"/></linearGradient>
+    <linearGradient id="band"><stop stop-color="#1f6f74"/><stop offset="1" stop-color="#2fae9f"/></linearGradient>
+    <linearGradient id="beam"><stop stop-color="#fff0c2" stop-opacity=".75"/><stop offset="1" stop-color="#fff0c2" stop-opacity="0"/></linearGradient>
+    <linearGradient id="fade" x2="0" y2="1"><stop stop-color="#0a1a23" stop-opacity="0"/><stop offset=".55" stop-color="#0a1a23" stop-opacity=".88"/><stop offset="1" stop-color="#0a1a23"/></linearGradient>
+    <radialGradient id="sun"><stop stop-color="#fff3cf"/><stop offset=".3" stop-color="#ffe3a6" stop-opacity=".75"/><stop offset="1" stop-color="#ffe3a6" stop-opacity="0"/></radialGradient>
+    <g id="pine"><path fill="#173f45" d="M-4 0h8v14h-8z"/><path fill="#1d5654" d="M0-92 28-44H15L38-14H22L44 6H-44l22-20h-16l23-30h-13z"/><path fill="#4f8366" d="M0-92 28-44H15L38-14H22L44 6H0z"/></g>
+  </defs>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .beam { animation: beam 7s ease-in-out infinite; }
+      .boat { animation: drift 16s ease-in-out infinite alternate; }
+      .glint { animation: glint 5s ease-in-out infinite alternate; }
+    }
+    @keyframes beam { 0%, 100% { opacity: .35 } 50% { opacity: 1 } }
+    @keyframes drift { to { transform: translateX(26px) } }
+    @keyframes glint { to { opacity: .35 } }
+  </style>
+  <path fill="url(#sky)" d="M0 0h1600v430H0z"/>
+  <circle cx="1010" cy="352" r="210" fill="url(#sun)"/><circle cx="1010" cy="352" r="34" fill="#fff6dc"/>
+  <g fill="#fff" opacity=".2"><path d="M180 178c40-22 90-18 118 0 34-8 70 0 84 14H150c4-8 14-13 30-14zM1180 130c32-18 74-14 98 0 28-6 60 0 72 12h-196c4-7 12-11 26-12z"/><path d="M640 98c22-12 52-10 68 0 20-4 42 0 50 8H622c2-5 8-8 18-8z"/></g>
+  <path fill="url(#far)" d="M0 372c120-70 250-92 390-34 90-62 210-88 330-20 70-10 130 20 190 60 130-70 260-96 400-30 100-40 200-40 290 0v90H0z"/>
+  <path fill="url(#mid)" d="M1090 430c90-96 220-142 330-86 70-32 130-32 180-6v100h-510zM0 330c90-16 190 10 290 100H0z"/>
+  <path fill="url(#sea)" d="M0 426h1600v474H0z"/>
+  <g class="glint" fill="#ffe9b8" opacity=".75"><path d="M938 440h150v4H938zM962 456h104v4H962zM926 474h128v5H926zM974 494h96v5h-96zM948 518h84v5h-84z"/></g>
+  <g fill="#cfe3df" opacity=".18"><path d="M180 486h120v4H180zM1230 506h160v4h-160zM300 560h90v4h-90zM1120 566h110v4h-110zM1400 470h70v3h-70z"/></g>
+  <g class="boat"><path fill="#f6ead0" d="M1142 424v58h-40z"/><path fill="#dba56c" d="M1148 432l30 50h-30z"/><path fill="#173b47" d="M1094 486h92l-14 18h-64z"/><path fill="#0f2733" opacity=".35" d="M1090 508h104v4h-104z"/></g>
+  <path fill="url(#cape)" d="M0 452c150-30 290-34 420-14 110-34 230-46 330-10 70 12 104 44 150 92 30 26 20 48-30 60-240 40-560 60-870 40z"/>
+  <path fill="#0f2c38" d="M0 520c230-20 470-14 690 10 90 8 150 20 182 48-240 44-560 64-872 42z"/>
+  <g class="beam"><path fill="url(#beam)" d="M716 222l560-92v150z"/></g>
+  <path fill="url(#tower)" d="M680 258h56l16 172h-88z"/><path fill="url(#band)" d="M676.500 296h63l4 42h-71zM669 378h78l4 42h-86z"/>
+  <path fill="#173b47" d="M672 248h72v10h-72z"/><path fill="#ffe9a8" d="M688 206h40v42h-40z"/><path fill="#173b47" d="M684 206h5v42h-5zM705.500 206h5v42h-5zM727 206h5v42h-5zM680 206l28-28 28 28zM706 164h4v18h-4z"/>
+  <path fill="#e9dcc0" d="M590 378h84v54h-84z"/><path fill="#b9cfcd" d="M562 392l28-14v54h-28z"/><path fill="#c9764a" d="M580 380l24-32h62l18 32z"/><path fill="#8f4f3c" d="M556 394l48-46-14 32z"/><path fill="#ffd98a" d="M606 394h18v18h-18zM640 394h18v18h-18z"/><path fill="#173b47" d="M700 400h18v30h-18z"/>
+  <use href="#pine" transform="translate(500 424)"/><use href="#pine" transform="translate(440 432) scale(.74)"/><use href="#pine" transform="translate(800 436) scale(.6)"/><use href="#pine" transform="translate(250 430) scale(1.150)"/><use href="#pine" transform="translate(170 438) scale(.8)"/><use href="#pine" transform="translate(64 440) scale(1)"/>
+  <path fill="url(#fade)" d="M0 440h1600v460H0z"/>
+</svg>

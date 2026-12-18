@@ -32,7 +32,7 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
   if (response.status === 401 && !endpoint.startsWith('/api/auth/')) {
     window.dispatchEvent(new Event('nexoos:session-expired'));
   }
-  if (response.status >= 500 || response.status === 403) {
+  if (response.status >= 500) {
     window.dispatchEvent(new CustomEvent('nexoos:error', { detail: 'A operação falhou. Recarregue a tela e tente novamente.' }));
   }
 

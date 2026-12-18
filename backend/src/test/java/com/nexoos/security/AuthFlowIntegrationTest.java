@@ -41,6 +41,21 @@ class AuthFlowIntegrationTest {
     }
 
     @Test
+    void acceptsEmailAsIdentifierAndRejectsMalformedOnes() throws Exception {
+        for (String invalid : new String[]{"pessoa@", "pessoa@exemplo", "@exemplo.com", "pessoa exemplo@a.com"}) {
+            mockMvc.perform(post("/api/auth/setup").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(new SetupRequest(invalid, "Pessoa", testPassword))))
+                    .andExpect(status().isBadRequest());
+        }
+        mockMvc.perform(post("/api/auth/setup").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new SetupRequest("Pessoa+nexo@exemplo.com.br", "Pessoa", testPassword))))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.data.username", is("pessoa+nexo@exemplo.com.br")));
+        mockMvc.perform(post("/api/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new LoginRequest("PESSOA+nexo@exemplo.com.br", testPassword))))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void rotatesExistingSessionAndClearsLogoutCookie() throws Exception {
         MockHttpSession session = new MockHttpSession();
         String oldId = session.getId();

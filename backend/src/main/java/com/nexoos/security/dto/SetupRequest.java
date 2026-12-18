@@ -5,9 +5,10 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record SetupRequest(
-        @NotBlank(message = "O nome de usuário é obrigatório")
-        @Size(min = 3, max = 50, message = "O nome de usuário deve ter entre 3 e 50 caracteres")
-        @Pattern(regexp = "^[a-zA-Z0-9_.-]+$", message = "O nome de usuário deve conter apenas letras, números, pontos, hífens ou underlines")
+        @NotBlank(message = "O e-mail é obrigatório")
+        @Size(min = 3, max = 60, message = "O e-mail deve ter entre 3 e 60 caracteres")
+        // Nomes de usuário simples continuam aceitos por compatibilidade.
+        @Pattern(regexp = "^[a-zA-Z0-9_.-]+$|^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)+$", message = "Informe um e-mail válido")
         String username,
 
         @NotBlank(message = "O nome de exibição é obrigatório")

@@ -2,6 +2,32 @@
 
 Aplicação local para organizar produtividade, conhecimento e trabalho de desenvolvimento. Reúne **LifeOS**, **Second Brain** e **DevPilot** em um monólito modular Java/Spring, com interface React/TypeScript, persistência PostgreSQL e uma única conta pessoal.
 
+## Aplicativo para Windows
+
+O NexoOS pode ser instalado no Windows 10/11 x64 como aplicativo comum, com janela própria e atalhos. O instalador já leva Java e PostgreSQL: quem usa não precisa instalar nada além dele.
+
+### Gerar o instalador
+
+Requer JDK 23 ou superior com `jlink`, Node 24 e os binários do PostgreSQL 17 ou superior (validado com 18.6; `PG_BIN` indica outra pasta). O banco instalado não é acessado nem precisa estar ativo.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-desktop.ps1
+```
+
+Resultado: `desktop/dist/NexoOS-Setup-1.0.0.exe`, com cerca de 210 MB. O comando mostra o SHA-256. `-SkipBackend` reaproveita o JAR existente e `-StageOnly` prepara os arquivos sem gerar o instalador. Os testes do serviço local rodam em `desktop` com `npm test`, depois da preparação.
+
+### Instalar e usar
+
+1. Execute `NexoOS-Setup-1.0.0.exe`. A instalação é por usuário e não pede administrador. O arquivo não tem assinatura digital, então o SmartScreen pode avisar; confira o SHA-256 antes de prosseguir.
+2. Abra o NexoOS pelo atalho e crie a conta com e-mail e senha. A primeira abertura prepara o banco e demora mais.
+3. `Ctrl+K` oferece **Exportar backup** e **Restaurar um backup**.
+
+Os dados ficam em `%LOCALAPPDATA%\NexoOS` e permanecem depois da desinstalação. Fechar a janela encerra o servidor e o banco.
+
+### Trazer dados de uma instalação anterior
+
+O aplicativo usa um banco próprio e não importa o banco atual sozinho. Gere um arquivo com `scripts/backup.ps1` e escolha **Restaurar um backup** na primeira tela. O banco de origem não é alterado.
+
 ## Início rápido com Docker — três comandos
 
 Na raiz do repositório já obtido, com Docker Engine/Desktop e Compose v2 disponíveis, execute no PowerShell:
@@ -44,7 +70,7 @@ Java direto não lê `.env`. O runtime local validado é JDK 27; Docker/CI decla
 - **LifeOS:** dashboard, tarefas com filtros/vínculos, projetos e objetivos com marcos, hábitos com check-in e revisão semanal.
 - **Second Brain:** notas Markdown com preview sanitizado, tags, favoritos, arquivamento, vínculos com tarefas/projetos/objetivos, exportação `.md` e tarefa derivada de nota.
 - **DevPilot:** projetos de código, sessões do diário, snippets monoespaçados com cópia, erros/soluções e trilhas com etapas.
-- **Integração:** pesquisa global por `Ctrl+K`, incluindo diário, que abre o registro escolhido; setup inicial, login e logout.
+- **Integração:** pesquisa global por `Ctrl+K`, incluindo diário, que abre o registro escolhido; setup inicial, login e logout. A conta usa e-mail ou nome de usuário. Apple e Google aparecem como indisponíveis, porque dependem de credenciais e de um serviço de retorno que o projeto não possui.
 
 A busca usa **LIKE**, sem full-text, ranking linguístico ou garantia de equivalência de acentos. Snippets não têm realce de sintaxe. O marcador de solução verificada é informado pelo usuário, não comprova automaticamente a correção de código.
 
@@ -138,7 +164,7 @@ Bateria completa na raiz, sem ler o `.env` pessoal:
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1
 ```
 
-Validação registrada em 06/11/2026: **38 testes backend**, **27 frontend**, **5 cenários E2E no Edge**, builds, cinco migrações em PostgreSQL vazio, Hibernate validate, configuração e backup/restore isolados. Contagens não são porcentagem de cobertura nem garantia de todos os caminhos possíveis.
+Validação registrada em 18/12/2026: **39 testes backend**, **29 frontend**, **5 cenários E2E no Edge**, builds, cinco migrações em PostgreSQL vazio, Hibernate validate, configuração e backup/restore isolados. Contagens não são porcentagem de cobertura nem garantia de todos os caminhos possíveis.
 
 | Escopo | Comando |
 | --- | --- |
@@ -180,6 +206,7 @@ backend/                 Java/Spring, testes e POM
 frontend/                React/TypeScript, lockfile e Vite
   src/{features,components,context,lib,styles,types}
   e2e/                   Playwright
+desktop/                 Aplicativo Windows (Electron) e instalador
 scripts/                 Build, início, banco e validação isolada
 docs/                    Arquitetura, banco, segurança, E2E e checkpoints
 docker-compose.yml       App + PostgreSQL 16 interno e volume por projeto

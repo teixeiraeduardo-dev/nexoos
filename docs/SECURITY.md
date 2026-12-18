@@ -21,6 +21,14 @@ Não há isolamento entre contas, hospedagem pública validada ou proteção con
 - Markdown passa por Marked 18.1.2 e DOMPurify 3.4.17. Sanitização reduz XSS, mas não bloqueia necessariamente imagens/links externos.
 - Caminhos locais/URLs de projetos são metadados; backend não executa snippets.
 
+## Aplicativo Windows
+
+- Servidor e banco escutam somente em 127.0.0.1. O PostgreSQL usa senha aleatória por instalação, protegida pelo DPAPI do usuário do Windows.
+- A janela usa `contextIsolation` e `sandbox`, sem Node na página. Links externos abrem no navegador padrão e a ponte confere a origem de cada chamada.
+- Dados em `%LOCALAPPDATA%\NexoOS` não são criptografados. Backups exportados contêm dados e hash de senha.
+- Restaurar executa SQL. Use somente arquivos gerados por você.
+- O instalador não tem assinatura digital e não há atualização automática.
+
 ## Dados, configuração e logs
 
 Domínio persiste no PostgreSQL configurado; edições não salvas na interface podem se perder. Sem sincronização de nuvem/integração GitHub. Fontes são locais. Instalação baixa dependências; conteúdo/links externos fornecidos pelo usuário podem acessar a rede.
@@ -43,4 +51,4 @@ Os workflows novos têm leitura por padrão e Actions fixadas por SHA. Apenas o 
 
 ## Validação
 
-scripts/verify.ps1 executa 38 testes backend em PostgreSQL, 27 frontend e cinco E2E no Edge, além de build/restore isolado. Há cobertura de CSRF, setup único/concorrência, senha, rotação de sessão, login/logout e API protegida; não é certificação de segurança. [Evidências](ESTADO_ATUAL.md) e [E2E](E2E.md).
+scripts/verify.ps1 executa 39 testes backend em PostgreSQL, 29 frontend e cinco E2E no Edge, além de build/restore isolado. Há cobertura de CSRF, setup único/concorrência, senha, rotação de sessão, login/logout e API protegida; não é certificação de segurança. [Evidências](ESTADO_ATUAL.md) e [E2E](E2E.md).

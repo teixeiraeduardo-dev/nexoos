@@ -42,5 +42,12 @@ Multiusuário, nuvem e integrações externas permanecem fora do escopo. A prepa
 - [x] D03 Adicionar MIT e documentar Docker em três comandos, downloads e limitações reais.
 - [x] D04 Executar bateria local completa e registrar evidências/pendências da distribuição.
 
+## Design Command Deck
+
+- [x] Entregar a fundação visual do frontend com tema Oceano, fontes locais, componentes de base, marca orbital e `DESIGN.md`.
+- [x] Aplicar as superfícies compartilhadas Liquid Glass ao Shell, às 12 telas e aos overlays, com o tema Oceano e preferências de acessibilidade.
+
+- [x] Ajustar o material de vidro Oceano e verificar refração, contraste e rolagem no frontend.
+
 ## Decisões de escopo
 Preservar Java/Spring, React/Vite e PostgreSQL. Busca textual pode permanecer baseada em LIKE se limites e comportamento forem documentados e testados; não prometer FTS inexistente. Snippets podem permanecer como código monoespaçado com cópia se a documentação deixar explícita a ausência de realce sintático.

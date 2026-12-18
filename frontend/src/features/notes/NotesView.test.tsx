@@ -1,4 +1,5 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
+import { renderView } from '../../test/render';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NotesView } from './NotesView';
 
@@ -45,7 +46,7 @@ describe('NotesView (Second Brain)', () => {
   });
 
   it('deve carregar a lista de notas e exibir o preview markdown seguro com tags', async () => {
-    render(<NotesView />);
+    renderView(<NotesView />);
 
     await waitFor(() => {
       expect(screen.getAllByText('Guia de Arquitetura Limpa')[0]).toBeInTheDocument();
@@ -60,7 +61,7 @@ describe('NotesView (Second Brain)', () => {
   });
 
   it('deve permitir alternar para o modo de edição ao clicar no botão Editar', async () => {
-    render(<NotesView />);
+    renderView(<NotesView />);
 
     await waitFor(() => {
       expect(screen.getAllByText('Guia de Arquitetura Limpa')[0]).toBeInTheDocument();
@@ -74,7 +75,7 @@ describe('NotesView (Second Brain)', () => {
   });
 
   it('deve permitir iniciar criação de nova nota ao clicar em Nova Nota', async () => {
-    render(<NotesView />);
+    renderView(<NotesView />);
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /nova nota/i })).toBeInTheDocument();

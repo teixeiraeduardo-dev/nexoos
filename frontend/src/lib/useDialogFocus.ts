@@ -15,7 +15,13 @@ export function useDialogFocus(isOpen: boolean, onClose: () => void) {
     const keydown = (event: KeyboardEvent) => {
       const dialogs = document.querySelectorAll('[aria-modal="true"]');
       if (dialogs[dialogs.length - 1] !== dialog) return;
-      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close.current(); }
+      if (event.key === 'Escape') {
+        if (event.defaultPrevented || (window.CSS?.supports?.('selector(select:open)')
+          && dialog.querySelector('select:open'))) return;
+        event.preventDefault();
+        event.stopPropagation();
+        close.current();
+      }
       if (event.key === 'Tab') {
         const items = focusable();
         const first = items[0], last = items[items.length - 1];

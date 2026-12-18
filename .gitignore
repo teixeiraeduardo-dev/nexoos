@@ -54,3 +54,8 @@ pgdata/
 **/blob-report/
 **/playwright/.cache/
 coverage/
+
+# Aplicativo Windows
+desktop/node_modules/
+desktop/stage/
+desktop/dist/

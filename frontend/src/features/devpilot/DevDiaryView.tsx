@@ -1,6 +1,8 @@
 import { useOpenRecord } from '../../lib/useOpenRecord';
-import { localDate } from '../../lib/date';
+import { formatDay, localDate } from '../../lib/date';
 import React, { useEffect, useState } from 'react';
+import { useConfirm } from '../../components/feedback/ConfirmProvider';
+import { useToast } from '../../components/feedback/ToastProvider';
 import {
   BookOpen,
   Plus,
@@ -14,12 +16,14 @@ import {
 } from 'lucide-react';
 import { devSessionsApi, devProjectsApi } from '../../lib/api';
 import { DevSession, DevSessionRequest, DevProject } from '../../types/devpilot';
-import { Card } from '../../components/ui/Card';
+import { SolidCard } from '../../components/glass/SolidCard';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 
 export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
+  const confirm = useConfirm();
+  const toast = useToast();
   const [sessions, setSessions] = useState<DevSession[]>([]);
   const [projects, setProjects] = useState<DevProject[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -129,12 +133,13 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
   };
 
   const handleDelete = async (id: number) => {
-    if (window.confirm('Tem certeza de que deseja excluir esta sessão do diário?')) {
+    if (await confirm({ title: 'Tem certeza de que deseja excluir esta sessão do diário?', variant: 'danger' })) {
       try {
         await devSessionsApi.delete(id);
         fetchSessions();
+        toast.success('Sessão excluída.');
       } catch (err: any) {
-        alert(err.message || 'Falha ao excluir sessão.');
+        toast.error('Falha ao excluir sessão.');
       }
     }
   };
@@ -154,13 +159,13 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
           gap: '16px',
         }}
       >
-        <Card style={{ padding: '16px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+        <SolidCard style={{ padding: '16px', display: 'flex', alignItems: 'center', gap: '14px' }}>
           <div
             style={{
               width: '40px',
               height: '40px',
               borderRadius: 'var(--radius-sm)',
-              backgroundColor: 'rgba(217, 249, 157, 0.1)',
+              backgroundColor: 'var(--accent-dim)',
               color: 'var(--accent)',
               display: 'flex',
               alignItems: 'center',
@@ -175,16 +180,16 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
               {totalHours}h
             </div>
           </div>
-        </Card>
+        </SolidCard>
 
-        <Card style={{ padding: '16px', display: 'flex', alignItems: 'center', gap: '14px' }}>
+        <SolidCard style={{ padding: '16px', display: 'flex', alignItems: 'center', gap: '14px' }}>
           <div
             style={{
               width: '40px',
               height: '40px',
               borderRadius: 'var(--radius-sm)',
-              backgroundColor: 'rgba(56, 189, 248, 0.1)',
-              color: '#38bdf8',
+              backgroundColor: 'var(--info-dim)',
+              color: 'var(--info)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -198,7 +203,7 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
               {sessions.length}
             </div>
           </div>
-        </Card>
+        </SolidCard>
       </div>
 
       {/* Control Bar: Search, Project Filter & Add Action */}
@@ -217,6 +222,7 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
               size={16}
               style={{
                 position: 'absolute',
+                zIndex: 1,
                 left: '12px',
                 top: '50%',
                 transform: 'translateY(-50%)',
@@ -224,7 +230,7 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
               }}
             />
             <Input
-              type="text"
+              type="search"
               placeholder="Buscar em atividades, desafios, soluções..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -264,10 +270,10 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
         <div
           style={{
             padding: '12px 16px',
-            backgroundColor: 'rgba(234, 179, 8, 0.1)',
-            border: '1px solid #eab308',
+            backgroundColor: 'var(--warning-dim)',
+            border: '1px solid var(--warning)',
             borderRadius: 'var(--radius-sm)',
-            color: '#eab308',
+            color: 'var(--warning)',
             fontSize: 'var(--fs-xs)',
           }}
         >
@@ -281,7 +287,7 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
           Carregando entradas do diário...
         </div>
       ) : sessions.length === 0 ? (
-        <Card style={{ padding: '48px 24px', textAlign: 'center', backgroundColor: 'var(--surface)' }}>
+        <SolidCard style={{ padding: '48px 24px', textAlign: 'center' }}>
           <BookOpen size={40} style={{ color: 'var(--text-muted)', marginBottom: '12px' }} />
           <h3 style={{ color: 'var(--text)', fontSize: 'var(--fs-lg)', marginBottom: '8px' }}>
             Nenhuma sessão registrada no diário
@@ -292,18 +298,17 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
           <Button variant="primary" onClick={handleOpenCreateModal} disabled={projects.length === 0}>
             <Plus size={16} style={{ marginRight: '6px' }} /> Registrar Primeira Sessão
           </Button>
-        </Card>
+        </SolidCard>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {sessions.map((s) => (
-            <Card
+            <SolidCard
               key={s.id}
               style={{
                 padding: '18px 20px',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '12px',
-                borderLeft: '3px solid var(--accent)',
               }}
             >
               <div
@@ -320,8 +325,8 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                     style={{
                       fontSize: 'var(--fs-xs)',
                       fontWeight: 700,
-                      color: 'var(--accent)',
-                      backgroundColor: 'rgba(217, 249, 157, 0.1)',
+                      color: 'var(--accent-text)',
+                      backgroundColor: 'var(--accent-dim)',
                       padding: '3px 8px',
                       borderRadius: 'var(--radius-sm)',
                     }}
@@ -337,7 +342,7 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                       gap: '4px',
                     }}
                   >
-                    <Calendar size={13} /> {s.sessionDate}
+                    <Calendar size={13} /> {formatDay(s.sessionDate)}
                   </span>
                   <span
                     style={{
@@ -381,26 +386,26 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                 >
                   {s.challenges && (
                     <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
-                      <AlertCircle size={15} style={{ color: '#f59e0b', flexShrink: 0, marginTop: '2px' }} />
+                      <AlertCircle size={15} style={{ color: 'var(--warning)', flexShrink: 0, marginTop: '2px' }} />
                       <div>
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>Desafios Encontrados</div>
-                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)' }}>{s.challenges}</div>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', fontWeight: 600 }}>Desafios Encontrados</div>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>{s.challenges}</div>
                       </div>
                     </div>
                   )}
 
                   {s.nextSteps && (
                     <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
-                      <ArrowRightCircle size={15} style={{ color: '#38bdf8', flexShrink: 0, marginTop: '2px' }} />
+                      <ArrowRightCircle size={15} style={{ color: 'var(--info)', flexShrink: 0, marginTop: '2px' }} />
                       <div>
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>Próximos Passos</div>
-                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)' }}>{s.nextSteps}</div>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', fontWeight: 600 }}>Próximos Passos</div>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>{s.nextSteps}</div>
                       </div>
                     </div>
                   )}
                 </div>
               )}
-            </Card>
+            </SolidCard>
           ))}
         </div>
       )}
@@ -417,9 +422,9 @@ export const DevDiaryView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
               style={{
                 padding: '10px 14px',
                 borderRadius: 'var(--radius-sm)',
-                backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                border: '1px solid var(--danger)',
-                color: 'var(--danger)',
+                backgroundColor: 'var(--negative-dim)',
+                border: '1px solid var(--negative)',
+                color: 'var(--negative)',
                 fontSize: 'var(--fs-xs)',
                 display: 'flex',
                 alignItems: 'center',

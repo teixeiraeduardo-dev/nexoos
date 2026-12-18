@@ -1,5 +1,7 @@
 import { useOpenRecord } from '../../lib/useOpenRecord';
 import React, { useEffect, useState } from 'react';
+import { useConfirm } from '../../components/feedback/ConfirmProvider';
+import { useToast } from '../../components/feedback/ToastProvider';
 import {
   Code2,
   Plus,
@@ -13,12 +15,14 @@ import {
 } from 'lucide-react';
 import { snippetsApi, devProjectsApi } from '../../lib/api';
 import { Snippet, SnippetRequest, DevProject } from '../../types/devpilot';
-import { Card } from '../../components/ui/Card';
+import { SolidCard } from '../../components/glass/SolidCard';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 
 export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) => {
+  const confirm = useConfirm();
+  const toast = useToast();
   const [snippets, setSnippets] = useState<Snippet[]>([]);
   const [projects, setProjects] = useState<DevProject[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -88,6 +92,7 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
     try {
       await navigator.clipboard.writeText(code);
       setCopiedId(id);
+      toast.success('Snippet copiado.');
       setTimeout(() => setCopiedId(null), 2000);
     } catch (err) {
       console.error('Falha ao copiar snippet:', err);
@@ -138,8 +143,10 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
       setFormError(null);
       if (editingSnippet) {
         await snippetsApi.update(editingSnippet.id, formData);
+        toast.success('Snippet atualizado.');
       } else {
         await snippetsApi.create(formData);
+        toast.success('Snippet criado.');
       }
       setIsModalOpen(false);
       fetchSnippets();
@@ -151,12 +158,13 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
   };
 
   const handleDelete = async (id: number) => {
-    if (window.confirm('Tem certeza de que deseja excluir este snippet?')) {
+    if (await confirm({ title: 'Tem certeza de que deseja excluir este snippet?', variant: 'danger' })) {
       try {
         await snippetsApi.delete(id);
         fetchSnippets();
+        toast.success('Snippet excluído.');
       } catch (err: any) {
-        alert(err.message || 'Falha ao excluir snippet.');
+        toast.error('Falha ao excluir snippet.');
       }
     }
   };
@@ -181,6 +189,7 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
               size={16}
               style={{
                 position: 'absolute',
+                zIndex: 1,
                 left: '12px',
                 top: '50%',
                 transform: 'translateY(-50%)',
@@ -188,7 +197,7 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
               }}
             />
             <Input
-              type="text"
+              type="search"
               placeholder="Buscar em títulos, código, tags..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -226,40 +235,15 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
       {/* Language Filter Chips */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
         <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', marginRight: '6px' }}>Linguagem:</span>
-        <button
-          onClick={() => setLanguageFilter('ALL')}
-          style={{
-            padding: '4px 10px',
-            borderRadius: 'var(--radius-sm)',
-            border: '1px solid',
-            borderColor: languageFilter === 'ALL' ? 'var(--accent)' : 'var(--border)',
-            backgroundColor: languageFilter === 'ALL' ? 'rgba(217, 249, 157, 0.08)' : 'var(--surface)',
-            color: languageFilter === 'ALL' ? 'var(--accent)' : 'var(--text-muted)',
-            fontSize: '11px',
-            cursor: 'pointer',
-            fontWeight: 600,
-          }}
-        >
+        <Button glass type="button" variant="ghost" size="sm"
+          aria-pressed={languageFilter === 'ALL'} onClick={() => setLanguageFilter('ALL')}>
           Todas
-        </button>
+        </Button>
         {availableLanguages.map((lang) => (
-          <button
-            key={lang}
-            onClick={() => setLanguageFilter(lang)}
-            style={{
-              padding: '4px 10px',
-              borderRadius: 'var(--radius-sm)',
-              border: '1px solid',
-              borderColor: languageFilter === lang ? 'var(--accent)' : 'var(--border)',
-              backgroundColor: languageFilter === lang ? 'rgba(217, 249, 157, 0.08)' : 'var(--surface)',
-              color: languageFilter === lang ? 'var(--accent)' : 'var(--text-muted)',
-              fontSize: '11px',
-              cursor: 'pointer',
-              fontWeight: 600,
-            }}
-          >
+          <Button glass={availableLanguages.length <= 8 || languageFilter === lang} type="button" variant="ghost" size="sm" key={lang}
+            aria-pressed={languageFilter === lang} onClick={() => setLanguageFilter(lang)}>
             {lang}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -269,7 +253,7 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
           Carregando snippets...
         </div>
       ) : snippets.length === 0 ? (
-        <Card style={{ padding: '48px 24px', textAlign: 'center', backgroundColor: 'var(--surface)' }}>
+        <SolidCard style={{ padding: '48px 24px', textAlign: 'center' }}>
           <Code2 size={40} style={{ color: 'var(--text-muted)', marginBottom: '12px' }} />
           <h3 style={{ color: 'var(--text)', fontSize: 'var(--fs-lg)', marginBottom: '8px' }}>
             Nenhum snippet encontrado
@@ -280,7 +264,7 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
           <Button variant="primary" onClick={handleOpenCreateModal}>
             <Plus size={16} style={{ marginRight: '6px' }} /> Criar Primeiro Snippet
           </Button>
-        </Card>
+        </SolidCard>
       ) : (
         <div
           style={{
@@ -290,7 +274,7 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
           }}
         >
           {snippets.map((snip) => (
-            <Card
+            <SolidCard
               key={snip.id}
               style={{
                 display: 'flex',
@@ -309,8 +293,8 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                       {snip.title}
                     </h4>
                     {snip.devProjectName && (
-                      <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                        Projeto: <strong style={{ color: 'var(--text-secondary)' }}>{snip.devProjectName}</strong>
+                      <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
+                        Projeto: <strong style={{ color: 'var(--text-muted)' }}>{snip.devProjectName}</strong>
                       </span>
                     )}
                   </div>
@@ -323,9 +307,8 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                         borderRadius: 'var(--radius-sm)',
                         backgroundColor: 'var(--ground)',
                         border: '1px solid var(--border)',
-                        color: 'var(--accent)',
-                        fontFamily: 'monospace',
-                        textTransform: 'uppercase',
+                        color: 'var(--accent-text)',
+                        fontFamily: 'var(--font-mono)',
                         fontWeight: 700,
                       }}
                     >
@@ -336,12 +319,12 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                       onClick={() => handleCopyCode(snip.id, snip.codeContent)}
                       style={{
                         padding: '4px 8px',
-                        backgroundColor: copiedId === snip.id ? 'var(--accent)' : 'var(--surface-elevated)',
+                        backgroundColor: copiedId === snip.id ? 'var(--accent)' : 'var(--raised)',
                         color: copiedId === snip.id ? 'var(--accent-ink)' : 'var(--text)',
                         border: '1px solid var(--border)',
                         borderRadius: 'var(--radius-sm)',
                         cursor: 'pointer',
-                        fontSize: '11px',
+                        fontSize: 'var(--fs-xs)',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '4px',
@@ -369,11 +352,8 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                   </p>
                 )}
 
-                {/* Code Window */}
-                <div
+                <SolidCard as="pre" variant="nested"
                   style={{
-                    backgroundColor: 'var(--ground)',
-                    border: '1px solid var(--border)',
                     borderRadius: 'var(--radius-sm)',
                     padding: '12px',
                     fontFamily: 'Consolas, Monaco, monospace',
@@ -386,7 +366,7 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                   }}
                 >
                   <code>{snip.codeContent}</code>
-                </div>
+                </SolidCard>
               </div>
 
               {/* Tags Footer */}
@@ -410,7 +390,7 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
                   ))}
                 </div>
               )}
-            </Card>
+            </SolidCard>
           ))}
         </div>
       )}
@@ -427,9 +407,9 @@ export const SnippetsView: React.FC<{ selectedId?: number }> = ({ selectedId }) 
               style={{
                 padding: '10px 14px',
                 borderRadius: 'var(--radius-sm)',
-                backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                border: '1px solid var(--danger)',
-                color: 'var(--danger)',
+                backgroundColor: 'var(--negative-dim)',
+                border: '1px solid var(--negative)',
+                color: 'var(--negative)',
                 fontSize: 'var(--fs-xs)',
                 display: 'flex',
                 alignItems: 'center',

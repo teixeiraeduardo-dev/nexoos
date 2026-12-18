@@ -1,0 +1,45 @@
+{
+  "name": "nexoos-desktop",
+  "productName": "NexoOS",
+  "version": "1.0.0",
+  "description": "NexoOS para Windows",
+  "author": "NexoOS",
+  "license": "MIT",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/services.test.js",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.nexoos.desktop",
+    "productName": "NexoOS",
+    "directories": { "output": "dist", "buildResources": "assets" },
+    "files": ["src/**/*", "package.json"],
+    "extraResources": [
+      { "from": "stage/server", "to": "server" },
+      { "from": "stage/runtime", "to": "runtime" },
+      { "from": "stage/pgsql", "to": "pgsql" },
+      { "from": "stage/licenses", "to": "licenses" }
+    ],
+    "electronLanguages": ["pt-BR", "en-US"],
+    "win": { "target": "nsis", "icon": "assets/icon.png" },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "NexoOS",
+      "deleteAppDataOnUninstall": false,
+      "installerLanguages": ["pt_BR"],
+      "language": "1046",
+      "artifactName": "NexoOS-Setup-${version}.${ext}"
+    }
+  }
+}
