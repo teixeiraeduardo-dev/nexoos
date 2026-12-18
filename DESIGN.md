@@ -6,7 +6,7 @@ Use [tokens.css](frontend/src/styles/tokens.css) para manter a paleta Oceano e a
 
 | Tokens | Uso |
 | --- | --- |
-| `--ground` `#0E1116` e `--surface` `#161B22` | Fundo da área de trabalho e painéis. |
+| `--ground` `#0A1A23` e `--surface` `#11252E` | Fundo da área de trabalho e painéis. |
 | `--nested`, `--raised`, `--surface-hover` | Campos e áreas internas, sobreposições e estados de interação. |
 | `--border`, `--rule`, `--border-control` | Bordas de painéis, divisórias e limites de controles, respectivamente. |
 | `--text`, `--text-muted`, `--text-faint` | Texto principal, secundário e auxiliar. |
@@ -20,11 +20,11 @@ Use [tokens.css](frontend/src/styles/tokens.css) para manter a paleta Oceano e a
 ## Tipografia, ritmo e profundidade
 
 - Use Geist em títulos e interface. Reserve JetBrains Mono para código, atalhos e dados técnicos. Ambas são locais. [Fontsource](https://fontsource.org/fonts/geist/about)
-- A escala `--fs-*` vai de 12 a 30 px. Use 16 px e entrelinha 1,5 no corpo. Prefira rótulos em caixa de frase.
+- A escala `--fs-*` vai de 12 a 32 px. Use 16 px e entrelinha 1,5 no corpo. Prefira rótulos em caixa de frase.
 - Espaços `--space-*` seguem múltiplos de 4 px. Use 8–12 px entre elementos relacionados e 16–24 px dentro de painéis.
-- Raios `--radius-xs/sm/md/lg` têm 3/5/8/12 px. Reserve `--radius-full` para badges e formas circulares.
+- Raios `--radius-xs/sm/md/lg` têm 6/10/14/20 px. Reserve `--radius-full` para badges e formas circulares.
 - Use `--shadow-raised` em elevações e `--shadow-overlay` em sobreposições. Painéis comuns usam bordas discretas.
-- Use 120 ms para resposta rápida e 180 ms para transições comuns. Respeite `prefers-reduced-motion`.
+- Use 120 ms para resposta rápida e 200 ms para transições comuns. Respeite `prefers-reduced-motion`.
 
 ## Componentes e marca
 
@@ -37,7 +37,8 @@ Use [tokens.css](frontend/src/styles/tokens.css) para manter a paleta Oceano e a
 
 ## Navegação e movimento
 
-- A barra ocupa 64 px no layout e expande até 240 px por cima da área de trabalho. O cabeçalho acompanha a expansão para manter o título à vista. Use 60 ms para abrir, 200 ms para fechar e fade atrasado nos rótulos.
+- A barra começa fixada e com rótulos a partir de 1100 px de largura, e a escolha fica salva. Recolhida, mostra os ícones e expande por cima da área de trabalho. Use 60 ms para abrir e 200 ms para fechar.
+- No aplicativo Windows, `--titlebar` reserva a faixa dos botões da janela. Ela vale zero no navegador.
 - Abra também no foco por teclado. O botão de fixar mantém a barra aberta e permite abrir em telas de toque.
 - O indicador ativo desliza entre os itens. Só os ícones da barra seguem o cursor, com deslocamento de até 4 px.
 - Cartões ficam imóveis no hover. A borda luminosa segue o cursor com a cor do módulo. O fundo de pontos se desloca até 6 px por eixo.
@@ -47,9 +48,14 @@ Use [tokens.css](frontend/src/styles/tokens.css) para manter a paleta Oceano e a
 
 ## Liquid Glass
 
-- Use [glass.css](frontend/src/styles/glass.css) para a tinta, a borda, o realce especular e a saturação, derivados do acento do módulo.
-- Use `GlassPanel` forte na sidebar, no cabeçalho, na pesquisa global, em tooltips e nos avisos flutuantes. `GlassModal` aplica o mesmo material ao diálogo. Os menus de seleção nativos recebem vidro forte onde o navegador permite personalizar o seletor.
-- Use `GlassPanel` suave nas métricas do Dashboard e `GlassButton` nas ações principais, nos filtros em formato de chip e no item ativo da sidebar. Os campos de busca compartilham o vidro suave.
-- Use `SolidCard` em listas, tabelas, formulários, no editor de notas e em blocos de código. As linhas de listas longas ficam sem filtros.
-- A barra de topo, a sidebar expandida e os modais de edição usam um mapa de deslocamento calculado após mudanças de tamanho. Chromium renderiza a refração com `feDisplacementMap`. Os demais navegadores usam blur quando disponível, com tinta semitransparente como fallback.
-- As três manchas do fundo acompanham `--accent`. Movimento reduzido mantém o vidro e pausa a animação. Transparência reduzida ou contraste aumentado usa superfícies opacas.
+- Aplique vidro só nas barras (sidebar e cabeçalho) e nos botões. As regras ficam em [glass.css](frontend/src/styles/glass.css).
+- Cartões, formulários, listas, diálogos, avisos e menus usam superfícies opacas.
+- Reserve o desfoque dos botões para os que flutuam sobre imagem, com `data-float`. Os demais usam apenas tinta, borda e realce.
+- Chromium recebe refração com `feDisplacementMap` onde ela é aplicada. Os demais navegadores usam blur quando disponível, com tinta semitransparente como alternativa.
+- Transparência reduzida ou contraste aumentado usa superfícies opacas.
+- `expo-glass-effect` não se aplica: exige Expo e React Native, e o efeito só existe no iOS.
+
+## Entrada
+
+- Login e cadastro compartilham `AuthScreen`, com a cena do farol ao entardecer, a marca e as opções de acesso.
+- Mostre como disponível só o que autentica de verdade. "Último acesso" aparece depois de um login concluído.

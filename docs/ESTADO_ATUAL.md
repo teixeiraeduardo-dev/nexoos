@@ -1,6 +1,16 @@
 # Estado atual — finalização
 
-Atualizado em 18/11/2026. Branch `dev/finalizacao`.
+Atualizado em 18/12/2026. Branch `dev/finalizacao`.
+
+## Redesenho e aplicativo Windows em 18/12/2026
+
+- Interface redesenhada com paleta petróleo, navegação com rótulos e vidro restrito a barras e botões. Entrada nova com e-mail; Apple e Google aparecem como indisponíveis. O cadastro passou a aceitar e-mail como identificador, sem migração de banco.
+- `scripts/verify.ps1` passou: 39 testes backend em PostgreSQL isolado, 29 frontend, backup/restore com 19 tabelas, testes de configuração e cinco E2E no Edge.
+- `scripts/build-desktop.ps1` gerou `NexoOS-Setup-1.0.0.exe` (210 MB, sem assinatura). Os quatro testes de `desktop` passaram, incluindo recuperação após queda.
+- Instalador executado em modo silencioso neste Windows 11, com dados isolados. No `.exe` instalado: cadastro, criação de tarefa, backup e restauração pela interface, fechamento sem processos restantes, reabertura com login e tarefa presentes. A primeira abertura levou de 15 a 29 s e a seguinte 11 s. A desinstalação removeu programa e atalhos e preservou os dados.
+- Conferência visual no Edge com dados de demonstração: 12 telas a 1366 px e amostras a 920 e 390 px. Movimento reduzido sem animações ativas.
+- **Não verificado:** assistente do instalador em modo visual, Windows 10, outro computador, atualização sobre versão anterior e assinatura digital.
+- Alterações mantidas sem commit, porque compartilham arquivos com trabalho anterior ainda não registrado. Cópia do estado anterior em `tmp/antes-redesign/`.
 
 ## Revisão do vidro Oceano em 21/11/2026
 
