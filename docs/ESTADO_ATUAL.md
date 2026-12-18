@@ -10,7 +10,7 @@ Atualizado em 18/12/2026. Branch `dev/finalizacao`.
 - Instalador executado em modo silencioso neste Windows 11, com dados isolados. No `.exe` instalado: cadastro, criação de tarefa, backup e restauração pela interface, fechamento sem processos restantes, reabertura com login e tarefa presentes. A primeira abertura levou de 15 a 29 s e a seguinte 11 s. A desinstalação removeu programa e atalhos e preservou os dados.
 - Conferência visual no Edge com dados de demonstração: 12 telas a 1366 px e amostras a 920 e 390 px. Movimento reduzido sem animações ativas.
 - **Não verificado:** assistente do instalador em modo visual, Windows 10, outro computador, atualização sobre versão anterior e assinatura digital.
-- Alterações mantidas sem commit, porque compartilham arquivos com trabalho anterior ainda não registrado. Cópia do estado anterior em `tmp/antes-redesign/`.
+- Commits: `15037dc` (e-mail no cadastro), `b66a776` (interface e entrada), `38895ff` (aplicativo Windows) e `228ab1c` (documentação). O `b66a776` inclui também alterações anteriores do frontend que ainda não estavam registradas, como `components/feedback/`. Cópia local do frontend anterior ao redesenho em `tmp/antes-redesign/`, ignorada pelo Git. Sem push, tag ou merge.
 
 ## Revisão do vidro Oceano em 21/11/2026
 
