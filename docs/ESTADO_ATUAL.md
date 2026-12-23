@@ -9,6 +9,8 @@ Atualizado em 23/12/2026. Branch `dev/finalizacao`.
 - **Release:** o workflow gera o instalador em `windows-2025` com o JAR testado e o PostgreSQL 18.6 oficial, conferido por SHA-256, e roda os testes de `desktop` no pacote. `build-desktop.ps1` recusa outra versão principal do PostgreSQL, porque o runner traz a 17 e ela não abriria os bancos existentes.
 - **Licenças:** `THIRD_PARTY_NOTICES.md` traz o aviso MIT do kit Liquid Glass, que faltava.
 - **Evidência local:** 16 testes de `desktop` com o pacote oficial do PostgreSQL e 51 do frontend.
+- **Instalador do GitHub:** a execução 51399084103, no commit `580c5c8`, gerou o `NexoOS-Setup-1.1.1.exe` (SHA-256 `8246505D…0C22FF`), e os 16 testes de `desktop` passaram lá no pacote. A primeira tentativa parou no Docker porque o Maven Central respondeu 429 (excesso de acessos); repetir bastou. O arquivo baixado confere com o SHA-512 e o tamanho do `latest.yml` e contém o PostgreSQL 18.6 e os avisos de licença.
+- **Não verificado:** a janela desse pacote. O Controle Inteligente de Aplicativos deste computador bloqueou o executável sem assinatura, e o bloqueio não foi contornado.
 
 ## Publicação no GitHub em 23/12/2026
 
