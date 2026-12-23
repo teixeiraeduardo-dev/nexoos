@@ -1,0 +1,78 @@
+/* Antes de o React montar, a janela já tem o preto da tela de carregamento. */
+#root:empty { position: fixed; inset: 0; background: #000; }
+
+.preloader {
+  position: fixed;
+  z-index: 3000;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-6);
+  background: var(--ground-deep);
+  color: var(--text-muted);
+  transition: opacity 520ms var(--ease-accent), transform 620ms var(--ease-accent);
+}
+.preloader[data-preview="true"] { position: relative; z-index: auto; inset: auto; height: 9rem; border-radius: var(--radius-md); overflow: hidden; }
+.preloader[data-leaving="true"] { opacity: 0; transform: scale(1.04); pointer-events: none; }
+.preloader-stage { display: grid; place-items: center; min-width: 9rem; min-height: 6rem; }
+.preloader-label { font-size: var(--fs-sm); letter-spacing: .02em; }
+.preloader[data-preview="true"] .preloader-stage { transform: scale(.72); }
+
+/* Palavra que gira: na saída o texto some primeiro e só então o preto abre, para a frase não se sobrepor à tela de trás. */
+.preloader[data-variant="words"] { transition: opacity 460ms 140ms ease-out; }
+.preloader[data-variant="words"][data-leaving="true"] { transform: none; }
+.preloader[data-leaving="true"] :is(.loader-phrase-text, .loader-phrase-note) { opacity: 0; transition: opacity 140ms ease-in; }
+
+/* 1. Montagem: as três peças do N chegam de direções diferentes e se encaixam. */
+.preloader-mark { width: 6.5rem; height: auto; overflow: visible; }
+.preloader[data-variant="assemble"] [data-part] { transform-box: fill-box; transform-origin: center; animation: pre-assemble 1.6s var(--ease-accent) infinite alternate; }
+.preloader[data-variant="assemble"] [data-part="life"] { --from: translate(-60%, 40%); }
+.preloader[data-variant="assemble"] [data-part="dev"] { --from: scale(.4) rotate(-20deg); animation-delay: 120ms; }
+.preloader[data-variant="assemble"] [data-part="brain"] { --from: translate(60%, -40%); animation-delay: 240ms; }
+@keyframes pre-assemble {
+  0% { opacity: 0; transform: var(--from); }
+  55%, 100% { opacity: 1; transform: none; }
+}
+
+/* 2. Contador: número e linha de progresso com as cores dos módulos. */
+.preloader-counter { display: grid; justify-items: center; gap: var(--space-3); }
+.preloader-counter output { color: var(--text); font: 600 3rem/1 var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.preloader-counter small { margin-left: 2px; color: var(--text-faint); font-size: .4em; letter-spacing: 0; }
+.preloader-track { width: 12rem; height: 3px; border-radius: 3px; background: var(--border-subtle); overflow: hidden; }
+.preloader-track > span { display: block; height: 100%; background: linear-gradient(90deg, #51DFB3, #6082FF, #AE68FF); transform-origin: left; transition: transform 160ms linear; }
+
+/* 3. Barras: três hastes, uma por módulo, como um equalizador. */
+.preloader-bars { display: flex; align-items: end; gap: .55rem; height: 4.5rem; }
+.preloader-bars > span { width: 1.1rem; height: 100%; border-radius: 6px; transform-origin: bottom; animation: pre-bar 1s var(--ease-accent) infinite alternate; }
+.preloader-bars > :nth-child(2) { animation-delay: 160ms; }
+.preloader-bars > :nth-child(3) { animation-delay: 320ms; }
+@keyframes pre-bar { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+
+.preloader span[data-part="life"] { background-color: #51DFB3; }
+.preloader span[data-part="dev"] { background-color: #6082FF; }
+.preloader span[data-part="brain"] { background-color: #AE68FF; }
+
+/* 4. Órbita: três pontos giram em volta do símbolo. */
+.preloader-orbit { position: relative; display: grid; place-items: center; width: 8.5rem; height: 8.5rem; }
+.preloader-orbit > span { position: absolute; top: 50%; left: 50%; width: .6rem; height: .6rem; margin: -.3rem; border-radius: 50%; animation: pre-orbit 1.8s linear infinite; }
+.preloader-orbit > :nth-of-type(2) { animation-delay: -600ms; }
+.preloader-orbit > :nth-of-type(3) { animation-delay: -1200ms; }
+@keyframes pre-orbit { from { transform: rotate(0) translateX(4rem); } to { transform: rotate(360deg) translateX(4rem); } }
+
+/* 5. Cortina: o símbolo respira e, ao terminar, a tela se abre ao meio. */
+.preloader[data-variant="curtain"] { background: transparent; }
+.preloader-curtain { position: absolute; left: 0; right: 0; height: 50.5%; background: var(--ground-deep); transition: transform 700ms var(--ease-accent); }
+.preloader-curtain[data-side="top"] { top: 0; }
+.preloader-curtain[data-side="bottom"] { bottom: 0; }
+.preloader[data-variant="curtain"][data-leaving="true"] { opacity: 1; transform: none; }
+.preloader[data-variant="curtain"][data-leaving="true"] .preloader-curtain[data-side="top"] { transform: translateY(-101%); }
+.preloader[data-variant="curtain"][data-leaving="true"] .preloader-curtain[data-side="bottom"] { transform: translateY(101%); }
+.preloader[data-variant="curtain"][data-leaving="true"] :is(.preloader-stage, .preloader-label) { opacity: 0; transition: opacity 200ms; }
+.preloader-stage, .preloader-label { position: relative; }
+.preloader-mark-curtain { animation: pre-breathe 1.4s ease-in-out infinite alternate; }
+@keyframes pre-breathe { from { opacity: .55; transform: scale(.94); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader, .preloader * { animation: none !important; transition: none !important; }
+}

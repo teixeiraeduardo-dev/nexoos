@@ -1,0 +1,195 @@
+.workspace > .life-dashboard {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 87.5rem;
+}
+
+.life-dashboard-heading,
+.life-dashboard-actions,
+.life-dashboard-panel-heading,
+.life-dashboard-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.life-dashboard-heading {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  min-height: var(--control-lg);
+}
+
+.life-dashboard-heading h2 {
+  font-size: var(--fs-2xl);
+  line-height: var(--line-tight);
+}
+
+.life-dashboard-actions { flex-wrap: wrap; gap: var(--space-2); }
+.life-dashboard-body { display: grid; gap: var(--space-4); }
+.life-dashboard-stat-skeletons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
+.life-dashboard-stat-skeletons .feedback-skeleton-stat { min-height: 7.25rem; }
+.life-dashboard-loading > .life-dashboard-panels > * { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-solid, var(--surface)); }
+.project-skeleton-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.project-skeleton-grid .feedback-skeleton-card { min-height: 10rem; }
+
+.life-dashboard-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.life-dashboard-metric {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+}
+
+.life-dashboard-metrics dt { color: var(--text-muted); font-size: var(--fs-sm); }
+.life-dashboard-metrics dd {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.life-dashboard-metrics dd > strong {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-end: var(--space-1);
+  color: var(--text);
+  font-size: var(--fs-3xl);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.life-dashboard-badges { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.life-dashboard-accent { color: var(--accent-text); }
+.life-dashboard-overdue { color: var(--negative); }
+
+.life-dashboard-rate {
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--raised);
+}
+.life-dashboard-rate > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(var(--habit-rate));
+  transform-origin: left;
+}
+
+.life-dashboard-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.life-dashboard-panel-heading {
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-3) var(--space-2) var(--space-5);
+}
+
+.life-dashboard-panel-heading h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-md);
+  line-height: var(--line-tight);
+}
+
+.life-dashboard-panel-heading h3 svg { flex: none; color: var(--accent-text); }
+.life-dashboard-panel-heading button { flex: none; }
+
+.life-dashboard-group h4 {
+  padding: var(--space-2) var(--space-5) 0;
+  color: var(--text-faint);
+  font-size: var(--fs-sm);
+  font-weight: 550;
+}
+
+.life-dashboard-list { list-style: none; }
+.life-dashboard-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 3.25rem;
+  padding: var(--space-1) var(--space-5) var(--space-1) var(--space-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.life-dashboard-list { padding-bottom: var(--space-2); }
+.life-dashboard-row:has(> .life-dashboard-row-copy) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.life-dashboard-row:hover { background: var(--surface-hover); }
+
+.life-dashboard-row-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.life-dashboard-row-copy strong { font-size: var(--fs-base); font-weight: 500; }
+.life-dashboard-row-copy small { color: var(--text-faint); font-size: var(--fs-xs); }
+
+.nexoos-btn.life-dashboard-toggle { width: 2.25rem; min-width: 2.25rem; padding: 0; }
+.life-dashboard-empty {
+  display: grid;
+  gap: var(--space-1);
+  min-height: 7rem;
+  align-content: center;
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--fs-sm);
+}
+.life-dashboard-empty strong { font-weight: 600; }
+
+.nexoos-card.life-dashboard-state {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  padding: var(--space-6);
+}
+
+.life-dashboard-state h3 { font-size: var(--fs-md); }
+.life-dashboard-state p { overflow-wrap: anywhere; font-size: var(--fs-sm); }
+.life-dashboard-status { align-items: flex-start; }
+.life-dashboard-status svg { flex: none; margin-top: 2px; color: var(--accent-text); }
+.nexoos-card.life-dashboard-error { border-inline-start: 2px solid var(--negative); }
+.life-dashboard-error svg { color: var(--negative); }
+
+.life-dashboard-skeleton {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.life-dashboard-skeleton span {
+  height: 3rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--nested);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .life-dashboard-rate > span { animation: life-dashboard-draw 480ms var(--ease-accent) both; }
+  @keyframes life-dashboard-draw { from { transform: scaleX(0); } }
+  .life-dashboard-loader { animation: life-dashboard-spin var(--duration-spin) linear infinite; }
+  @keyframes life-dashboard-spin { to { transform: rotate(1turn); } }
+}
+
+@media (max-width: 1050px) {
+  .life-dashboard-metrics, .life-dashboard-skeleton, .life-dashboard-stat-skeletons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .life-dashboard-panels { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .life-dashboard-stat-skeletons, .project-skeleton-grid { grid-template-columns: minmax(0, 1fr); }
+  .life-dashboard-metric { padding: var(--space-3); }
+  .life-dashboard-row { padding-inline: var(--space-2); }
+  .life-dashboard-row > .nexoos-badge { max-width: 7rem; }
+}

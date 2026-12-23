@@ -1,0 +1,70 @@
+/*
+ * Tela de carregamento com a palavra que gira: a atual sobe e some em 0,1 s, a próxima entra de baixo em 0,2 s.
+ * O giro é só CSS, para manter o ritmo enquanto a página ainda está ocupada abrindo.
+ * desktop/src/loader-phrase.css é uma cópia exata deste arquivo; um teste confere as duas.
+ */
+.loader-phrase {
+  --edge: min(1.5rem, 6.2cqi);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  overflow: hidden;
+  container-type: inline-size;
+  background: #000;
+  color: #fff;
+  font-family: 'Geist Variable', system-ui, 'Segoe UI', sans-serif;
+  user-select: none;
+}
+
+/* Tela estreita: duas linhas, "Construa qualquer" e "coisa com" seguido da palavra. */
+.loader-phrase-text {
+  width: 10.7em;
+  max-width: calc(100cqi - 2 * var(--edge));
+  color: inherit;
+  font-size: min((100cqi - 2 * var(--edge)) / 10.7, 2.75rem);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -.03em;
+  text-align: left;
+}
+.loader-phrase-text > span > span { white-space: nowrap; }
+@container (min-width: 45rem) {
+  .loader-phrase-text { width: max-content; font-size: min(3.6cqi, 4.5rem); }
+}
+
+.loader-phrase-note {
+  position: absolute;
+  bottom: var(--edge);
+  left: var(--edge);
+  color: rgb(255 255 255 / 64%);
+  font-size: .75rem;
+  line-height: 1.4;
+}
+/* Miniatura nas preferências. */
+@container (max-width: 15rem) { .loader-phrase-note { font-size: 3.6cqi; } }
+
+/* As palavras ocupam a mesma célula, que fica com a largura da mais longa e corta o que passa da altura da linha. */
+.loader-phrase-words { display: inline-grid; clip-path: inset(0 -.2em); color: #ae68ff; }
+.loader-phrase-words > span { grid-area: 1 / 1; opacity: 0; }
+.loader-phrase-words > :last-child { opacity: 1; }
+
+/* Volta de 3,3 s: uma palavra a cada 0,6 s e 1,2 s de pausa depois que a última assenta. */
+@media (prefers-reduced-motion: no-preference) {
+  .loader-phrase-words > span { --turn: 0; animation: loader-word 3.3s calc(var(--turn) * .6s) infinite both; }
+  .loader-phrase-words > :nth-child(2) { --turn: 1; }
+  .loader-phrase-words > :nth-child(3) { --turn: 2; }
+  .loader-phrase-words > :nth-child(4) { --turn: 3; animation-name: loader-last-word; }
+  /* Continua uma volta já vista: começa na troca da penúltima palavra para a última. */
+  .loader-phrase[data-continued="true"] .loader-phrase-words > span { animation-delay: calc((var(--turn) - 3) * .6s); }
+}
+@keyframes loader-word {
+  0%, 3.03% { opacity: 0; transform: translateY(.45em); animation-timing-function: cubic-bezier(.25, 1, .5, 1); }
+  9.09%, 18.18% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.32, 0, .67, 0); }
+  21.21%, 100% { opacity: 0; transform: translateY(-.45em); }
+}
+@keyframes loader-last-word {
+  0%, 3.03% { opacity: 0; transform: translateY(.45em); animation-timing-function: cubic-bezier(.25, 1, .5, 1); }
+  9.09%, 45.45% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.32, 0, .67, 0); }
+  48.48%, 100% { opacity: 0; transform: translateY(-.45em); }
+}

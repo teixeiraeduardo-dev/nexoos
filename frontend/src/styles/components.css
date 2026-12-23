@@ -1,0 +1,263 @@
+.nexoos-btn {
+  --button-background: transparent;
+  --button-hover: var(--surface-hover);
+  --button-text: var(--text);
+  --button-border: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-md);
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--button-border);
+  border-radius: var(--radius-full);
+  background: var(--button-background);
+  color: var(--button-text);
+  font-size: var(--fs-base);
+  font-weight: 550;
+  text-align: center;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nexoos-btn[data-size="sm"] {
+  min-height: var(--control-sm);
+  padding-inline: var(--space-3);
+  font-size: var(--fs-sm);
+}
+
+.nexoos-btn[data-size="lg"] {
+  min-height: var(--control-lg);
+  padding-inline: var(--space-5);
+  font-size: var(--fs-md);
+}
+
+.nexoos-btn[data-variant="primary"] {
+  --button-text: var(--accent-ink);
+  font-weight: 650;
+}
+
+.nexoos-btn[data-variant="danger"] {
+  --button-background: var(--negative-dim);
+  --button-hover: rgb(255 155 170 / 22%);
+  --button-border: transparent;
+  --button-text: var(--negative);
+}
+
+.nexoos-btn[data-variant="ghost"] {
+  --button-text: var(--text-muted);
+}
+
+@media (hover: hover) {
+  .nexoos-btn:hover:not(:disabled) {
+    background: var(--button-hover);
+  }
+}
+
+.nexoos-btn:disabled {
+  background: var(--nested);
+  border-color: var(--border);
+  color: var(--text-faint);
+  cursor: not-allowed;
+}
+
+.nexoos-btn > svg { flex: none; }
+.nexoos-btn > svg:first-child { margin-inline-end: 0 !important; }
+
+.nexoos-btn-spinner {
+  flex: none;
+  animation: nexoos-spin var(--duration-spin) linear infinite;
+}
+
+@keyframes nexoos-spin {
+  to { transform: rotate(1turn); }
+}
+
+.nexoos-card {
+  padding: var(--space-5);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-solid, var(--surface));
+}
+
+.nexoos-card[data-variant="raised"] {
+  background: var(--surface);
+}
+
+.nexoos-card[data-variant="nested"] {
+  background: var(--nested);
+}
+
+.nexoos-card[data-no-padding] {
+  padding: 0;
+}
+
+.nexoos-field {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  min-width: 0;
+  color: var(--text-muted);
+}
+
+.nexoos-field label {
+  font-size: var(--fs-sm);
+  font-weight: 550;
+}
+
+.nexoos-input {
+  width: 100%;
+  min-height: var(--control-lg);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  background: var(--nested);
+  color: var(--text);
+  accent-color: var(--accent);
+}
+
+.nexoos-input::placeholder {
+  color: var(--text-faint);
+  opacity: 1;
+}
+
+.nexoos-input:focus {
+  border-color: var(--border-focus);
+}
+
+.nexoos-input[aria-invalid="true"] {
+  border-color: var(--negative);
+}
+
+.nexoos-input:disabled {
+  border-color: var(--border);
+  color: var(--text-faint);
+  cursor: not-allowed;
+}
+
+.nexoos-field > span {
+  color: var(--text-faint);
+  font-size: var(--fs-xs);
+}
+
+.nexoos-field > span[data-error="true"] {
+  color: var(--negative);
+}
+
+.nexoos-icon-button {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+.nexoos-icon-button:hover { background: var(--surface-hover); color: var(--text); }
+.nexoos-icon-button[data-danger]:hover { background: var(--negative-dim); color: var(--negative); }
+
+.nexoos-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.1875rem var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--badge-background, var(--raised));
+  color: var(--badge-text, var(--text-muted));
+  font-size: var(--fs-xs);
+  font-weight: 550;
+  line-height: var(--line-tight);
+  overflow-wrap: anywhere;
+}
+
+.nexoos-badge[data-variant="positive"] { --badge-background: var(--positive-dim); --badge-text: var(--positive); }
+.nexoos-badge[data-variant="negative"] { --badge-background: var(--negative-dim); --badge-text: var(--negative); }
+.nexoos-badge[data-variant="warning"] { --badge-background: var(--warning-dim); --badge-text: var(--warning); }
+.nexoos-badge[data-variant="info"] { --badge-background: var(--info-dim); --badge-text: var(--info); }
+.nexoos-badge[data-variant="accent"] { --badge-background: var(--accent-dim); --badge-text: var(--accent-text); }
+
+.nexoos-tooltip {
+  z-index: var(--layer-tooltip);
+  max-width: min(28ch, var(--radix-tooltip-content-available-width, 100vw));
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.nexoos-logo {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+
+@media (pointer: coarse) {
+  .nexoos-btn[data-size] {
+    min-height: var(--control-lg);
+  }
+}
+
+/* ---- Ajustes dos componentes Liquid Glass ---- */
+
+/* Diálogos com formulário: cabeçalho fixo e conteúdo que rola. */
+.nexoos-dialog { width: min(var(--dialog-width), 100% - 2rem); padding: 0; gap: 0; border-radius: 30px; }
+.nexoos-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding: var(--space-5) var(--space-4) var(--space-3) var(--space-6); }
+.nexoos-dialog-header h2 { font-size: var(--fs-xl); line-height: var(--line-tight); }
+.nexoos-dialog-body { min-height: 0; padding: var(--space-2) var(--space-6) var(--space-6); overflow-y: auto; overscroll-behavior: contain; }
+
+.nexoos-select-root { display: contents; }
+.nexoos-select { width: 100%; min-width: 0; }
+.nexoos-select [data-glass-host][data-glass-fill]:not([data-glass-ready]) { background: var(--glass-fill); }
+.nexoos-select > :first-child { color: var(--text-muted); font-size: var(--fs-sm); font-weight: 550; }
+.nexoos-select [data-glass-host] { height: var(--control-lg); font-size: var(--fs-base); }
+.nexoos-select [data-slot="select-value"] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Em linha com os filtros, sem rótulo visível. */
+.nexoos-select-inline { position: relative; width: 12.5rem; }
+.nexoos-select-inline > :first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nexoos-select-inline [data-glass-host] { height: var(--control-md); }
+
+/* As ações do formulário ficam à mão quando o conteúdo rola. */
+.nexoos-dialog-body:has(> form > :last-child > [type="submit"]) { padding-bottom: 0; }
+.nexoos-dialog-body > form > :last-child:has(> [type="submit"]) {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  margin-inline: calc(var(--space-6) * -1);
+  padding: var(--space-4) var(--space-6) var(--space-5);
+  border-radius: 0 0 29px 29px;
+  background: linear-gradient(transparent, #132b36 .75rem);
+}
+
+.nexoos-date { display: grid; justify-items: start; gap: var(--space-3); }
+.nexoos-date-label { color: var(--text-muted); font-size: var(--fs-sm); font-weight: 550; }
+
+.nexoos-search { flex: 1 1 0; min-width: 0; }
+.nexoos-search input::-webkit-search-cancel-button { display: none; }
+
+/* Título e conclusão de um registro no mesmo controle. */
+.nexoos-check-record { min-width: 0; overflow-wrap: anywhere; }
+.nexoos-check-record label > :first-child { font-size: var(--fs-base); font-weight: 600; }
+.nexoos-check-record label > :nth-child(2) { color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.45; }
+.nexoos-check-record[data-done="true"] label > :first-child { color: var(--text-muted); text-decoration: line-through; }
+
+.nexoos-tabs { max-width: 100%; --color-neutral-700: #2d5160; --color-neutral-400: var(--text-muted); }
+@media (max-width: 720px) { .nexoos-tabs { flex-wrap: wrap; border-radius: 18px; } }
+.nexoos-chips { width: fit-content; max-width: 100%; border-radius: 18px; }
+/* No DevPilot os filtros ficam direto sobre o Matrix: o desfoque impede que os dígitos atravessem as palavras. */
+[data-module="dev"] :is(.nexoos-tabs, .nexoos-chips) { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.nexoos-page-action { background-color: var(--accent); color: var(--accent-ink); font-weight: 650; }
+
+/* Pesquisa global: só o campo, sobre a tela escurecida. */
+.search-backdrop { position: fixed; inset: 0; margin: 0; width: auto; height: auto; max-width: none; max-height: none; border: 0; background: rgb(5 6 11 / 62%); transition: opacity 160ms ease-out; }
+.search-backdrop:is([data-starting-style], [data-ending-style]) { opacity: 0; }
+.search-dialog { position: fixed; inset: calc(var(--titlebar) + 12dvh) 0 auto; width: min(40rem, 100% - 2rem); height: 3rem; margin: 0 auto; padding: 0; border: 0; background: none; overflow: visible; outline: none; }
+
+/* Avatar: foto ou iniciais sobre as cores da marca. */
+.avatar { display: inline-grid; flex: none; place-items: center; overflow: hidden; border-radius: 50%; color: #0b0d14; font-weight: 650; letter-spacing: .02em; line-height: 1; }
+.avatar > img { width: 100%; height: 100%; object-fit: cover; }
