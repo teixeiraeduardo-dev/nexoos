@@ -189,6 +189,8 @@ test('formulário com vidro: teclado preso no diálogo, seleção, data e exclus
   await page.getByRole('button', { name: /Excluir/ }).first().click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Confirmar' }).click();
   expect((await deleted).ok()).toBe(true);
+  // A confirmação ainda recebe os cliques enquanto fecha.
+  await expect(page.getByRole('alertdialog')).toBeHidden();
 
   await navigate('Hábitos');
   const habit = await create('Novo Hábito', '/api/habits', [[/Ex: Ler documentação/, 'E2E hábito descartado']]);
@@ -200,6 +202,7 @@ test('formulário com vidro: teclado preso no diálogo, seleção, data e exclus
   await page.mouse.move(thumb.x + 600, thumb.y + thumb.height / 2, { steps: 25 });
   await page.mouse.up();
   expect((await gone).ok()).toBe(true);
+  await expect(page.getByRole('alertdialog')).toBeHidden();
 });
 
 test('LifeOS: tarefa, projeto com marco, objetivo, check-in e revisão semanal', async () => {
