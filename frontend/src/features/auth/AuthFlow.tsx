@@ -4,12 +4,11 @@ import { GlassActionButton } from '../../components/liquid-glass/glass-action-bu
 import { Checkbox } from '../../components/liquid-glass/controls/Checkbox';
 import { GhostType, type GhostStep } from '../../components/effects/GhostType';
 import { Avatar } from '../../components/ui/Avatar';
-import { Fog } from '../../components/ui/fog';
+import { Mist } from '../../components/backgrounds/Mist';
 import { Logo, brand } from '../../components/ui/Logo';
 import { useAuth } from '../../context/AuthContext';
 import { useDesktopActions } from '../../lib/desktop';
 import { readPreference, savePreference } from '../../lib/preferences';
-import { useFieldMotion } from '../../lib/useFieldAppearance';
 import type { GoogleSignIn as GoogleResult, NewAccount, SavedAccount, User } from '../../types/auth';
 import { AuthField } from './AuthField';
 import { AuthForm } from './AuthForm';
@@ -22,8 +21,6 @@ import './auth.css';
 
 type Step = 'accounts' | 'login' | 'signup' | 'forgot' | 'recover';
 const lastProviderKey = 'nexoos:last-auth';
-/** Névoa do fundo, da camada mais distante para a mais próxima. */
-const fogColors = ['#8e79ba', '#622e87', '#2a063d'];
 
 /** Título que se escreve sozinho acima da janela de acesso. Termina em "Sua vida, suas ideias e seu código no mesmo lugar." */
 const headline: GhostStep[] = [
@@ -45,7 +42,6 @@ export function AuthFlow({ covered = false }: { covered?: boolean }) {
   const [created, setCreated] = useState<{ account: User; code: string; recovered: boolean }>();
   const [lastProvider] = useState(() => readPreference(lastProviderKey));
   const frame = useRef<HTMLDivElement>(null);
-  const moving = useFieldMotion();
 
   useEffect(clearAuthStep, []);
 
@@ -102,7 +98,7 @@ export function AuthFlow({ covered = false }: { covered?: boolean }) {
   return (
     <main className="auth" onPointerMove={event => spotlight(frame.current, event)}>
       <div className="auth-scene" aria-hidden="true">
-        <Fog className="h-full" colors={fogColors} density={1.4} height={0.4} holes={0.15} layers={5} light={0.7} lightColor="#d678b1" paused={!moving} />
+        <Mist farColor="#8e79ba" middleColor="#7a3aa6" nearColor="#4a1569" lightColor="#d678b1" />
       </div>
       <div className="auth-center">
         <GhostType as="p" script={headline} waiting={covered} className="auth-headline" />
