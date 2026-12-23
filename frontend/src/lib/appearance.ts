@@ -1,3 +1,4 @@
+import { hasSoftwareGraphics } from './graphics';
 import { readPreference, savePreference } from './preferences';
 
 const intensityKey = 'nexoos:field-intensity';
@@ -21,7 +22,7 @@ function readAppearance(): Appearance {
 function apply({ intensity, motion }: Appearance) {
   const root = document.documentElement;
   root.style.setProperty('--field-intensity', String(intensity / 100));
-  root.dataset.fieldMotion = motion ? 'on' : 'off';
+  root.dataset.fieldMotion = motion && !hasSoftwareGraphics() ? 'on' : 'off';
 }
 
 /** Aplica e guarda neste computador (a conta conectada também guarda no servidor). */
