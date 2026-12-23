@@ -1,0 +1,16 @@
+/* Movimento de componentes. Só transform e opacity; index.css desliga tudo em prefers-reduced-motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .nexoos-btn, .nexoos-icon-button, .deck-icon-button {
+    transition: background-color var(--transition-normal), border-color var(--transition-normal),
+      color var(--transition-normal), scale var(--transition-fast);
+  }
+  .nexoos-btn:active:not(:disabled), .nexoos-icon-button:active, .deck-icon-button:active { scale: .97; }
+
+  .nexoos-input, .workspace select, .workspace textarea, [role="dialog"] :is(select, textarea) {
+    transition: border-color var(--transition-normal), background-color var(--transition-normal);
+  }
+
+  .nexoos-tooltip { animation: motion-fade 120ms ease-out both; }
+
+  @keyframes motion-fade { from { opacity: 0; } }
+}

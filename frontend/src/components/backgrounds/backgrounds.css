@@ -1,0 +1,13 @@
+.bg-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.bg-layer > canvas { display: block; width: 100%; height: 100%; }
+
+/* Fundo dos módulos: um por vez, com troca suave; a intensidade vem das preferências. */
+.module-bg { position: absolute; inset: 0; z-index: -1; background: var(--ground-deep); }
+.module-bg > .bg-slot { position: absolute; inset: 0; opacity: 0; transition: opacity 700ms var(--ease-accent); }
+.module-bg > .bg-slot[data-active="true"] { opacity: var(--field-intensity, 0.6); }
+/* Véu que mantém o texto legível sobre o fundo animado. */
+.module-bg > .bg-slot::after { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(11 13 20 / 10%), rgb(11 13 20 / 45%)); content: ''; }
+/* O Matrix já é escuro e abre espaço no meio: aparece inteiro, sem véu, e recebe a intensidade como propriedade. */
+.module-bg > .bg-slot[data-bright][data-active="true"] { opacity: 1; }
+.module-bg > .bg-slot[data-bright]::after { content: none; }
+@media (prefers-reduced-motion: reduce) { .module-bg > .bg-slot { transition: none; } }

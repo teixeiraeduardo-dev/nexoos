@@ -1,0 +1,71 @@
+/*
+ * Vidro só na camada funcional: barras (sidebar, cabeçalho) e botões.
+ * Diálogos, menus, avisos, abas e interruptores vêm de components/liquid-glass. O conteúdo é opaco.
+ */
+.glass-filter-defs { position: absolute; overflow: hidden; pointer-events: none; }
+:where(.lg) { position: relative; }
+
+:root {
+  --glass-tint: rgb(20 25 37 / 62%);
+  /* Cor dos controles de vidro: acima da superfície, sem cair no preto padrão do kit. */
+  --glass-fill: #1b2130;
+  --glass-edge: rgb(214 222 245 / 13%);
+  --glass-highlight: inset 0 1px 0 rgb(240 244 255 / 14%);
+  --glass-blur: blur(22px) saturate(1.45);
+}
+
+/* Barras */
+.deck-sidebar.lg, .deck-header.lg {
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-tint);
+  box-shadow: var(--glass-highlight), var(--shadow-raised);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* Botões. O desfoque fica nos que flutuam sobre imagem; os demais herdam o fundo da superfície. */
+.nexoos-btn.lg {
+  border-color: var(--button-border);
+  background: var(--button-background);
+  box-shadow: var(--button-shadow, none);
+}
+.nexoos-btn[data-variant="secondary"], .nexoos-btn[data-variant="outline"], .nexoos-btn[data-glass="soft"] {
+  --button-background: rgb(214 222 245 / 9%);
+  --button-hover: rgb(214 222 245 / 15%);
+  --button-border: var(--glass-edge);
+  --button-shadow: var(--glass-highlight);
+}
+.nexoos-btn[data-variant="primary"] {
+  --button-background: var(--accent);
+  --button-hover: var(--accent-hover);
+  --button-border: transparent;
+  --button-shadow: inset 0 1px 0 rgb(255 255 255 / 32%);
+}
+.nexoos-btn[aria-pressed="true"] {
+  --button-background: color-mix(in srgb, var(--accent) 24%, transparent);
+  --button-hover: color-mix(in srgb, var(--accent) 32%, transparent);
+  --button-border: color-mix(in srgb, var(--accent) 42%, transparent);
+  --button-text: var(--text);
+}
+.nexoos-btn[data-float] {
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+:root:has(.glass-filter-defs[data-lens]) .nexoos-btn[data-float] {
+  backdrop-filter: url("#lg-refract") blur(10px) saturate(1.4);
+}
+
+/* Superfícies sobrepostas, opacas */
+.nexoos-tooltip {
+  border: 1px solid var(--border);
+  background: var(--raised);
+  box-shadow: var(--shadow-overlay);
+}
+.deck { isolation: isolate; background: var(--ground); }
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root { --glass-tint: var(--surface); --glass-edge: var(--border-control); --glass-blur: none; }
+  .nexoos-btn:is([data-variant="secondary"], [data-variant="outline"], [data-glass="soft"]) { --button-background: var(--raised); }
+  .nexoos-btn[data-variant="primary"] { --button-background: var(--accent); }
+  .nexoos-btn[data-float], :root:has(.glass-filter-defs[data-lens]) .nexoos-btn[data-float] { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

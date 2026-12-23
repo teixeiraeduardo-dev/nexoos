@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="nexoOS">
+<title>nexoOS</title>
+<path fill="#0B0D14" d="M0 0H1024V1024H0Z"/><g transform="translate(512 512) scale(2.35) translate(-170 -132)"><g id="nexo">
+<path id="lifeos" fill="#51DFB3" d="M0 80C35 80 61 104 86 140L100 160V264H0Z"/>
+<path id="devpilot" fill="#6082FF" d="M4 54C21 -1 122 -30 181 54L238 136C271 183 302 210 336 210C319 265 218 294 159 210L102 128C69 81 38 54 4 54Z"/>
+<path id="second-brain" fill="#AE68FF" transform="translate(340 264) rotate(180)" d="M0 80C35 80 61 104 86 140L100 160V264H0Z"/>
+</g></g>
+</svg>

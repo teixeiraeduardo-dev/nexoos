@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file: 'unsafe-inline'; font-src 'self' file:; script-src 'self' file:">
+<title>NexoOS</title>
+<link rel="stylesheet" href="loader-phrase.css">
+<style>
+  @font-face { font-family: 'Geist Variable'; font-weight: 100 900; font-display: block; src: url(geist-latin-wght-normal.woff2) format('woff2'); }
+  * { box-sizing: border-box; margin: 0; }
+  body { height: 100vh; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 24px; background: #000; color: #f4f6fb; font: 15px/1.5 'Geist Variable', 'Segoe UI', sans-serif; text-align: center; user-select: none; }
+  body::before { content: ''; position: fixed; z-index: 1; inset: 0 0 auto; height: 36px; -webkit-app-region: drag; }
+  .sr-only, body:not([data-error]) #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #status { color: #b7bfd0; max-width: 52ch; overflow-wrap: anywhere; }
+  .actions { display: none; gap: 10px; }
+  [data-error] .loader-phrase { display: none; }
+  [data-error] .actions { display: flex; }
+  button { min-height: 40px; padding: 0 18px; border: 0; border-radius: 12px; background: #f4f6fb; color: #0b0d14; font: inherit; font-weight: 600; cursor: pointer; }
+  button + button { background: #1d2333; color: #f4f6fb; }
+  button:focus-visible { outline: 2px solid #ae68ff; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<!-- A interface continua esta mesma tela (frontend/src/components/effects/LoaderPhrase.tsx): textos e estilos são iguais nos dois lugares. -->
+<div class="loader-phrase">
+  <p class="loader-phrase-text">
+    <span class="sr-only">Construa qualquer coisa com praticidade, organização, velocidade e NexoOS.</span>
+    <span aria-hidden="true"><span>Construa qualquer</span> <span>coisa com <span class="loader-phrase-words"><span>praticidade</span><span>organização</span><span>velocidade</span><span>NexoOS</span></span></span></span>
+  </p>
+  <p class="loader-phrase-note">Carregando a sua experiência</p>
+</div>
+<p id="status" role="status">Iniciando</p>
+<div class="actions"><button type="button" id="retry">Tentar novamente</button><button type="button" id="folder">Abrir pasta de dados</button></div>
+<script src="splash.js"></script>
+</body>
+</html>

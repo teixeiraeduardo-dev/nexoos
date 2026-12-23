@@ -1,0 +1,61 @@
+# NexoOS — .gitignore
+
+# Variáveis de ambiente e segredos locais
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Java e Maven
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+**/.mvn/wrapper/maven-wrapper.jar
+*.class
+*.jar
+*.war
+*.ear
+
+# Node e Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/dist-ssr/
+*.tsbuildinfo
+
+# IDEs e Editores
+.idea/
+*.iml
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.DS_Store
+Thumbs.db
+
+# Logs e Dados Temporários
+*.log
+logs/
+backups/
+tmp/
+temp/
+.taste-skill/
+
+# Docker volumes locais (se gerados na raiz)
+pgdata/
+
+# Artefatos locais de validação e backups
+*.dump
+*.backup
+**/test-results/
+**/playwright-report/
+**/blob-report/
+**/playwright/.cache/
+coverage/
+
+# Aplicativo Windows
+desktop/node_modules/
+desktop/stage/
+desktop/dist/

@@ -1,0 +1,157 @@
+/* NexoOS · identidade nexoOS (docs/identidade): fundo #0B0D14 e uma cor por módulo */
+
+/* Each channel interpolates independently so the blend follows OKLCH. */
+@property --accent-l {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.815687;
+}
+
+@property --accent-c {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.137653;
+}
+
+@property --accent-h {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 168.80088;
+}
+
+:root {
+  color-scheme: dark;
+
+  --ground: #0e111a;
+  /* Fundo das cenas com as correntes, mais escuro que o das telas. */
+  --ground-deep: #0b0d14;
+  --surface: #141925;
+  --surface-hover: #1b2130;
+  --nested: #10141e;
+  --raised: #1d2333;
+  --raised-hover: #252d40;
+  --border: #283044;
+  --border-subtle: #1c2232;
+  --border-control: #5b6684;
+  --rule: var(--border-subtle);
+
+  --module-life: #51dfb3;
+  --module-brain: #ae68ff; /* taste-skill-ignore: Second Brain color from the brand guide. */
+  --module-dev: #6082ff;
+  --accent-ink: #06080b;
+
+  --text: #f4f6fb;
+  --text-muted: #b7bfd0;
+  --text-faint: #959eb3;
+  --text-inverse: var(--ground);
+  --positive: #75d7b8;
+  --positive-dim: rgb(117 215 184 / 12%);
+  --negative: #ff9baa;
+  --negative-dim: rgb(255 155 170 / 12%);
+  --warning: #ebba72;
+  --warning-dim: rgb(235 186 114 / 12%);
+  --info: #93bcff;
+  --info-dim: rgb(147 188 255 / 12%);
+  --scrim: rgb(5 6 11 / 72%);
+  --shadow-modal: 0 24px 60px rgb(2 3 8 / 55%);
+
+  --font-sans: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-base: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.25rem;
+  --fs-2xl: 1.5rem;
+  --fs-3xl: 2rem;
+  --line-body: 1.5;
+  --line-tight: 1.25;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+  --shadow-raised: 0 4px 18px rgb(2 3 8 / 24%);
+  --shadow-overlay: 0 18px 48px rgb(2 3 8 / 50%);
+
+  --control-sm: 2rem;
+  --control-md: 2.5rem;
+  --control-lg: 2.75rem;
+  --rail-width: 60px;
+  --sidebar-width: 240px;
+  --header-height: 52px;
+  --layer-tooltip: 1200;
+  /* Altura da barra de título quando o app roda na janela do Windows. */
+  --titlebar: env(titlebar-area-height, 0px);
+
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --duration-accent: 450ms;
+  --duration-spin: 600ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-accent: cubic-bezier(.22, 1, .36, 1);
+  --transition-fast: var(--duration-fast) var(--ease-out);
+  --transition-normal: var(--duration-normal) var(--ease-out);
+}
+
+:root, [data-module] {
+  --module-accent: var(--module-life);
+  --accent-l: 0.815687;
+  --accent-c: 0.137653;
+  --accent-h: 168.80088;
+  --accent: var(--module-accent);
+  --accent-text: var(--text);
+  --accent-hover: var(--accent);
+  --accent-dim: var(--surface-hover);
+  --border-focus: var(--accent);
+}
+
+[data-module="brain"] {
+  --module-accent: var(--module-brain);
+  --accent-l: 0.663385;
+  --accent-c: 0.21732;
+  --accent-h: 302.178411;
+}
+
+[data-module="dev"] {
+  --module-accent: var(--module-dev);
+  --accent-l: 0.645047;
+  --accent-c: 0.188909;
+  --accent-h: 269.109683;
+}
+
+@supports (color: color-mix(in oklch, black, white)) {
+  :root, [data-module] {
+    --accent: oklch(var(--accent-l) var(--accent-c) var(--accent-h));
+    --accent-text: color-mix(in oklch, var(--accent) 54%, var(--text));
+    --accent-hover: color-mix(in oklch, var(--accent) 88%, var(--text));
+    --accent-dim: color-mix(in oklch, var(--accent) 12%, var(--surface));
+  }
+
+  [data-module] {
+    transition:
+      --accent-l var(--duration-accent) var(--ease-accent),
+      --accent-c var(--duration-accent) var(--ease-accent),
+      --accent-h var(--duration-accent) var(--ease-accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+    --duration-accent: 0ms;
+  }
+}
