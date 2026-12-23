@@ -39,7 +39,7 @@ export function PreferenceSettings() {
           onChange={value => save({ background: { ...preferences.background, intensity: value } })} color={brand.life} startIcon="none" endIcon="none" />
         <Switch size="sm" color={brand.life} label="Movimento" checked={preferences.background.motion}
           onChange={on => save({ background: { ...preferences.background, motion: on } })} />
-        <p className="settings-note">Com o movimento reduzido do Windows ligado, ou sem aceleração por placa de vídeo, o fundo fica parado de qualquer jeito.</p>
+        <p className="settings-note">Com o movimento reduzido do Windows ligado, o fundo fica parado de qualquer jeito. Sem aceleração por placa de vídeo, ele não aparece e o vidro usa um visual mais simples.</p>
       </Section>
       <LoaderSection />
       <FormError message={error} />
