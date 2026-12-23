@@ -49,15 +49,15 @@ Use [tokens.css](frontend/src/styles/tokens.css) para manter a paleta da identid
 
 ## Fundo e identidade
 
-- Cada módulo tem um fundo próprio, sem bibliotecas externas em execução. `VoxelArc` foi escrito no projeto; `Matrix` e `Fog` vêm do registro do shadcn.io:
+- Cada módulo tem um fundo próprio, escrito no projeto sobre `components/backgrounds/gl.ts`, sem bibliotecas externas:
   - LifeOS: `VoxelArc` verde, um horizonte curvo de cubos que ondula como um mar calmo (WebGL2).
   - Second Brain: `VoxelArc` roxo, mais alto no horizonte.
-  - DevPilot: `Matrix`, chuva de 0 e 1 em roxo com a ponta clara (WebGL2). Já é escuro e se apaga no meio da tela, então fica sem o véu e recebe a intensidade como propriedade.
-  - Entrada: `Fog`, cinco camadas de névoa roxa junto à base da tela (WebGL2).
-- `components/ui/matrix.tsx`, `fog.tsx`, `background-canvas.tsx` e `lib/background-runtime.ts` têm o conteúdo exato do registro, só com os caminhos de importação adaptados. Não edite à mão e confira contra o registro ao atualizar, porque o CLI do shadcn altera os arquivos. O endereço do registro leva um token pessoal: nunca o grave no repositório.
-- Texto solto sobre o `Matrix` precisa de uma superfície. Os filtros usam `.nexoos-tabs` ou `.nexoos-chips`, que no DevPilot desfocam o que está atrás.
+  - DevPilot: `CodeRain`, chuva de 0 e 1 em roxo com a ponta clara (WebGL2). Já é escura e se apaga no meio da tela, então fica sem o véu.
+  - Entrada: `Mist`, cinco camadas de névoa roxa junto à base da tela, desenhada em meia resolução (WebGL2).
+- Não use fundos do shadcn.io: a licença deles permite o uso num app aberto, mas não é de código aberto, e isso impede a assinatura gratuita do instalador.
+- Texto solto sobre o `CodeRain` precisa de uma superfície. Os filtros usam `.nexoos-tabs` ou `.nexoos-chips`, que no DevPilot desfocam o que está atrás.
 - `ModuleBackground` cruza os fundos na troca de módulo e mantém o anterior montado por 800 ms. Nas configurações fica o fundo do último módulo aberto.
-- Os fundos acompanham o cursor e o clique, limitam a densidade de pixels (1,5 no `VoxelArc`, 2 nos do shadcn.io, que ainda baixam a resolução se a placa de vídeo não acompanhar) e param com a aba oculta. Com movimento reduzido, ou com movimento desligado, desenham um quadro só.
+- Os fundos acompanham o cursor e o clique, limitam a densidade de pixels (1,5) e param com a aba oculta. Com movimento reduzido, ou com movimento desligado, desenham um quadro só.
 - O controle **Aparência**, no cabeçalho, e **Configurações › Preferências** ajustam intensidade e movimento. A escolha fica salva na conta.
 - A marca é o símbolo de três formas do kit nexoOS: verde (LifeOS), azul (DevPilot) e roxo (Second Brain). Respeite a área de proteção do guia e não aplique sombra, contorno ou degradê.
 - A abertura usa `Preloader`. O padrão é `LoaderPhrase`: fundo preto, "Construa qualquer coisa com" em branco e a última palavra girando em roxo (`#AE68FF`), com "Carregando a sua experiência" no canto inferior esquerdo. Os cinco estilos com o N (montagem, contador, barras, órbita e cortina) continuam em **Preferências**.

@@ -162,6 +162,13 @@ export function cubeVao(gl: WebGL2RenderingContext, instance: Float32Array, perI
   return { vao, count: indices.length, instances: instance.length / (stride / 4) };
 }
 
+/** Vértices de um triângulo que cobre a tela, para cenas feitas só no fragment shader. Desenhar com `drawArrays(TRIANGLES, 0, 3)`. */
+export const fullscreenVertex = `#version 300 es
+void main() {
+  vec2 corner = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0);
+  gl_Position = vec4(corner, 0.0, 1.0);
+}`;
+
 export interface PointerState {
   /** Coordenadas normalizadas do ponteiro sobre o canvas, de -1 a 1. */
   x: number;
@@ -187,6 +194,8 @@ export interface SceneOptions {
   clicks?: boolean;
   /** Multiplica a velocidade; 0 congela. */
   speed?: () => number;
+  /** Fração da resolução desenhada, de 0 a 1. Cenas suaves não perdem nada com menos pixels. */
+  resolution?: number;
 }
 
 /** Cria o contexto e roda `frame` a cada quadro. Devolve a função de limpeza, ou null sem WebGL2. */
@@ -210,7 +219,7 @@ export function runScene(
   let width = 0, height = 0, raf = 0, last = performance.now(), time = 0, running = false;
 
   const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5) * (options.resolution ?? 1);
     const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
     const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
     if (w === width && h === height) return;

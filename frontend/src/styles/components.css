@@ -249,7 +249,7 @@
 .nexoos-tabs { max-width: 100%; --color-neutral-700: #2d5160; --color-neutral-400: var(--text-muted); }
 @media (max-width: 720px) { .nexoos-tabs { flex-wrap: wrap; border-radius: 18px; } }
 .nexoos-chips { width: fit-content; max-width: 100%; border-radius: 18px; }
-/* No DevPilot os filtros ficam direto sobre o Matrix: o desfoque impede que os dígitos atravessem as palavras. */
+/* No DevPilot os filtros ficam direto sobre a chuva de código: o desfoque impede que os dígitos atravessem as palavras. */
 [data-module="dev"] :is(.nexoos-tabs, .nexoos-chips) { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .nexoos-page-action { background-color: var(--accent); color: var(--accent-ink); font-weight: 650; }
 
