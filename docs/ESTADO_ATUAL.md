@@ -2,6 +2,13 @@
 
 Atualizado em 23/12/2026. Branch `dev/finalizacao`.
 
+## Publicação no GitHub em 23/12/2026
+
+- **Pedido:** o proprietário autorizou excluir o repositório antigo e criar outro, público, com o mesmo nome, o aplicativo final e o instalador. O novo começa num único commit, com o e-mail oculto do GitHub. O histórico anterior ficou só no computador do proprietário, nos ramos `historico/*` (não enviar), e numa cópia fora do projeto.
+- **Defeito achado pela CI:** sem placa de vídeo, o vidro e os fundos eram desenhados pelo processador. No cadastro, com o processador limitado a um terço, a tela caía para 2,5 quadros por segundo e um clique levava 5,7 s. `lib/graphics.ts` agora recusa WebGL por software: os componentes usam o visual simples, e só caixas e chaves mantêm o desenho em canvas. O mesmo clique leva 0,2 s. Com placa de vídeo nada muda.
+- **Evidência:** a CI passou inteira no GitHub, com PostgreSQL, 51 testes do frontend, 8 E2E e persistência em Docker.
+- **Instalador:** `NexoOS-Setup-1.1.0.exe` (212 MB, SHA-256 iniciado em EE069194, sem assinatura). Substitui o descrito na seção seguinte.
+
 ## Atualizações pelo GitHub em 23/12/2026
 
 - **Pedido:** o proprietário escolheu a atualização com download em segundo plano e aviso, e pediu a declaração de privacidade. A verificação em duas etapas da conta GitHub ficou para depois.
