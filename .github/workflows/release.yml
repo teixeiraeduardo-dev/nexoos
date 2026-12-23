@@ -1,7 +1,10 @@
 name: Release
+# Uma tag v* testa, gera o instalador e cria a Release em rascunho.
+# Iniciado à mão, faz o mesmo sem criar a Release: o instalador fica como artefato da execução.
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -11,18 +14,79 @@ concurrency:
 jobs:
   verify:
     uses: ./.github/workflows/ci.yml
-  publish:
+
+  installer:
     needs: verify
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      # Mesma versão principal dos bancos já instalados. O runner traz a 17, que não os abriria.
+      PG_ZIP: https://get.enterprisedb.com/postgresql/postgresql-18.6-2-windows-x64-binaries.zip
+      PG_SHA256: 41bb1496f60666d3745ae8a855753b877d14fa9e34667f266867635b790fc323
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Check that the tag matches the application version
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./desktop/package.json').version")"
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Download the pinned PostgreSQL binaries
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/pg.zip" "$PG_ZIP"
+          echo "$PG_SHA256 *$(cygpath -u "$RUNNER_TEMP")/pg.zip" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/pg"
+          # O unzip do Git Bash não entra em subpastas com curingas; o tar do Windows copia pastas inteiras.
+          "$SYSTEMROOT/System32/tar.exe" -xf "$(cygpath -w "$RUNNER_TEMP/pg.zip")" -C "$(cygpath -w "$RUNNER_TEMP/pg")" \
+            pgsql/bin pgsql/lib pgsql/share pgsql/server_license.txt pgsql/commandlinetools_3rd_party_licenses.txt
+          echo "PG_BIN=$(cygpath -w "$RUNNER_TEMP/pg/pgsql/bin")" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: nexoos-jar
+          path: backend/target
+      - name: Build the installer from the tested JAR
+        shell: powershell
+        run: |
+          $expected = (Get-Content backend/target/nexoos-backend-1.0.0.jar.sha256).Split(' ')[0]
+          if ((Get-FileHash backend/target/nexoos-backend-1.0.0.jar).Hash -ne $expected) { throw 'JAR diferente do testado.' }
+          ./scripts/build-desktop.ps1 -SkipBackend
+      - name: Test the packaged services
+        working-directory: desktop
+        run: npm test
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nexoos-installer
+          path: |
+            desktop/dist/NexoOS-Setup-*.exe
+            desktop/dist/NexoOS-Setup-*.exe.blockmap
+            desktop/dist/latest.yml
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: installer
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: nexoos-jar
           path: artifacts
-      # Rascunho: o instalador é gerado no Windows e, sem ele e o latest.yml, o aplicativo não acharia a versão nova.
-      - name: Draft the release with the tested JAR and checksum
+          merge-multiple: true
+      # Rascunho: os aplicativos instalados só veem a versão depois que alguém revisa e publica.
+      - name: Draft the release with the installer and the tested JAR
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -30,5 +94,6 @@ jobs:
         run: |
           cd artifacts
           sha256sum -c nexoos-backend-1.0.0.jar.sha256
-          gh release create "$RELEASE_TAG" --draft --verify-tag --title "$RELEASE_TAG" --generate-notes \
+          gh release create "$RELEASE_TAG" --draft --verify-tag --title "NexoOS ${RELEASE_TAG#v}" --generate-notes \
+            NexoOS-Setup-*.exe NexoOS-Setup-*.exe.blockmap latest.yml \
             nexoos-backend-1.0.0.jar nexoos-backend-1.0.0.jar.sha256

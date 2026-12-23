@@ -2,6 +2,14 @@
 
 Atualizado em 23/12/2026. Branch `dev/finalizacao`.
 
+## Instalador gerado no GitHub e fundos próprios em 23/12/2026
+
+- **Pedido:** preparar o projeto para a assinatura gratuita da SignPath, que exige instalador gerado a partir do código e só componentes de código aberto. A 1.1.0 está publicada; a 1.1.1 ainda não.
+- **Fundos:** `CodeRain` (DevPilot) e `Mist` (entrada) substituem `Matrix` e `Fog`, do shadcn.io. Escritos do zero sobre `gl.ts`; mesma fluidez neste computador (55 a 60 quadros por segundo).
+- **Release:** o workflow gera o instalador em `windows-2025` com o JAR testado e o PostgreSQL 18.6 oficial, conferido por SHA-256, e roda os testes de `desktop` no pacote. `build-desktop.ps1` recusa outra versão principal do PostgreSQL, porque o runner traz a 17 e ela não abriria os bancos existentes.
+- **Licenças:** `THIRD_PARTY_NOTICES.md` traz o aviso MIT do kit Liquid Glass, que faltava.
+- **Evidência local:** 16 testes de `desktop` com o pacote oficial do PostgreSQL e 51 do frontend.
+
 ## Publicação no GitHub em 23/12/2026
 
 - **Pedido:** o proprietário autorizou excluir o repositório antigo e criar outro, público, com o mesmo nome, o aplicativo final e o instalador. O novo começa num único commit, com o e-mail oculto do GitHub. O histórico anterior ficou só no computador do proprietário, nos ramos `historico/*` (não enviar), e numa cópia fora do projeto.

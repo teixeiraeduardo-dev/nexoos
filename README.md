@@ -16,17 +16,17 @@ O NexoOS pode ser instalado no Windows 10/11 x64 como aplicativo comum, com jane
 
 ### Gerar o instalador
 
-Requer JDK 23 ou superior com `jlink`, Node 24 e os binários do PostgreSQL 17 ou superior (validado com 18.6; `PG_BIN` indica outra pasta). O banco instalado não é acessado nem precisa estar ativo.
+Requer JDK 23 ou superior com `jlink`, Node 24 e os binários do PostgreSQL 18 (`PG_BIN` indica outra pasta). A versão principal é fixa, porque um banco criado pela 18 não abre em outra. O banco instalado não é acessado nem precisa estar ativo.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-desktop.ps1
 ```
 
-Resultado: `desktop/dist/NexoOS-Setup-1.1.0.exe`, com cerca de 210 MB. O comando mostra o SHA-256. `-SkipBackend` reaproveita o JAR existente e `-StageOnly` prepara os arquivos sem gerar o instalador. Os testes do serviço local rodam em `desktop` com `npm test`, depois da preparação.
+Resultado: `desktop/dist/NexoOS-Setup-<versão>.exe`, com cerca de 210 MB. O comando mostra o SHA-256. `-SkipBackend` reaproveita o JAR existente e `-StageOnly` prepara os arquivos sem gerar o instalador. Os testes do serviço local rodam em `desktop` com `npm test`, depois da preparação.
 
 ### Instalar e usar
 
-1. Execute `NexoOS-Setup-1.1.0.exe`. O assistente pergunta se a instalação é só para você ou para todos os usuários; a segunda opção pede administrador. O arquivo não tem assinatura digital, então o Windows pode avisar ou, com o Controle Inteligente de Aplicativos ligado, bloquear a instalação. Confira o SHA-256 antes de prosseguir.
+1. Execute o instalador. O assistente pergunta se a instalação é só para você ou para todos os usuários; a segunda opção pede administrador. O arquivo não tem assinatura digital, então o Windows pode avisar ou, com o Controle Inteligente de Aplicativos ligado, bloquear a instalação. Confira o SHA-256 antes de prosseguir.
 2. Abra o NexoOS pelo atalho e crie a conta com e-mail e senha. A primeira abertura prepara o banco e demora mais.
 3. Guarde o código de recuperação mostrado depois do cadastro. Sem o envio de e-mail configurado, ele é a única forma de trocar uma senha esquecida.
 4. O menu da conta, na base da barra lateral, abre **Configurações** (foto, nome, e-mail, senha, preferências, notificações, contas, dados e backup, atualizações) e **Trocar de conta**. `Ctrl+K` leva às mesmas ações.
@@ -45,10 +45,11 @@ Se o Windows não deixar o instalador abrir, o NexoOS volta na versão atual, co
 
 ### Publicar uma versão
 
-1. Aumente `version` em `desktop/package.json` (e no `package-lock.json`) e gere o instalador.
-2. Envie a tag `v` seguida da mesma versão, como `v1.1.0`. O workflow de Release testa o projeto e cria um **rascunho**.
-3. Anexe ao rascunho os três arquivos de `desktop/dist`: `NexoOS-Setup-<versão>.exe`, `NexoOS-Setup-<versão>.exe.blockmap` e `latest.yml`. Sem o `latest.yml`, o aplicativo não encontra a versão.
-4. Publique o rascunho. Só então os aplicativos instalados passam a ver a atualização.
+1. Aumente `version` em `desktop/package.json` e no `package-lock.json`, e envie para a `main`.
+2. Envie a tag `v` seguida da mesma versão, como `v1.1.1`. O workflow de Release testa o projeto, gera o instalador no Windows a partir do JAR testado e cria um **rascunho** com todos os arquivos.
+3. Revise e publique o rascunho. Só então os aplicativos instalados passam a ver a atualização.
+
+Para gerar o instalador sem criar uma versão, inicie o workflow **Release** à mão na aba Actions; ele fica guardado por sete dias como artefato da execução.
 
 ### Trazer dados de uma instalação anterior
 
@@ -292,6 +293,6 @@ Docker real, JRE 25, PostgreSQL 16, Chromium no runner e execução/publicação
 
 ## Licença
 
-Código do projeto sob [MIT](LICENSE). Dependências e Maven Wrapper mantêm suas próprias licenças; a licença do projeto não as substitui.
+Código do projeto sob [MIT](LICENSE). Dependências e Maven Wrapper mantêm suas próprias licenças; a licença do projeto não as substitui. Componentes copiados para o repositório estão em [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md).
 
 [ROADMAP](docs/ROADMAP.md), [plano](docs/PLANO_DE_FINALIZACAO.md) e [checkpoint](docs/ESTADO_ATUAL.md). Merge na `main` e publicação no GitHub dependem de decisão do proprietário.

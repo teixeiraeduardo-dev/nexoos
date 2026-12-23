@@ -43,7 +43,7 @@ Maven `bundle` executa `scripts/build-frontend.ps1` (npm ci + build) e copia dis
 
 Para frontend já compilado, `-Dfrontend.build.skip=true` pula apenas a execução PowerShell e mantém a cópia de dist no perfil bundle. Docker compila o frontend em Node 24, empacota com JDK 25 e usa imagem final JRE 25 Alpine com UID 10001. Compose publica o app em loopback no host e mantém PostgreSQL 16 interno, com volume por projeto e healthcheck. Essa execução Linux/Docker ainda não foi validada localmente.
 
-CI de push/PR usa runner Ubuntu, testa frontend, PostgreSQL descartável e E2E Chromium, e verifica down/up via Compose. Release por tag v* reutiliza CI e cria um rascunho com o JAR testado e o checksum após sucesso; o instalador é anexado à mão. Workflows revisados estaticamente; nenhuma execução no GitHub ou publicação realizada.
+CI de push/PR usa runner Ubuntu, testa frontend, PostgreSQL descartável e E2E Chromium, e verifica down/up via Compose. Release por tag v* reutiliza CI e gera o instalador no Windows a partir do JAR testado e cria um rascunho com tudo. Workflows revisados estaticamente; nenhuma execução no GitHub ou publicação realizada.
 
 No desenvolvimento, Vite em 127.0.0.1:5173 encaminha /api ao backend; NEXO_API_TARGET altera o destino. Na distribuição há uma origem. Swagger/OpenAPI: /api/swagger-ui.html e /api/v3/api-docs.
 
