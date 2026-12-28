@@ -39,8 +39,8 @@
     "win": { "target": "nsis", "icon": "assets/icon.png" },
     "appx": {
       "applicationId": "NexoOS",
-      "identityName": "NexoOS.Teste",
-      "publisher": "CN=NexoOS-Teste",
+      "identityName": "NexoOS.NexoOS",
+      "publisher": "CN=6DB40823-7374-41EB-866A-8B8E5A6DD175",
       "publisherDisplayName": "NexoOS",
       "displayName": "NexoOS",
       "backgroundColor": "#0B0D14",

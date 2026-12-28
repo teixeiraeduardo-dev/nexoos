@@ -4,6 +4,7 @@ Atualizado em 28/12/2026. Branch `dev/finalizacao`.
 
 ## Pacote da Microsoft Store em 28/12/2026
 
+- **Identidade definitiva:** o proprietário reservou o nome e informou a identidade do produto (`NexoOS.NexoOS`), já em `desktop/package.json`. O pacote foi gerado de novo (SHA-256 iniciado em 2F02D9C3), com o manifesto conferido e 21 testes de `desktop` aprovados. Os itens abaixo sobre identidade de teste, conta e reserva do nome estão resolvidos. Falta o envio ao Partner Center.
 - **Pedido:** preparar o pacote da Store, desligar o atualizador nele e redigir a política de privacidade; depois, enviar ao GitHub. Nenhuma tag, Release ou submissão à Store foi feita.
 - **Entrega:** `build-desktop.ps1 -Store` gera `NexoOS-Store-<versão>.appx`, sem assinatura. Nele, o `electron-updater` não é carregado e **Configurações** informa que a Store cuida das atualizações. Política em `PRIVACIDADE.md`.
 - **Dados:** a versão da Store usa `LocalState\NexoOS`, na pasta do pacote. Em `%LOCALAPPDATA%\NexoOS`, o Windows desviaria só os arquivos novos e alteraria os existentes no lugar, dividindo o banco de quem também usa o instalador. Desinstalar apaga os dados; **Dados e backup** avisa.

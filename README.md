@@ -30,7 +30,7 @@ Resultado: `desktop/dist/NexoOS-Setup-<versão>.exe`, com cerca de 210 MB. O com
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-desktop.ps1 -Store
 ```
 
-Resultado: `desktop/dist/NexoOS-Store-<versão>.appx`, sem assinatura, porque a Store assina depois da certificação. Ele não abre com dois cliques e serve só para enviar ao Partner Center. Antes do envio, copie os três valores de **Identidade do produto** do Partner Center para `build.appx` em `desktop/package.json`: `identityName`, `publisher` e `publisherDisplayName`. Os atuais são de teste.
+Resultado: `desktop/dist/NexoOS-Store-<versão>.appx`, sem assinatura, porque a Store assina depois da certificação. Ele não abre com dois cliques e serve só para enviar ao Partner Center. A identidade em `build.appx`, no `desktop/package.json` (`identityName`, `publisher` e `publisherDisplayName`), é a de **Identidade do produto** do Partner Center e precisa continuar igual a ela.
 
 Diferenças para o instalador:
 
