@@ -1,6 +1,15 @@
 # Estado atual — finalização
 
-Atualizado em 23/12/2026. Branch `dev/finalizacao`.
+Atualizado em 28/12/2026. Branch `dev/finalizacao`.
+
+## Pacote da Microsoft Store em 28/12/2026
+
+- **Pedido:** preparar o pacote da Store, desligar o atualizador nele e redigir a política de privacidade; depois, enviar ao GitHub. Nenhuma tag, Release ou submissão à Store foi feita.
+- **Entrega:** `build-desktop.ps1 -Store` gera `NexoOS-Store-<versão>.appx`, sem assinatura. Nele, o `electron-updater` não é carregado e **Configurações** informa que a Store cuida das atualizações. Política em `PRIVACIDADE.md`.
+- **Dados:** a versão da Store usa `LocalState\NexoOS`, na pasta do pacote. Em `%LOCALAPPDATA%\NexoOS`, o Windows desviaria só os arquivos novos e alteraria os existentes no lugar, dividindo o banco de quem também usa o instalador. Desinstalar apaga os dados; **Dados e backup** avisa.
+- **Evidência:** 21 testes de `desktop` com os arquivos do pacote e 52 do frontend. `NexoOS-Store-1.1.1.appx` (260 MB, SHA-256 iniciado em 25BD3D0D) está íntegro, leva o JAR novo e não contém credenciais, bancos nem registros.
+- **Não verificado:** o aplicativo instalado como pacote. Este computador está com o Controle Inteligente de Aplicativos ligado e sem o modo de desenvolvedor. Falta conferir a criação do banco dentro do pacote, a atualização entre versões e a desinstalação. O Windows App Certification Kit também não foi executado.
+- **Pendências do proprietário:** criar a conta no Partner Center, reservar o nome e copiar a identidade do produto para `build.appx` em `desktop/package.json` (a atual é de teste); justificar `runFullTrust` no envio.
 
 ## Instalador gerado no GitHub e fundos próprios em 23/12/2026
 

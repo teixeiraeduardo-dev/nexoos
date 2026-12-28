@@ -34,6 +34,7 @@ Não há hospedagem pública validada ou proteção contra alguém com acesso ao
 - Servidor e banco escutam somente em 127.0.0.1. O PostgreSQL usa senha aleatória por instalação, protegida pelo DPAPI do usuário do Windows.
 - A janela usa `contextIsolation` e `sandbox`, sem Node na página. Links externos abrem no navegador padrão e a ponte confere a origem de cada chamada.
 - Dados em `%LOCALAPPDATA%\NexoOS` não são criptografados. Backups exportados contêm dados e hash de senha.
+- Na versão da Microsoft Store, os dados ficam na pasta do pacote (`LocalState\NexoOS`) e são apagados na desinstalação. O `electron-updater` não é carregado: a Store assina e atualiza.
 - Restaurar executa SQL. Use somente arquivos gerados por você.
 - `email.json`, se existir, guarda a senha de app do Gmail sem criptografia, na pasta de dados. Erros de leitura vão para `logs/email.log`.
 - `google-oauth.json`, se existir, fica na pasta de dados sem criptografia. Para apps instalados, o Google não trata esse segredo como confidencial. Não o versione.

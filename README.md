@@ -24,6 +24,20 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-desktop.ps1
 
 Resultado: `desktop/dist/NexoOS-Setup-<versão>.exe`, com cerca de 210 MB. O comando mostra o SHA-256. `-SkipBackend` reaproveita o JAR existente e `-StageOnly` prepara os arquivos sem gerar o instalador. Os testes do serviço local rodam em `desktop` com `npm test`, depois da preparação.
 
+### Gerar o pacote da Microsoft Store
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-desktop.ps1 -Store
+```
+
+Resultado: `desktop/dist/NexoOS-Store-<versão>.appx`, sem assinatura, porque a Store assina depois da certificação. Ele não abre com dois cliques e serve só para enviar ao Partner Center. Antes do envio, copie os três valores de **Identidade do produto** do Partner Center para `build.appx` em `desktop/package.json`: `identityName`, `publisher` e `publisherDisplayName`. Os atuais são de teste.
+
+Diferenças para o instalador:
+
+- As atualizações vêm da Store, e o aplicativo não consulta o GitHub.
+- Os dados ficam na pasta do pacote, em `%LOCALAPPDATA%\Packages\<pacote>\LocalState\NexoOS`, e **são apagados na desinstalação**. Exporte um backup antes.
+- As duas versões não compartilham dados. Para trocar, exporte um backup em uma e restaure na outra.
+
 ### Instalar e usar
 
 1. Execute o instalador. O assistente pergunta se a instalação é só para você ou para todos os usuários; a segunda opção pede administrador. O arquivo não tem assinatura digital, então o Windows pode avisar ou, com o Controle Inteligente de Aplicativos ligado, bloquear a instalação. Confira o SHA-256 antes de prosseguir.
@@ -243,6 +257,8 @@ Backup gera **SQL simples sem compressão/criptografia**, sem proprietários/pri
 Configure explicitamente outro banco vazio antes de restaurar e confira a confirmação de host/porta/nome. O script **não verifica banco vazio**, não cria banco nem limpa tabelas. Usa `psql -X`, `ON_ERROR_STOP` e transação única. SQL não confiável não deve ser executado. O ensaio isolado de 21/12/2026 comparou 21 tabelas (incluindo histórico Flyway), 12 linhas e 20 sequências, além de rollback por erro. O backup leva o banco inteiro, com todas as contas. [Procedimento](docs/DATABASE.md).
 
 ## Segurança e privacidade
+
+A [política de privacidade](PRIVACIDADE.md) resume o que o aplicativo guarda e quando usa a internet.
 
 Várias contas com dados separados, BCrypt custo 12, rotação de sessão, cookie de sessão HttpOnly/SameSite=Lax e CSRF nas escritas. Markdown é sanitizado com DOMPurify. O backend usa loopback por padrão, mas o endereço é configurável; PostgreSQL instalado deve ser configurado pelo usuário.
 
