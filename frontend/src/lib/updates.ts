@@ -4,6 +4,8 @@ import { useToast } from '../components/feedback/ToastProvider';
 
 export interface UpdateState {
   supported: boolean;
+  /** Instalado pela Microsoft Store, que cuida das atualizações. */
+  store?: boolean;
   version: string;
   automatic: boolean;
   phase: 'idle' | 'checking' | 'current' | 'downloading' | 'ready' | 'installing' | 'error';

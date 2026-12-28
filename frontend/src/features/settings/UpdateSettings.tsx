@@ -31,11 +31,11 @@ export function UpdateSettings() {
               : <Button type="button" variant="secondary" disabled={busy} onClick={() => void bridge.check()}><RefreshCw size={16} aria-hidden="true" /> Procurar atualizações</Button>}
             <a className="settings-link" href={releasesUrl} target="_blank" rel="noreferrer">Ver novidades</a>
           </div>
-        ) : <p className="settings-note">Esta execução não recebe atualizações.</p>}
+        ) : <p className="settings-note">{state.store ? 'A Microsoft Store atualiza o NexoOS.' : 'Esta execução não recebe atualizações.'}</p>}
         <p className="settings-note" role="status" data-tone={state.message ? 'danger' : undefined}>{describe(state)}</p>
         {/* Fora da região anunciada: o leitor de tela não repete cada ponto percentual. */}
         {state.phase === 'downloading' && <progress className="settings-progress" aria-label="Download da atualização" max={100} value={state.percent ?? 0} />}
-        <p className="settings-note">Antes de atualizar, o NexoOS salva um backup na pasta de dados e guarda os três últimos.</p>
+        {state.supported && <p className="settings-note">Antes de atualizar, o NexoOS salva um backup na pasta de dados e guarda os três últimos.</p>}
       </Section>
       {state.supported && (
         <Section title="Verificação automática" description="Ao abrir, o NexoOS pergunta ao GitHub se há versão nova e, se houver, baixa em segundo plano. Nada é instalado sem você confirmar.">

@@ -8,7 +8,7 @@ const { UpdateManager } = require('../src/updates');
 
 let data, updater, steps, manager, overrides;
 const create = () => new UpdateManager({
-  updater, version: '1.1.0', data, stamp: () => '20261223_120000',
+  updater, store: overrides.store, version: '1.1.0', data, stamp: () => '20261223_120000',
   backup: async file => { steps.push('backup'); if (overrides.backup) throw overrides.backup; fs.writeFileSync(file, 'dados'); },
   close: async () => { steps.push('close'); },
   resume: async () => { steps.push('resume'); },
@@ -24,6 +24,17 @@ beforeEach(() => {
 });
 afterEach(() => fs.rmSync(data, { recursive: true, force: true }));
 const ready = () => updater.emit('update-downloaded', { version: '1.2.0', downloadedFile: 'novo.exe' });
+
+test('na versão da Store, não procura nem baixa nada', async () => {
+  updater = null; overrides.store = true;
+  manager = create();
+  assert.deepEqual([manager.state.supported, manager.state.store], [false, true]);
+  await manager.checkOnOpen();
+  await manager.check();
+  assert.equal(manager.state.phase, 'idle');
+  await assert.rejects(manager.install());
+  assert.deepEqual(steps, []);
+});
 
 test('nunca instala sozinho nem volta para uma versão antiga', () => {
   assert.equal(updater.autoInstallOnAppQuit, false);

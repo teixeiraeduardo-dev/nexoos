@@ -1,6 +1,7 @@
 ﻿# Gera desktop/dist/NexoOS-Setup-<versão>.exe com o JAR, um Java reduzido e o PostgreSQL embutidos.
 # Não lê .env nem acessa bancos existentes.
-Param([switch]$SkipBackend, [switch]$StageOnly)
+# Com -Store, gera desktop/dist/NexoOS-Store-<versão>.appx para enviar ao Partner Center, sem assinatura (a Store assina).
+Param([switch]$SkipBackend, [switch]$StageOnly, [switch]$Store)
 . "$PSScriptRoot/common.ps1"
 
 $desktop = Join-Path $ProjectRoot 'desktop'
@@ -63,9 +64,13 @@ Push-Location $desktop
 try {
     & npm.cmd ci --no-audit --no-fund
     Assert-NativeSuccess 'Instalação das dependências do aplicativo Windows'
-    & npm.cmd run dist
+    & npm.cmd run $(if ($Store) { 'dist:store' } else { 'dist' })
     Assert-NativeSuccess 'Geração do instalador'
 } finally { Pop-Location }
-$installer = Get-ChildItem "$desktop/dist/NexoOS-Setup-*.exe" | Sort-Object LastWriteTime | Select-Object -Last 1
+$pattern = if ($Store) { 'NexoOS-Store-*.appx' } else { 'NexoOS-Setup-*.exe' }
+$installer = Get-ChildItem "$desktop/dist/$pattern" | Sort-Object LastWriteTime | Select-Object -Last 1
 Write-Host "Instalador: $($installer.FullName) ($([math]::Round($installer.Length / 1MB)) MB)"
 Write-Host "SHA-256: $((Get-FileHash -LiteralPath $installer.FullName -Algorithm SHA256).Hash)"
+if ($Store -and (Get-Content -Raw -LiteralPath "$desktop/package.json" | ConvertFrom-Json).build.appx.identityName -eq 'NexoOS.Teste') {
+    Write-Warning 'Pacote com identidade de teste. Antes de enviar, copie identityName, publisher e publisherDisplayName do Partner Center para desktop/package.json.'
+}

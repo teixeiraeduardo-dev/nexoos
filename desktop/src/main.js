@@ -1,6 +1,7 @@
 const { app, BrowserWindow, Menu, dialog, ipcMain, safeStorage, session, shell } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
+const { dataFolder } = require('./paths');
 const { NexoServices, timestamp } = require('./services');
 const { UpdateManager } = require('./updates');
 
@@ -8,10 +9,17 @@ const splash = path.join(__dirname, 'splash.html');
 const splashUrl = pathToFileURL(splash).href;
 const resources = app.isPackaged ? process.resourcesPath : path.join(__dirname, '..', 'stage');
 
-// O banco fica em LocalAppData: não acompanha perfis móveis e sobrevive à desinstalação.
-app.setPath('userData', process.env.NEXO_DESKTOP_DATA
-  || path.join(process.env.LOCALAPPDATA || app.getPath('appData'), 'NexoOS'));
-app.setAppUserModelId('com.nexoos.desktop');
+const store = process.windowsStore === true;
+
+// O banco fica em LocalAppData: não acompanha perfis móveis.
+app.setPath('userData', dataFolder({
+  store,
+  executable: process.execPath,
+  local: process.env.LOCALAPPDATA || app.getPath('appData'),
+  override: process.env.NEXO_DESKTOP_DATA,
+}));
+// No pacote da Store, a identidade vem do próprio pacote.
+if (!store) app.setAppUserModelId('com.nexoos.desktop');
 
 let window = null;
 let services = null;
@@ -129,11 +137,12 @@ async function restoreBackup() {
 }
 
 function createUpdates() {
-  // Fora do instalador não há o que atualizar.
-  const { autoUpdater } = app.isPackaged ? require('electron-updater') : { autoUpdater: null };
+  // Fora do instalador não há o que atualizar. Na Store, quem atualiza é ela: o instalador do GitHub criaria um segundo NexoOS.
+  const { autoUpdater } = app.isPackaged && !store ? require('electron-updater') : { autoUpdater: null };
   let closed = null;
   return new UpdateManager({
     updater: autoUpdater,
+    store,
     version: app.getVersion(),
     data: app.getPath('userData'),
     stamp: timestamp,

@@ -4,6 +4,7 @@ import { ConfirmProvider } from '../../components/feedback/ConfirmProvider';
 import { ToastProvider } from '../../components/feedback/ToastProvider';
 import { UpdateNotice } from '../../components/feedback/UpdateNotice';
 import type { UpdateState } from '../../lib/updates';
+import { DataSettings } from './DataSettings';
 import { UpdateSettings } from './UpdateSettings';
 
 const start: UpdateState = { supported: true, version: '1.1.0', automatic: true, phase: 'idle' };
@@ -49,6 +50,14 @@ describe('Atualizações do aplicativo Windows', () => {
     expect(screen.getByRole('button', { name: 'Procurar atualizações' })).toBeDisabled();
     notify({ ...start, phase: 'error', message: 'Sem conexão com o GitHub.' });
     expect(screen.getByText('Sem conexão com o GitHub.')).toBeInTheDocument();
+  });
+
+  it('na versão da Store, deixa as atualizações com ela e avisa que desinstalar apaga os dados', async () => {
+    updates.state.mockResolvedValue({ ...start, supported: false, store: true });
+    await show(<><UpdateSettings /><DataSettings /></>);
+    expect(screen.getByText('A Microsoft Store atualiza o NexoOS.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Procurar atualizações' })).not.toBeInTheDocument();
+    expect(screen.getByText(/Desinstalar o NexoOS apaga/)).toBeInTheDocument();
   });
 
   it('avisa quando a versão nova está pronta', async () => {

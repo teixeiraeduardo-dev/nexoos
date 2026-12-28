@@ -10,7 +10,8 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test test/*.test.js",
-    "dist": "electron-builder --win nsis --x64 --publish never"
+    "dist": "electron-builder --win nsis --x64 --publish never",
+    "dist:store": "electron-builder --win appx --x64 --publish never"
   },
   "dependencies": {
     "electron-updater": "6.8.11"
@@ -36,6 +37,18 @@
     "publish": { "provider": "github", "owner": "teixeiraeduardo-dev", "repo": "nexoos" },
     "electronLanguages": ["pt-BR", "en-US"],
     "win": { "target": "nsis", "icon": "assets/icon.png" },
+    "appx": {
+      "applicationId": "NexoOS",
+      "identityName": "NexoOS.Teste",
+      "publisher": "CN=NexoOS-Teste",
+      "publisherDisplayName": "NexoOS",
+      "displayName": "NexoOS",
+      "backgroundColor": "#0B0D14",
+      "languages": ["pt-BR"],
+      "minVersion": "10.0.19041.0",
+      "maxVersionTested": "10.0.26100.0",
+      "artifactName": "NexoOS-Store-${version}.${ext}"
+    },
     "nsis": {
       "oneClick": false,
       "perMachine": false,

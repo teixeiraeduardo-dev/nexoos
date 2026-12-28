@@ -18,19 +18,19 @@ function openInstaller(file) {
 
 class UpdateManager {
   /**
-   * @param {{updater: import('electron-updater').AppUpdater | null, version: string, data: string, stamp: () => string,
+   * @param {{updater: import('electron-updater').AppUpdater | null, store?: boolean, version: string, data: string, stamp: () => string,
    *   backup: (file: string) => Promise<void>, close: () => Promise<void>, resume: () => Promise<void>,
    *   quit: () => void, open?: (installer: string) => Promise<void>, onChange?: (state: object) => void}} options
-   *   `updater: null` indica um ambiente sem atualização, como a execução a partir do código.
+   *   `updater: null` indica um ambiente sem atualização, como a execução a partir do código. `store: true` indica que a Microsoft Store cuida das versões.
    */
-  constructor({ updater, version, data, stamp, backup, close, resume, quit, open = openInstaller, onChange = () => {} }) {
+  constructor({ updater, store = false, version, data, stamp, backup, close, resume, quit, open = openInstaller, onChange = () => {} }) {
     Object.assign(this, { updater, stamp, backup, close, resume, quit, open, onChange });
     this.settingsFile = path.join(data, 'updates.json');
     this.backups = path.join(data, 'backups');
     this.log = path.join(data, 'logs', 'updates.log');
     this.checking = null;
     this.installer = null;
-    this.state = { supported: Boolean(updater), version, automatic: this.readAutomatic(), phase: 'idle' };
+    this.state = { supported: Boolean(updater), store, version, automatic: this.readAutomatic(), phase: 'idle' };
     if (!updater) return;
     updater.autoDownload = true;
     updater.autoInstallOnAppQuit = false;
