@@ -42,10 +42,11 @@ function timestamp(date = new Date()) {
 class NexoServices {
   /**
    * @param {{resources: string, data: string, secrets: {encrypt(text: string): Buffer, decrypt(data: Buffer): string},
-   *   port?: number | null, onStatus?: (text: string) => void, onServerExit?: () => void}} options
+   *   port?: number | null, databaseCopy?: string | null, onStatus?: (text: string) => void, onServerExit?: () => void}} options
    *   `port: null` usa uma porta livre qualquer, sem tentar a preferida.
+   *   `databaseCopy: '1.2.3'` executa o PostgreSQL de uma cópia dessa versão na pasta de dados (Microsoft Store).
    */
-  constructor({ resources, data, secrets, port = PREFERRED_PORT, onStatus = () => {}, onServerExit = () => {} }) {
+  constructor({ resources, data, secrets, port = PREFERRED_PORT, databaseCopy = null, onStatus = () => {}, onServerExit = () => {} }) {
     this.resources = resources;
     this.data = data;
     this.secrets = secrets;
@@ -53,6 +54,8 @@ class NexoServices {
     this.onStatus = onStatus;
     this.onServerExit = onServerExit;
     this.cluster = path.join(data, 'pgdata');
+    this.bundledPgsql = path.join(resources, 'pgsql');
+    this.pgsql = databaseCopy ? path.join(data, `pgsql-${databaseCopy}`) : this.bundledPgsql;
     this.logs = path.join(data, 'logs');
     this.stateFile = path.join(data, 'state.json');
     this.secretFile = path.join(data, 'database.key');
@@ -61,7 +64,7 @@ class NexoServices {
     this.databaseRunning = false;
   }
 
-  pg(name) { return path.join(this.resources, 'pgsql', 'bin', `${name}.exe`); }
+  pg(name) { return path.join(this.pgsql, 'bin', `${name}.exe`); }
   get jar() { return path.join(this.resources, 'server', 'nexoos.jar'); }
   get serverExecutable() { return path.join(this.resources, 'runtime', 'bin', SERVER_EXE); }
 
@@ -113,13 +116,39 @@ class NexoServices {
   }
 
   async start() {
-    for (const file of [this.pg('postgres'), this.serverExecutable, this.jar]) {
+    for (const file of [path.join(this.bundledPgsql, 'bin', 'postgres.exe'), this.serverExecutable, this.jar]) {
       if (!fs.existsSync(file)) throw new Error(`Instalação incompleta: ${file} não foi encontrado.`);
     }
     fs.mkdirSync(this.logs, { recursive: true });
+    await this.copyDatabasePrograms();
     await this.startDatabase();
     await this.startServer();
     return this.url;
+  }
+
+  /**
+   * O initdb e o pg_ctl abrem o postgres.exe com um token restrito, sem a identidade do pacote. Em WindowsApps, o Windows
+   * nega essa execução ("Acesso negado"), então a versão da Store usa uma cópia na pasta de dados, uma por versão.
+   */
+  async copyDatabasePrograms() {
+    if (this.pgsql === this.bundledPgsql) return;
+    // Gravado por último: sem ele, a cópia foi interrompida e recomeça.
+    const complete = path.join(this.pgsql, 'copia-completa');
+    if (fs.existsSync(complete) && fs.existsSync(this.pg('postgres'))) return;
+    this.onStatus('Preparando o banco local');
+    await fs.promises.rm(this.pgsql, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    await fs.promises.cp(this.bundledPgsql, this.pgsql, { recursive: true });
+    fs.writeFileSync(complete, '');
+  }
+
+  /** Só depois de encerrar o que uma queda deixou aberto, que pode estar usando a cópia anterior. */
+  async removeOldDatabasePrograms() {
+    if (this.pgsql === this.bundledPgsql) return;
+    for (const name of fs.readdirSync(this.data)) {
+      if (!/^pgsql-\d/.test(name) || name === path.basename(this.pgsql)) continue;
+      // Um arquivo em uso não impede a abertura; a limpeza é repetida na próxima.
+      await fs.promises.rm(path.join(this.data, name), { recursive: true, force: true }).catch(() => {});
+    }
   }
 
   async startDatabase() {
@@ -129,6 +158,7 @@ class NexoServices {
       await this.createCluster();
     }
     await this.stopLeftovers();
+    await this.removeOldDatabasePrograms();
     this.onStatus('Abrindo seus dados');
     this.databasePort = await randomPort();
     await this.run(this.pg('pg_ctl'), ['start', '-D', this.cluster, '-w', '-t', '60',
@@ -167,7 +197,7 @@ class NexoServices {
    * Nesse caso, recebe um atalho temporário em C:\ProgramData, que tem o mesmo nome em qualquer idioma do Windows.
    */
   async withPlainShare(action) {
-    const share = path.join(this.resources, 'pgsql', 'share');
+    const share = path.join(this.pgsql, 'share');
     if (/^[\x20-\x7e]+$/.test(share)) return action([]);
     const folder = fs.mkdtempSync(path.join(process.env.ProgramData || 'C:\\ProgramData', 'nexoos-'));
     const link = path.join(folder, 'share');

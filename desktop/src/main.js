@@ -178,6 +178,7 @@ async function launch() {
   services = new NexoServices({
     resources,
     data: app.getPath('userData'),
+    databaseCopy: store ? app.getVersion() : null,
     secrets: {
       encrypt: text => {
         if (!safeStorage.isEncryptionAvailable()) throw new Error('A proteção de dados do Windows não está disponível.');

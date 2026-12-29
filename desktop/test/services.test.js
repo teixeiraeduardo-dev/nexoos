@@ -103,6 +103,29 @@ test('backup e restauração preservam o banco anterior e recusam arquivo invál
   assert.equal(await services.sql('nexoos', 'SELECT count(*) FROM tasks'), '2');
 });
 
+test('na versão da Store, o banco roda de uma cópia na pasta de dados', async () => {
+  await services.stop();
+  const createStore = version => new NexoServices({ resources, data, secrets, port: null, databaseCopy: version });
+  const copy = path.join(data, 'pgsql-1.0.0');
+  // Uma cópia interrompida, sem o marcador, precisa ser refeita.
+  fs.mkdirSync(path.join(copy, 'bin'), { recursive: true });
+  fs.writeFileSync(path.join(copy, 'bin', 'postgres.exe'), 'incompleto');
+  services = createStore('1.0.0');
+  await services.start();
+  assert.equal(services.pg('postgres'), path.join(copy, 'bin', 'postgres.exe'));
+  const call = await session();
+  await call('POST', '/api/auth/login', credentials);
+  assert.equal((await call('GET', '/api/tasks')).length, 1);
+  await services.stop();
+
+  services = createStore('1.0.1');
+  await services.start();
+  assert.deepEqual(fs.readdirSync(data).filter(name => name.startsWith('pgsql-')), ['pgsql-1.0.1']);
+  await services.stop();
+  services = create();
+  await services.start();
+});
+
 test('recupera o banco após uma queda sem encerramento', async () => {
   const crashed = services;
   crashed.ready = false;
