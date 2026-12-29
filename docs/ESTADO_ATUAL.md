@@ -8,7 +8,7 @@ Atualizado em 29/12/2026. Branch `dev/finalizacao`.
 - **Correção (1.1.2):** só na versão da Store, `services.js` copia `pgsql` (73 MB) para `pgsql-<versão>` na pasta de dados e executa o banco dali. Uma cópia interrompida é refeita, e as de versões anteriores são removidas. O instalador não muda.
 - **Evidência:** com a identidade do pacote 1.1.1 instalado, via `Invoke-CommandInDesktopPackage`, e dados descartáveis, o código anterior repetiu o erro e o novo criou o banco, iniciou o servidor, salvou backup e reabriu. Os 22 testes de `desktop` passaram. `NexoOS-Store-1.1.2.appx` (260 MB, SHA-256 iniciado em FB5E9E89) contém a correção.
 - **Não verificado:** a janela da 1.1.2 instalada pela Store e a atualização de 1.1.1 para 1.1.2.
-- **Pendência do proprietário:** enviar o pacote 1.1.2 ao Partner Center.
+- **Partner Center:** com a confirmação do proprietário, o envio 2 (só o pacote 1.1.2 mudou) foi mandado para certificação em 29/12/2026. A publicação é automática após a aprovação. Depois dela, conferir a abertura pela Store e a atualização da 1.1.1.
 ## Pacote da Microsoft Store em 28/12/2026
 
 - **Identidade definitiva:** o proprietário reservou o nome e informou a identidade do produto (`NexoOS.NexoOS`), já em `desktop/package.json`. O pacote foi gerado de novo (SHA-256 iniciado em 2F02D9C3), com o manifesto conferido e 21 testes de `desktop` aprovados. Os itens abaixo sobre identidade de teste, conta e reserva do nome estão resolvidos. Falta o envio ao Partner Center.
